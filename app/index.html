@@ -938,6 +938,14 @@ a.btn{text-decoration:none}
 .faminv{margin:12px 0;padding:14px;border-radius:18px;border:1.5px dashed var(--accent);text-align:center}.faminv small{display:block;font-size:12px;color:var(--ink-2)}.faminv b{display:block;font-family:var(--font-display);font-size:28px;letter-spacing:.12em;margin:4px 0 10px}
 .famerr{color:#C23B62;font-size:13.5px;font-weight:600;margin:6px 0 10px}
 .chk.warn:not(.cam .chk){display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--peach-ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--peach-ink) 40%,transparent);margin:10px 0}.chk.warn:not(.cam .chk) svg{color:var(--peach-ink);flex:none;width:20px;height:20px}
+/* v114: o app fica sempre em pé. No celular deitado aparece um aviso para virar de volta */
+#girar{display:none}
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
+  #girar{display:flex;position:fixed;inset:0;z-index:99999;background:#D0E9DD;color:#1d3b31;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font:600 17px/1.4 Sora,system-ui,sans-serif}
+  #girar svg{width:64px;height:64px;animation:girar 1.6s ease-in-out infinite}
+  @keyframes girar{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+  body{overflow:hidden}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
@@ -2686,4 +2694,6 @@ setTimeout(famBoot,600);setInterval(()=>{if(FAM.fid&&!document.hidden){famSync()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FAM.fid)famLoad().then(famRefresh,()=>{})});
 
 </script>
+<div id="girar" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div>Vire o celular em pé<br><span style="font-weight:400;font-size:14px">O WePill funciona só na vertical.</span></div></div>
+<script>try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("portrait").catch(()=>{})}catch(e){}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>{const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})</script>
