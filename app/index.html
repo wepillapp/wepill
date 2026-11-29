@@ -946,6 +946,9 @@ a.btn{text-decoration:none}
   @keyframes girar{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
   body{overflow:hidden}
 }
+.ig-step{display:flex;align-items:center;gap:12px;background:var(--card,#fff);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.35}
+.ig-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ig-ic{flex:0 0 26px;width:26px;height:26px;margin-left:auto}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
@@ -2673,12 +2676,12 @@ let IG={step:0,code:''};
 /* v115: aberto pelo navegador do celular, o WePill mostra primeiro como colocar o app na tela inicial */
 let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(sheetCtx&&sheetCtx.and)$('#sheetBody').innerHTML=sheetInstalarAnd()});
 addEventListener('appinstalled',()=>{if(sheetCtx&&sheetCtx.and){closeSheet();toast('Pronto! Abra o WePill pelo ícone verde na tela do celular.')}});
-function sheetInstalarAnd(){return `<h1>Instale o WePill no seu celular</h1><p class="sub">Leva 1 minuto e só precisa fazer uma vez. O WePill ganha um ícone na tela e o alarme funciona melhor.</p>
-  ${BIP?`<button class="btn primary block tap" data-bipgo>Instalar o WePill</button><p class="sub" style="margin:10px 0 0">Depois abra o WePill pelo ícone verde na tela do celular.</p>`:`<div class="fact"><b>1. Toque nos três pontinhos ⋮</b><p class="sub" style="margin:4px 0 0">Ficam no canto de cima, à direita, no Chrome.</p></div>
-  <div class="fact"><b>2. Toque em “Instalar app”</b><p class="sub" style="margin:4px 0 0">Em alguns celulares o nome é <b>Adicionar à tela inicial</b>.</p></div>
-  <div class="fact"><b>3. Toque em “Instalar” e abra pelo ícone</b><p class="sub" style="margin:4px 0 0">O ícone verde do WePill aparece junto com os outros apps. Use sempre por ele.</p></div>`}
-  <a class="btn ghost block tap" style="margin-top:10px" href="https://wa.me/?text=${encodeURIComponent('Oi! Me ajuda a instalar o WePill no meu celular? '+location.origin+'/app/')}" target="_blank" rel="noopener">Pedir ajuda pelo WhatsApp</a>
-  <button class="linkbtn tap" style="display:block;margin:12px auto 0" data-naveg>Usar pelo navegador mesmo</button>`}
+function sheetInstalarAnd(){return `<h1>Coloque o WePill na tela do celular</h1><p class="sub">Só uma vez. Assim o WePill ganha um ícone e o alarme funciona melhor.</p>
+  ${BIP?`<button class="btn primary block tap" data-bipgo>Instalar o WePill</button>`:`${igStep(1,'No Chrome, toque nos <b>três pontinhos ⋮</b>, em cima')}
+  ${igStep(2,'Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>',IG_PLUS)}
+  ${igStep(3,'Toque em <b>Instalar</b> e abra o WePill pelo <b>ícone verde</b>')}
+  <button class="btn primary block tap" style="margin-top:14px" data-close>Entendi</button>`}
+  <button class="linkbtn tap" style="display:block;margin:10px auto 0" data-naveg>Usar pelo navegador mesmo</button>`}
 function openInstalarAnd(){['#onb','#reg'].forEach(x=>{const e=$(x);if(e)e.classList.remove('on')});openSheet(sheetInstalarAnd(),{ig:1,and:1})}
 {const UA=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(UA);let skip=false;try{skip=sessionStorage.getItem('wepill-naveg')==='1'}catch(e){}
   if(OPEN_PLAIN&&!STANDALONE&&!skip&&(ios||and)&&!(S.lockOn&&S.registered))setTimeout(()=>{if($('#sheet').classList.contains('on'))return;ios?openInstalarIOS(''):openInstalarAnd()},500)}
@@ -2693,13 +2696,18 @@ const IG_STEPS=[
   ['Toque em “Adicionar à Tela de Início”','Role a lista para baixo até achar. Se não aparecer, toque em <b>Ver mais</b> ou <b>Editar ações</b>.'],
   ['Toque em “Adicionar”','Fica no canto de cima, à direita. O ícone do WePill vai para a tela do seu iPhone.'],
   ['Abra o WePill pelo ícone novo','Feche o Safari e toque no ícone verde do WePill. A partir de agora, use sempre por ele: é assim que o alarme funciona com o celular bloqueado.']];
-function sheetInstalarIOS(){const n=IG.step,L=IG_STEPS.length,st=IG_STEPS[n];
-  return `<h1>${IG.code?'Você foi convidado para o grupo de cuidados 💚':'Instale o WePill no seu iPhone'}</h1>
-  ${IG.code?`<div class="fact" style="display:flex;align-items:center;gap:12px"><div><b style="font-size:13px">Seu código de convite</b><div class="ig-code">${esc(famFmt(IG.code))}</div></div><button class="btn primary tap" style="margin-left:auto" data-copyinv="${esc(IG.code)}">Copiar</button></div><p class="sub" style="margin:0 0 4px">Primeiro instale o WePill (1 minuto, só uma vez):</p>`:'<p class="sub">Leva 1 minuto e só precisa fazer uma vez.</p>'}
-  <div class="ig-dots">${IG_STEPS.map((x,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>
-  <h2 style="margin:0">${n+1}. ${st[0]}</h2>${igArt(n)}<p class="sub" style="margin:0 0 12px">${st[1]}${IG.code&&n===L-1?' Depois vá em <b>Equipe › Família conectada › Recebi um convite</b> e toque em <b>Colar código copiado</b>.':''}</p>
-  <div class="ig-nav">${n?'<button class="btn ghost tap" data-igstep="-1">Voltar</button>':''}${n<L-1?'<button class="btn primary tap" data-igstep="1">Próximo</button>':'<button class="btn primary tap" data-close>Entendi</button>'}</div>
-  <a class="btn ghost block tap" style="margin-top:10px" href="https://wa.me/?text=${encodeURIComponent('Oi! Me ajuda a instalar o WePill no meu iPhone? '+location.origin+'/app/')}" target="_blank" rel="noopener">Pedir ajuda pelo WhatsApp</a>${IG.code||STANDALONE?'':'<button class="linkbtn tap" style="display:block;margin:12px auto 0" data-naveg>Usar pelo Safari mesmo (sem alarme com o celular bloqueado)</button>'}`}
+function igStep(n,t,ic){return `<div class="ig-step"><span class="ig-n">${n}</span><span>${t}</span>${ic||''}</div>`}
+const IG_SHARE='<svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10v10h8V10"/><path d="M12 15V3M8 7l4-4 4 4"/></svg>';
+const IG_PLUS='<svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+/* v116: os 3 passos numa tela só, curtos (pedido do Jack) */
+function sheetInstalarIOS(){
+  return `<h1>${IG.code?'Você foi convidado para o grupo de cuidados 💚':'Coloque o WePill na tela do iPhone'}</h1>
+  ${IG.code?`<div class="fact" style="display:flex;align-items:center;gap:12px"><div><b style="font-size:13px">Seu código de convite</b><div class="ig-code">${esc(famFmt(IG.code))}</div></div><button class="btn primary tap" style="margin-left:auto" data-copyinv="${esc(IG.code)}">Copiar</button></div><p class="sub" style="margin:0 0 4px">Antes, instale o WePill (só uma vez):</p>`:'<p class="sub">Só uma vez. Assim o alarme toca mesmo com o celular bloqueado.</p>'}
+  ${igStep(1,'No Safari, toque em <b>Compartilhar</b>',IG_SHARE)}
+  ${igStep(2,'Toque em <b>Adicionar à Tela de Início</b>',IG_PLUS)}
+  ${igStep(3,'Toque em <b>Adicionar</b> e abra o WePill pelo <b>ícone verde</b>'+(IG.code?'. Depois vá em <b>Equipe › Família conectada › Recebi um convite</b>':''))}
+  <button class="btn primary block tap" style="margin-top:14px" data-close>Entendi</button>
+  ${IG.code||STANDALONE?'':'<button class="linkbtn tap" style="display:block;margin:10px auto 0" data-naveg>Usar pelo Safari mesmo</button>'}`}
 function igArrow(on){const sb=$('#sheetBody');if(sb)sb.style.paddingBottom=on?'92px':'';let a=$('#igarrow');if(!a){a=document.createElement('div');a.id='igarrow';a.className='ig-arrow';a.setAttribute('aria-hidden','true');a.innerHTML='<span>O botão fica aqui embaixo</span><svg viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';document.body.appendChild(a)}a.classList.toggle('on',!!on)}
 function openInstalarIOS(code){IG={step:0,code:code||''};['#onb','#reg'].forEach(x=>{const e=$(x);if(e)e.classList.remove('on')});openSheet(sheetInstalarIOS(),{ig:1});igArrow(true)}
 function sheetConviteIOS(c){return `<h1>Você foi convidado para o grupo de cuidados 💚</h1>
