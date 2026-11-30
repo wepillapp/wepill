@@ -18,7 +18,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F6FAF8; --paper:#FFFFFF; --ink:#13241F; --muted:#5A6B66; --line:#E2ECE8;
@@ -27,7 +27,7 @@
   --sky:#DCEBFF; --sky-ink:#2F6DB5; --butter:#FFF3C9; --butter-ink:#97781A;
   --rose:#FFDDE4; --rose-ink:#C23A58; --gold:#E9C46A;
   --r:22px; --shadow:0 1px 2px rgba(15,94,74,.06),0 12px 32px -12px rgba(15,94,74,.18);
-  --fd:'Sora',system-ui,sans-serif; --fu:'Manrope',system-ui,sans-serif;
+  --fd:'Manrope',system-ui,sans-serif; --fu:'Manrope',system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -36,8 +36,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fu);font-size:16px;
 img{display:block;max-width:100%}
 a{color:inherit}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
-h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.15}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+h1,h2,h3{font-family:var(--fd);font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--em-d)}
 .eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
 .sec{padding:72px 0}
 .sec-h{max-width:640px;margin-bottom:36px}
@@ -49,8 +49,8 @@ h1,h2,h3{font-family:var(--fd);letter-spacing:-.02em;line-height:1.15}
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-family:var(--fu);font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
 .btn:active{transform:scale(.98)}
-.btn-p{background:linear-gradient(135deg,#22A985,#13775C);color:#fff;box-shadow:0 10px 24px -10px rgba(19,119,92,.7)}
-.btn-p:hover{box-shadow:0 14px 30px -10px rgba(19,119,92,.8)}
+.btn-p{background:#0E7A5F;color:#fff;box-shadow:0 10px 24px -10px rgba(14,122,95,.7)}
+.btn-p:hover{background:#0B5E49;box-shadow:0 14px 30px -10px rgba(14,122,95,.8)}
 .btn-g{background:var(--paper);color:var(--em-d);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn-g:hover{box-shadow:inset 0 0 0 1.5px var(--em)}
 .btn-w{background:#fff;color:var(--em-d)}
@@ -131,7 +131,7 @@ header.sc{border-color:var(--line)}
 /* como funciona */
 .steps{display:grid;gap:14px;counter-reset:s}
 .step{position:relative;background:var(--paper);border-radius:var(--r);padding:24px 24px 24px 84px;box-shadow:var(--shadow)}
-.step::before{counter-increment:s;content:counter(s);position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:19px;color:#fff;background:linear-gradient(135deg,#22A985,#13775C)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:19px;color:#fff;background:#0E7A5F}
 .step h3{font-size:18px;margin-bottom:4px}
 .step p{color:var(--muted);font-size:15.5px}
 .step .how{margin-top:12px;display:grid;gap:8px}
@@ -216,6 +216,97 @@ footer a{text-decoration:none;font-weight:600}
   .mbar{display:none}
   .f1{left:-10px}.f2{right:-10px}
 }
+/* ===== topo animado ===== */
+.ah{--screen:#F3F8F6;--card:#FFFFFF;--em:#0E7A5F;--on-em:#FFFFFF;--line:#D8E8E1;--muted:#4F625C;--mint:#DDF4EA;--lav:#ECE6FD;--peach:#FFE7DA;--butter:#FFF3CC;--sky:#E2F0FB;--shadow:0 24px 60px -24px rgba(19,36,31,.35);position:relative;overflow-x:clip}
+.ah .phone::after{content:none}
+/* Hero */
+.ah .ah-g{position:relative;display:grid;gap:40px;align-items:center;padding-top:28px;padding-bottom:72px}
+@media(min-width:960px){.ah .ah-g{grid-template-columns:1.05fr .95fr;padding-top:48px;padding-bottom:96px}
+}
+.ah .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.7;pointer-events:none;z-index:-1}
+.ah .b1{width:420px;height:420px;background:var(--mint);right:-80px;top:-40px}
+.ah .b2{width:300px;height:300px;background:var(--lav);right:240px;bottom:0}
+.ah .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:15px;color:var(--em-d)}
+.ah .live{width:9px;height:9px;border-radius:50%;background:var(--em);animation:ah-live 1.6s infinite}
+@keyframes ah-live{50%{opacity:.25}}
+.ah h1{margin:20px 0 0;font-weight:800;font-size:clamp(44px,8.4vw,80px);line-height:1.02;letter-spacing:-.04em}
+.ah h1 .w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(8px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s}
+.ah h1.go .w{opacity:1;transform:none;filter:none}
+.ah h1 .hl{position:relative;color:var(--em)}
+.ah h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.12em;border-radius:99px;background:var(--em);opacity:.25;transform:scaleX(0);transform-origin:left;transition:transform .9s .9s cubic-bezier(.2,.8,.2,1)}
+.ah h1.go .hl::after{transform:scaleX(1)}
+.ah .sub{margin:22px 0 0;max-width:540px;font-size:19px;color:var(--muted)}
+.ah .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.ah .trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 0;padding:0;list-style:none;color:var(--muted);font-size:16px}
+.ah .trust li{display:flex;align-items:center;gap:8px}
+.ah .trust svg{color:var(--em)}
+.ah .fade{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.ah .fade.go{opacity:1;transform:none}
+/* Celular */
+.ah .stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.ah .phone{position:relative;width:310px;max-width:86vw;aspect-ratio:9/19;border-radius:46px;background:#0F1F1A;padding:11px;box-shadow:var(--shadow)}
+.ah .screen{position:relative;height:100%;border-radius:36px;background:var(--screen);overflow:hidden;padding:44px 16px 16px;font-size:14px;line-height:1.35}
+.ah .island{position:absolute;top:10px;left:50%;width:92px;height:26px;margin-left:-46px;border-radius:20px;background:#000;z-index:5}
+.ah .sb{position:absolute;top:13px;left:26px;right:26px;display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+.ah .hello{display:flex;justify-content:space-between;align-items:center}
+.ah .hello small{display:block;color:var(--muted);font-size:12px}
+.ah .hello b{font-size:18px;letter-spacing:-.02em}
+.ah .av{width:38px;height:38px;border-radius:12px;background:var(--mint);color:var(--em-d);display:grid;place-items:center;font-weight:800}
+.ah .next{margin-top:14px;background:var(--card);border-radius:22px;padding:14px;box-shadow:0 0 0 1px var(--line);display:flex;gap:12px;align-items:center;transition:box-shadow .3s,transform .3s}
+.ah .next.ring{box-shadow:0 0 0 3px var(--em),0 14px 30px -14px rgba(14,122,95,.6);animation:ah-nudge .5s 3}
+@keyframes ah-nudge{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.ah .donut{position:relative;width:70px;height:70px;flex-shrink:0}
+.ah .donut svg{transform:rotate(-90deg)}
+.ah .donut .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:17px}
+.ah .arc{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ah .nx small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ah .nx b{font-size:16px}
+.ah .when{display:flex;align-items:center;gap:6px;color:var(--em-d);font-weight:700;font-size:13px;margin-top:2px}
+.ah .bell{display:inline-flex}
+.ah .next.ring .bell{animation:ah-ring .25s 6 alternate}
+@keyframes ah-ring{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.ah .take{position:relative;margin-top:8px;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:11px;background:var(--em);color:var(--on-em);font-weight:800;font-size:13px;overflow:hidden;white-space:nowrap;transition:background-color .3s}
+.ah .take .ok{display:none}
+.ah .take.done .ok{display:inline-flex}
+.ah .take.done .go{display:none}
+.ah .take.done{background:var(--mint);color:var(--em-d)}
+.ah .chk path{stroke-dasharray:24;stroke-dashoffset:24}
+.ah .take.done .chk path{animation:ah-draw .5s .1s forwards}
+@keyframes ah-draw{to{stroke-dashoffset:0}}
+.ah .ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.6);transform:scale(0);pointer-events:none}
+.ah .ripple.on{animation:ah-rip .6s ease-out}
+@keyframes ah-rip{to{transform:scale(14);opacity:0}}
+.ah .turns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ah .turn{border-radius:16px;padding:10px 8px;text-align:center}
+.ah .turn b{display:block;font-size:13px}
+.ah .turn span{font-size:12px;font-weight:700}
+.ah .bar{height:5px;border-radius:9px;background:rgba(0,0,0,.08);margin-top:6px;overflow:hidden}
+.ah .bar i{display:block;height:100%;border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ah .list{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:4px 12px}
+.ah .it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ah .it:last-child{border:0}
+.ah .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.ah .it b{display:block;font-size:13px}
+.ah .it small{color:var(--muted);font-size:12px}
+.ah .tag{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px}
+.ah .push{position:absolute;left:10px;right:10px;top:8px;z-index:6;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.96);color:#13241F;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);transform:translateY(-130%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.ah .push.on{transform:none}
+.ah .push .pi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.ah .push b{display:block;font-size:13px}
+.ah .push span{font-size:12px;color:#4F625C}
+.ah .finger{position:absolute;z-index:7;width:44px;height:44px;border-radius:50%;background:rgba(19,36,31,.22);border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.25);left:70%;top:110%;opacity:0;transition:left 1s cubic-bezier(.4,0,.2,1),top 1s cubic-bezier(.4,0,.2,1),opacity .4s,transform .15s}
+.ah .finger.on{opacity:1}
+.ah .finger.press{transform:scale(.8)}
+.ah .float{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);font-size:14px;line-height:1.3;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.ah .float.on{opacity:1;transform:none}
+.ah .f1{left:-8px;bottom:34%}
+.ah .f2{right:-8px;bottom:8%}
+@media(min-width:520px){.ah .f1{left:-64px}
+.ah .f2{right:-56px}
+}
+.ah .float .fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.ah .ah-ctrl{margin-top:16px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:600 14px var(--fu);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ah *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -234,28 +325,54 @@ footer a{text-decoration:none;font-weight:600}
 </header>
 
 <main id="inicio">
-<section class="hero">
-  <div class="wrap hero-g">
+<section class="ah" aria-labelledby="h1">
+  <div class="wrap ah-g">
+    <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
     <div>
-      <span class="pill"><b>Novo</b> Comece grátis, sem cartão</span>
-      <h1>Remédio certo,<br><em>na hora certa.</em></h1>
-      <p class="lead">O WePill organiza os remédios, suplementos e vitaminas de toda a família no seu celular. Avisa a hora de tomar, alerta sobre combinações e alergias e prepara o relatório para a consulta.</p>
-      <div class="cta">
-        <a class="btn btn-p" href="app/">Começar grátis</a>
-        <a class="btn btn-g" href="#planos">Ver planos</a>
-      </div>
-      <div class="trust">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Sem baixar nada da loja</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Android e iPhone</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Plano grátis para começar</span>
-      </div>
+      <span class="pill fade" id="pill"><span class="live" aria-hidden="true"></span>Comece grátis, sem cartão</span>
+      <h1 id="h1" aria-label="Remédio certo, na hora certa."><span aria-hidden="true"><span class="w">Remédio</span> <span class="w">certo,</span><br><span class="w">na</span> <span class="w hl">hora</span> <span class="w hl">certa.</span></span></h1>
+      <p class="sub fade" id="sub">O WePill avisa a hora de cada remédio da família, insiste até alguém marcar “Tomei” e conta para quem cuida quando uma dose atrasa.</p>
+      <div class="ctas fade" id="ctas"><a class="btn btn-p" href="app/">Começar grátis</a><a class="btn btn-g" href="#planos">Ver planos</a></div>
+      <ul class="trust fade" id="trust">
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>16 mil remédios da Anvisa</li>
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>iPhone e Android</li>
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>7 dias de garantia</li>
+      </ul>
     </div>
-    <div class="hero-v">
-      <div class="phone"><img src="img/tela-home.webp" alt="Tela inicial do WePill com a próxima dose, alergias e os turnos do dia" width="390" height="844" fetchpriority="high"></div>
-      <div class="float f1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i><span>Losartana 50 mg<small>Hora de tomar · 08:00</small></span></div>
-      <div class="float f2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></i><span>Alerta de alergia<small>Cálcio + D3 contém alergênico</small></span></div>
+
+    <div class="stage">
+      <div class="phone" role="img" aria-label="Demonstração: às 8 horas o WePill toca o alarme do Losartana, a pessoa toca em Tomei, o progresso do dia sobe e a família recebe o aviso de que ela tomou.">
+        <div class="screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="sb"><span id="clk">07:59</span><span>100%</span></div>
+          <div class="push" id="push"><span class="pi" style="background:#DDF4EA;color:#0B5E49"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><div><b>WePill · Família</b><span>Carlos viu: você tomou o Losartana às 08:00.</span></div></div>
+          <div class="hello"><div><small>Segunda, 30 de novembro</small><b>Olá, Lúcia</b></div><div class="av">L</div></div>
+          <div class="next" id="next">
+            <div class="donut"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="arc" id="arc" cx="35" cy="35" r="29" fill="none" stroke="var(--em)" stroke-width="7" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="104.1"/></svg><span class="lbl" id="cnt">3/7</span></div>
+            <div class="nx"><small id="nxl">Próxima dose</small><b>Losartana 50 mg</b>
+              <div class="when"><span class="bell"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg></span><span id="whn">08:00 · em 1 min</span></div>
+              <span class="take" id="take"><span class="go">Tomar agora</span><span class="ok"><svg class="chk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Tomado</span><i class="ripple" id="rip" style="left:40%;top:30%"></i></span>
+            </div>
+          </div>
+          <div class="turns">
+            <div class="turn" style="background:var(--butter)"><b>Manhã</b><span id="tm">2 de 4</span><div class="bar"><i id="tmb" style="width:50%;background:#C99A12"></i></div></div>
+            <div class="turn" style="background:var(--sky)"><b>Tarde</b><span>0 de 2</span><div class="bar"><i style="width:0;background:#3B82C4"></i></div></div>
+            <div class="turn" style="background:var(--lav)"><b>Noite</b><span>1 de 1</span><div class="bar"><i style="width:100%;background:#7357D9"></i></div></div>
+          </div>
+          <div class="list">
+            <div class="it"><span class="dot" style="background:var(--mint);color:var(--em-d)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Levotiroxina 50 mcg</b><small>06:00 · em jejum</small></div><span class="tag" style="background:var(--mint);color:var(--em-d)">Tomado</span></div>
+            <div class="it"><span class="dot" style="background:var(--mint);color:var(--em-d)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Vitamina D 2.000 UI</b><small>07:00 · no café</small></div><span class="tag" style="background:var(--mint);color:var(--em-d)">Tomado</span></div>
+            <div class="it"><span class="dot" style="background:var(--peach);color:#9A3A10"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Metformina 850 mg</b><small>12:30 · no almoço</small></div><span class="tag" style="background:var(--peach);color:#9A3A10">12:30</span></div>
+            <div class="it"><span class="dot" style="background:var(--lav);color:#5B44C2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></span><div><b>Ômega 3 1.000 mg</b><small>20:00 · no jantar</small></div><span class="tag" style="background:var(--lav);color:#5B44C2">20:00</span></div>
+          </div>
+          <div class="finger" id="fng"></div>
+        </div>
+        <div class="float f1" id="f1" aria-hidden="true"><span class="fi" style="background:#FFE7DA;color:#9A3A10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/></svg></span><span><b>Alarme tocando</b><br>repete até marcar “Tomei”</span></div>
+        <div class="float f2" id="f2" aria-hidden="true"><span class="fi" style="background:#DDF4EA;color:#0B5E49"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>4 de 7 doses</b><br>o dia segue em dia</span></div>
+      </div>
+      <button type="button" class="ah-ctrl" id="pause" aria-pressed="false">Pausar animação</button>
     </div>
-  </div>
+    </div>
 </section>
 
 <section class="wrap" style="padding-bottom:8px">
@@ -448,6 +565,55 @@ document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add(
 /* pontinhos do carrossel de telas */
 const sh=document.getElementById('shots'),dots=[...document.querySelectorAll('#dots i')];
 sh.addEventListener('scroll',()=>{const w=sh.scrollWidth-sh.clientWidth;const i=w>0?Math.round(sh.scrollLeft/w*(dots.length-1)):0;dots.forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Entrada do título
+  var ws=document.querySelectorAll('h1 .w');
+  ws.forEach(function(w,i){w.style.transitionDelay=(i*0.12)+'s'});
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    $('h1').classList.add('go');
+    ['pill','sub','ctas','trust'].forEach(function(id,i){setTimeout(function(){$(id).classList.add('go')},reduce?0:150+i*160)});
+  })});
+
+  var C=182.2, timers=[], paused=false;
+  function arc(n){$('arc').style.strokeDashoffset=(C*(1-n/7)).toFixed(1);$('cnt').textContent=n+'/7'}
+  function reset(){
+    $('clk').textContent='07:59';$('whn').textContent='08:00 · em 1 min';$('nxl').textContent='Próxima dose';
+    $('next').classList.remove('ring');$('take').classList.remove('done');$('push').classList.remove('on');
+    $('f1').classList.remove('on');$('f2').classList.remove('on');$('tm').textContent='2 de 4';$('tmb').style.width='50%';
+    var f=$('fng');f.classList.remove('on','press');f.style.left='70%';f.style.top='110%';arc(3);
+  }
+  function finalState(){
+    $('clk').textContent='08:00';$('whn').textContent='08:00';$('nxl').textContent='Dose das 08:00';
+    $('take').classList.add('done');arc(4);$('tm').textContent='3 de 4';$('tmb').style.width='75%';
+    $('push').classList.add('on');$('f2').classList.add('on');
+  }
+  function at(ms,fn){timers.push(setTimeout(fn,ms))}
+  function play(){
+    timers.forEach(clearTimeout);timers=[];reset();
+    if(reduce){finalState();return}
+    at(1200,function(){$('clk').textContent='08:00';$('whn').textContent='Agora · 08:00';$('nxl').textContent='Hora de tomar';$('next').classList.add('ring');$('f1').classList.add('on')});
+    at(2600,function(){var f=$('fng');f.classList.add('on');
+      var t=$('take').getBoundingClientRect(),s=f.parentNode.getBoundingClientRect();
+      f.style.left=(t.left-s.left+t.width/2-22)+'px';f.style.top=(t.top-s.top+t.height/2-22)+'px'});
+    at(3900,function(){$('fng').classList.add('press');var r=$('rip');r.classList.remove('on');void r.offsetWidth;r.classList.add('on')});
+    at(4100,function(){$('fng').classList.remove('press');$('take').classList.add('done');$('next').classList.remove('ring');$('f1').classList.remove('on');$('whn').textContent='08:00';$('nxl').textContent='Dose das 08:00'});
+    at(4500,function(){arc(4);$('tm').textContent='3 de 4';$('tmb').style.width='75%';$('fng').classList.remove('on')});
+    at(5600,function(){$('push').classList.add('on')});
+    at(6400,function(){$('f2').classList.add('on')});
+    at(9400,function(){$('push').classList.remove('on')});
+    at(12000,function(){if(!paused)play()});
+  }
+  $('pause').addEventListener('click',function(){
+    paused=!paused;this.setAttribute('aria-pressed',paused);this.textContent=paused?'Continuar animação':'Pausar animação';
+    if(paused){timers.forEach(clearTimeout);timers=[];finalState()}else play();
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden){timers.forEach(clearTimeout);timers=[]}else if(!paused)play()});
+  play();
+})();
 </script>
 </body>
 </html>
