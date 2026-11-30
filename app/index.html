@@ -1997,6 +1997,7 @@ const timesOf=id=>DB[id].horas.map((h,i)=>alarm(id+'#'+i).time).sort();
 function sheetPdf(){const cats=Object.keys(CAT).map(c=>[c,S.list.filter(id=>DB[id].cat===c)]).filter(x=>x[1].length);
   return `<h1>Relatório em PDF</h1><p class="sub" style="margin-top:-6px">Tudo o que você toma, separado por categoria e com os horários. Para levar à consulta ou mandar pelo WhatsApp.</p>
   <div class="pdfprev glass">${cats.map(([c,ids])=>`<div class="pcat"><b class="${'c-'+c}">${CATPL[c]} · ${ids.length}</b>${ids.map(id=>`<div class="pline"><span>${esc(DB[id].nome)} <small>${esc(DB[id].dose)}</small></span><span class="num">${timesOf(id).join(' · ')}</span></div>`).join('')}</div>`).join('')||'<p class="sub">Sua lista está vazia.</p>'}</div>
+  ${S.list.some(unkOf)?`<p class="sub" style="font-size:13px;margin-top:-4px">O PDF também mostra ${S.list.filter(unkOf).length===1?'o item que ainda não teve as combinações checadas':'os '+S.list.filter(unkOf).length+' itens que ainda não tiveram as combinações checadas'}, para o profissional conferir.</p>`:''}
   <button class="btn primary block tap" data-pdfgo ${S.list.length?'':'disabled'}>${sv('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',2)} Gerar PDF</button>
   <p class="disclaimer">O PDF é criado no seu celular. O WePill não envia nada sozinho.</p>`}
 function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16,p=S.profile,G=[31,154,120],INK=[30,35,53],MUT=[105,112,130];let y=0;
@@ -2031,6 +2032,8 @@ function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a
   sec('Horários do dia');const byH={};doses().forEach(x=>{const D=DB[x.id];(byH[x.h]=byH[x.h]||[]).push(D.nome+(D.dose?' '+D.dose:''))});
   Object.keys(byH).sort().forEach(h=>{nl();doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);doc.text(h,M,y);txt(byH[h].join('  ·  '),{x:M+16})});
   const al=alerts();if(al.length){sec('Combinações que merecem atenção');al.forEach(a=>{y+=.5;txt(DB[a.a].nome+' + '+DB[a.b].nome+'  ('+SEVLBL[a.sev]+')',{bold:true});txt(a.t+'. '+a.o,{size:9.5,col:MUT})})}
+  const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('O app ainda não conseguiu checar as combinações destes itens com o resto da lista. Não quer dizer que haja risco: só que ninguém conferiu ainda.',{size:9.5,col:MUT});y+=1;
+    uk.forEach(id=>{const D=DB[id],sb=subOf(id);txt('• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':''),{bold:true})})}
   y+=6;txt('Relatório feito com o que o paciente informou no app. Não é receita nem orientação médica. Não pare nem mude nenhum remédio por conta própria: converse com quem receitou.',{size:8.5,col:MUT});
   txt('Produtos: lista CMED/Anvisa. Combinações: base de demonstração atualizada em '+BASEDATE+'.',{size:8.5,col:MUT});
   const pg=doc.getNumberOfPages();for(let i=1;i<=pg;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('WePill · página '+i+' de '+pg,W/2,291,{align:'center'})}
@@ -2346,7 +2349,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.saveparc){const p=PARC.find(x=>x.id===ds.saveparc),id='c'+Date.now();const np={id,nome:p.nome,area:p.area,ini:p.ini,c:p.c,tel:p.tel,end:p.end,ig:p.ig,parc:p.id};PROS.push(np);(S.extraPros=S.extraPros||[]).push(np);save();closeSheet();refresh();if($('#perto').classList.contains('on'))refreshPerto();return toast(p.nome+' salvo nos seus contatos.')}
   if(ds.bepartner!==undefined)return openSheet(sheetBePartner());
   if(ds.partnerok!==undefined){closeSheet();return toast('Recebemos seu interesse. A equipe do WePill entra em contato.')}
-  if(ds.report!==undefined)return;
+  if(ds.report!==undefined){loadPdf().catch(()=>{});return openSheet(sheetPdf())}
   if(ds.contact)return openSheet(sheetContact(ds.contact));
   if(ds.newcontact!==undefined){openSheet(sheetNewContact());setTimeout(()=>{const i=$('#nc-nome');if(i)i.focus()},350);return}
   if(ds.editcontact){const id=ds.editcontact;openSheet(sheetNewContact(id));return}
@@ -2382,7 +2385,6 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.pay){CO.pay=ds.pay;t.parentNode.querySelectorAll('.payopt').forEach(b=>b.classList.toggle('on',b===t));return}
   if(ds.confirm2!==undefined){openSheet(`<span class="sim">Simulação</span><div class="spin"></div><p class="sub" style="text-align:center">Confirmando pagamento com a loja…</p>`,{co:1});
     return setTimeout(()=>{S.plan=CO.plan;save();openSheet(coDone(),{co:1});refresh()},1500)}
-  if(ds.report!==undefined)return openSheet(sheetReport());
   if(ds.pdf!==undefined){loadPdf().catch(()=>{});return openSheet(sheetPdf())}
   if(ds.pdfgo!==undefined)return sharePdf();
   if(ds.invite!==undefined){INV={step:1,area:'Farmacêutico',nome:''};return openSheet(sheetInvite(),{inv:1})}
