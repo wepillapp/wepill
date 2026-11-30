@@ -946,7 +946,8 @@ a.btn{text-decoration:none}
   @keyframes girar{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
   body{overflow:hidden}
 }
-.ig-step{display:flex;align-items:center;gap:12px;background:var(--card,#fff);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.35}
+.ig-step{display:flex;align-items:center;gap:12px;background:var(--glass-2);border:1px solid var(--stroke);color:var(--ink);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.35}
+.ig-step b{color:var(--ink)}
 .ig-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
 .ig-ic{flex:0 0 26px;width:26px;height:26px;margin-left:auto}
 </style>
@@ -2709,7 +2710,7 @@ function sheetInstalarIOS(){
   <button class="btn primary block tap" style="margin-top:14px" data-close>Entendi</button>
   ${IG.code||STANDALONE?'':'<button class="linkbtn tap" style="display:block;margin:10px auto 0" data-naveg>Usar pelo Safari mesmo</button>'}`}
 function igArrow(on){const sb=$('#sheetBody');if(sb)sb.style.paddingBottom=on?'92px':'';let a=$('#igarrow');if(!a){a=document.createElement('div');a.id='igarrow';a.className='ig-arrow';a.setAttribute('aria-hidden','true');a.innerHTML='<span>O botão fica aqui embaixo</span><svg viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>';document.body.appendChild(a)}a.classList.toggle('on',!!on)}
-function openInstalarIOS(code){IG={step:0,code:code||''};['#onb','#reg'].forEach(x=>{const e=$(x);if(e)e.classList.remove('on')});openSheet(sheetInstalarIOS(),{ig:1});igArrow(true)}
+function openInstalarIOS(code){IG={step:0,code:code||''};['#onb','#reg'].forEach(x=>{const e=$(x);if(e)e.classList.remove('on')});openSheet(sheetInstalarIOS(),{ig:1})}
 function sheetConviteIOS(c){return `<h1>Você foi convidado para o grupo de cuidados 💚</h1>
   <p class="sub">No iPhone, a Família funciona pelo WePill da Tela de Início. Leva 1 minuto:</p>
   <div class="fact"><b>1. Copie o código</b><div style="font:700 28px/1.2 var(--font-display);letter-spacing:.12em;margin:8px 0">${esc(famFmt(c))}</div><button class="btn primary block tap" data-copyinv="${esc(c)}">Copiar código</button></div>
