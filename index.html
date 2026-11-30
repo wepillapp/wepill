@@ -26,6 +26,7 @@
   --lav:#E6E0FF; --lav-ink:#5B48C9; --peach:#FFE5D9; --peach-ink:#C0582F;
   --sky:#DCEBFF; --sky-ink:#2F6DB5; --butter:#FFF3C9; --butter-ink:#97781A;
   --rose:#FFDDE4; --rose-ink:#C23A58; --gold:#E9C46A;
+  --or:#F08A24; --or-ink:#3B1D00; --or-text:#B45309; --or-soft:#FFEBD6;
   --r:22px; --shadow:0 1px 2px rgba(15,94,74,.06),0 12px 32px -12px rgba(15,94,74,.18);
   --fd:'Manrope',system-ui,sans-serif; --fu:'Manrope',system-ui,sans-serif;
   color-scheme:light;
@@ -149,6 +150,13 @@ header.sc{border-color:var(--line)}
 .plan.free li svg{color:#8CEBCF}
 .plan.top{box-shadow:0 0 0 2px var(--gold),0 30px 60px -20px rgba(0,0,0,.5)}
 .badge{position:absolute;top:-13px;left:24px;background:var(--gold);color:#3D2E05;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+.plan.top{box-shadow:0 0 0 2px var(--or),0 30px 60px -20px rgba(0,0,0,.5)}
+.badge{background:var(--or);color:var(--or-ink)}
+.btn-buy{background:var(--or);color:var(--or-ink);box-shadow:0 10px 24px -8px rgba(240,138,36,.55)}
+.btn-buy:hover{background:#E07B15}
+.or-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--or);color:var(--or-ink);font-size:12px;font-weight:800}
+.or-note{display:flex;gap:8px;align-items:center;margin:-8px 0 20px;padding:10px 12px;border-radius:14px;background:var(--or-soft);color:var(--or-text);font-size:13.5px;font-weight:700;line-height:1.35}
+.or-note svg{flex:none;width:18px;height:18px}
 .plan h3{font-size:22px}
 .plan .who{font-size:14.5px;color:var(--muted);margin-top:2px}
 .price{display:flex;align-items:baseline;gap:6px;margin:18px 0 2px;font-family:var(--fd)}
@@ -467,8 +475,8 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Alarme que insiste até você confirmar</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Cópia de segurança da lista na sua conta</li>
         </ul>
-        <a class="btn btn-p" data-checkout="mensal" href="#planos" target="_blank" rel="noopener">Assinar o Premium</a>
-        <a class="btn btn-g" data-checkout="anual" href="#planos" target="_blank" rel="noopener" style="margin-top:10px">Anual: R$ 8,25/mês</a>
+        <a class="btn btn-buy" data-checkout="mensal" href="#planos" target="_blank" rel="noopener">Assinar o Premium</a>
+        <a class="btn btn-g" data-checkout="anual" href="#planos" target="_blank" rel="noopener" style="margin-top:10px">Anual: R$ 8,25/mês <span class="or-chip">-36%</span></a>
         <div class="note">Anual: R$ 99 cobrado 1x por ano (economize 36%). Use no pagamento o mesmo e-mail da sua conta no app.</div>
       </div>
       <div class="plan rv">
@@ -480,7 +488,8 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Você vê quando uma dose fica atrasada</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Convite pelo WhatsApp com um código</li>
         </ul>
-        <a class="btn btn-g" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
+        <div class="or-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aviso quando a dose de alguém atrasa 10 min</div>
+        <a class="btn btn-buy" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
         <div class="note">Use no pagamento o mesmo e-mail da sua conta no app.</div>
       </div>
     </div>
