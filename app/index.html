@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WePill">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 </head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
@@ -575,11 +575,12 @@ main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spIris{from{opacity:.2;clip-path:circle(0% at 50% 34%)}to{opacity:1;clip-path:circle(75% at 50% 34%)}}
 @media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
-.brand{display:flex;align-items:center;gap:10px}.brand .bt{width:40px;height:40px;border-radius:12px;background:#22A07F;display:flex;align-items:center;justify-content:center}
+.brand{display:flex;align-items:center;gap:10px}.brand img.bt{background:none;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px -6px rgba(10,63,51,.5)}.brand .bt{width:40px;height:40px;border-radius:12px;background:#22A07F;display:flex;align-items:center;justify-content:center}
 .brand .bw{display:flex;flex-direction:column;line-height:1.05}.brand b{font-family:'Sora',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.035em;color:var(--ink)}.brand b i{font-style:normal;color:#17805F}.brand small{font-size:11px;color:var(--ink-2);margin-top:3px}
 .onb .skip{align-self:flex-end;font-weight:700;color:var(--ink-2);padding:6px 10px}
 .slides{flex:1;position:relative;overflow:hidden}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;transition:transform .55s var(--ease),opacity .45s var(--ease)}
+.onb .art .onb-logo{width:168px;height:168px;border-radius:50%;box-shadow:0 18px 40px -18px rgba(10,63,51,.45);animation:onbf 3.2s ease-in-out infinite}@keyframes onbf{50%{transform:translateY(-6px)}}
 .onb .art svg.combo{width:168px;height:168px;stroke:none;overflow:visible}
 .onb .art svg.combo .scan{transform-origin:70px 66px;animation:scan 9s linear infinite}@keyframes scan{to{transform:rotate(360deg)}}
 .onb .art svg.combo .capA{animation:capA 3.2s var(--ease) infinite}.onb .art svg.combo .capB{animation:capB 3.2s var(--ease) infinite}
@@ -995,7 +996,7 @@ a.btn{text-decoration:none}
   <section class="reader" id="reader" role="dialog" aria-label="Mensagem ampliada"></section>
   <section class="cam" id="cam" role="dialog" aria-label="Ler código de barras"></section>
   <section class="sos off" id="sos" role="dialog" aria-label="Ficha médica de emergência"></section>
-  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><span class="bt"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="6" y="19" width="52" height="26" rx="13" fill="#FFFFFF"/></g><path d="M21 33 l7.5 7.5 L44 24" fill="none" stroke="#22A07F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
+  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><img class="bt" src="icon-192.png?v=2" alt=""><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
   <div class="toast glass" id="toast" role="status"></div>
   <input type="file" id="file" accept="image/*" capture="environment" hidden><input type="file" id="filegal" accept="image/*" hidden>
 </div>
@@ -2433,10 +2434,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 
 (()=>{const s=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#today').textContent=s.charAt(0).toUpperCase()+s.slice(1)})();
 const ONB=[
-  {t:'Tudo o que você toma, em um só lugar',art:`<svg class="combo logoart" viewBox="0 0 140 140" width="150" height="150" aria-hidden="true"><defs><radialGradient id="lgBg"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".7" stop-color="#C9F7E9" stop-opacity=".6"/><stop offset="1" stop-color="#C9F7E9" stop-opacity="0"/></radialGradient><radialGradient id="lgG"><stop offset="0" stop-color="#22C79A" stop-opacity=".55"/><stop offset="1" stop-color="#22C79A" stop-opacity="0"/></radialGradient></defs>
-<circle cx="70" cy="70" r="62" fill="url(#lgBg)"/><circle class="halo" cx="70" cy="72" r="54" fill="url(#lgG)"/>
-<g class="tile"><rect x="30" y="30" width="80" height="80" rx="24" fill="#22A07F"/><rect x="30" y="30" width="80" height="40" rx="24" fill="#FFFFFF" opacity=".08"/><g transform="translate(70 70) scale(.95) translate(-32 -32)"><g transform="rotate(-35 32 32)"><rect x="6" y="19" width="52" height="26" rx="13" fill="#FFFFFF"/></g><path class="chk" d="M21 33 l7.5 7.5 L44 24" fill="none" stroke="#22A07F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-<path class="tw1" d="M24 22l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#22C79A"/><path class="tw2" d="M118 26l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#7B5CFF"/><circle class="tw3" cx="116" cy="114" r="3.5" fill="#FF6F86"/></svg>`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
+  {t:'Tudo o que você toma, em um só lugar',art:`<img class="onb-logo" src="icon-512.png?v=2" alt="" width="168" height="168">`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
   {t:'O WePill cuida das combinações',art:`<svg class="combo" viewBox="0 0 140 140" width="150" height="150" aria-hidden="true"><defs><linearGradient id="cgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A08BFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient><linearGradient id="cgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient><linearGradient id="cgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F7A"/><stop offset="1" stop-color="#FF5E8A"/></linearGradient><linearGradient id="cgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE1D6"/></linearGradient><radialGradient id="cgG"><stop offset="0" stop-color="#5FF0C8" stop-opacity=".85"/><stop offset="1" stop-color="#5FF0C8" stop-opacity="0"/></radialGradient><radialGradient id="cgBg"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".7" stop-color="#C9F7E9" stop-opacity=".6"/><stop offset="1" stop-color="#C9F7E9" stop-opacity="0"/></radialGradient></defs>
 <circle cx="70" cy="66" r="58" fill="url(#cgBg)"/><circle class="scan" cx="70" cy="66" r="50" fill="none" stroke="#22C79A" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>
 <g class="capA"><g transform="rotate(-32 52 58)"><rect x="16" y="43" width="72" height="30" rx="15" fill="url(#cgA2)"/><path d="M52 43h21a15 15 0 0 1 0 30H52z" fill="url(#cgA)"/><rect x="22" y="48" width="26" height="6" rx="3" fill="#FFFFFF" opacity=".9"/><rect x="16" y="43" width="72" height="30" rx="15" fill="none" stroke="#5B3DF5" stroke-opacity=".25" stroke-width="1.5"/></g></g>
