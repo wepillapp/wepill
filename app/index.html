@@ -950,6 +950,19 @@ a.btn{text-decoration:none}
 .ig-step b{color:var(--ink)}
 .ig-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
 .ig-ic{flex:0 0 26px;width:26px;height:26px;margin-left:auto}
+/* v118: laranja para pontos de destaque (assinar, mais escolhido, avisos) */
+:root{--or:#F08A24;--or-ink:#3B1D00;--or-text:#B45309;--or-soft:#FFEBD6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--or:#FFA552;--or-ink:#2B1500;--or-text:#FFB877;--or-soft:rgba(255,165,82,.16)}}
+:root[data-theme="dark"]{--or:#FFA552;--or-ink:#2B1500;--or-text:#FFB877;--or-soft:rgba(255,165,82,.16)}
+.plan.pl-prem{border:2px solid var(--or)!important;margin-top:8px}
+.plan.pl-prem::before{content:"Mais escolhido";position:absolute;top:-12px;left:18px;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:4px 11px;border-radius:99px;background:var(--or);color:var(--or-ink)}
+.or-chip{display:inline-flex;align-items:center;margin-left:8px;padding:2px 8px;border-radius:99px;background:var(--or);color:var(--or-ink);font-size:11.5px;font-weight:800}
+.or-note{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--or-soft);color:var(--or-text);font-size:13px;font-weight:700}
+.or-note svg{width:18px;height:18px;flex:none}
+.tab .badge{background:var(--or)!important;color:var(--or-ink)!important;font-weight:800}
+.countdown{color:var(--or-text)!important}.countdown::before{background:var(--or)!important;box-shadow:0 0 0 0 rgba(240,138,36,.45)!important}
+.btn.buy{background:var(--or);color:var(--or-ink);box-shadow:0 10px 24px -8px rgba(240,138,36,.55)}
+.btn.buy:hover{filter:brightness(1.04)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
@@ -1045,7 +1058,7 @@ const CK={premium:'https://pay.cakto.com.br/jhbavao_1342558','premium-ano':'http
 async function planSync(){try{if(!FAM.user)return;const sb=await sbLoad();const {data}=await R(sb.rpc('meu_plano'));const old=JSON.stringify(S.srv||{});S.srv=data&&data.plano?data:{plano:'gratis'};if(JSON.stringify(S.srv)!==old){save();refresh()}}catch(e){}}
 function giftDays(){return Math.max(0,Math.ceil((GIFT_END-Date.now())/864e5))}
 function canAdd(){return isPrem()||S.list.length<FREE_MAX}
-function sheetLimit(){return `<h1>Seu plano Grátis cobre ${FREE_MAX} itens</h1><p class="sub">Você já tem ${S.list.length} itens na lista. Eles continuam aqui, com alarme e tudo, e nada será apagado.</p><p class="sub">Quem toma mais remédios precisa de mais cuidado. Com o <b>WePill Premium</b> (${money(12.9)} por mês) a lista não tem limite.</p><button class="btn primary block tap" data-goplanos>Ver o Premium</button><button class="btn ghost block tap" data-close>Agora não</button>`}
+function sheetLimit(){return `<h1>Seu plano Grátis cobre ${FREE_MAX} itens</h1><p class="sub">Você já tem ${S.list.length} itens na lista. Eles continuam aqui, com alarme e tudo, e nada será apagado.</p><p class="sub">Quem toma mais remédios precisa de mais cuidado. Com o <b>WePill Premium</b> (${money(12.9)} por mês) a lista não tem limite.</p><button class="btn primary buy block tap" data-goplanos>Ver o Premium</button><button class="btn ghost block tap" data-close>Agora não</button>`}
 const FAM_FEATS=['Tudo do Premium para você e mais 2 pessoas','Cada um no próprio celular, com a sua lista e horários','Você vê quando uma dose fica atrasada','Convite pelo WhatsApp com um código'];
 const PRO_FEATS=['Painel com todos os seus pacientes','Alertas de combinações e de doses perdidas','Notas entre profissionais do mesmo paciente','Paciente convidado por você ganha 30 dias de Premium'];
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
@@ -1720,7 +1733,7 @@ function vPerfil(){const p=S.profile,P=PLANS.find(x=>x.id===S.plan);
   <p class="disclaimer">Seus dados ficam guardados neste celular. Com conta na Família, a lista também fica salva no servidor, no Brasil.</p>`}
 
 const money=v=>brl(v).replace(',00','');
-function plBtn(P,lbl,cls='primary'){const cur=srvPlan()===P.id||(P.id==='premium'&&srvPlan()==='familia');return cur?'<span class="pl-cur">'+IC.check+' '+(srvPlan()===P.id?'Seu plano atual':'Incluído no seu Família')+'</span>':`<button class="btn ${cls} block tap" data-buy="${P.id}">${lbl}</button>`;return S.plan===P.id?'<span class="pl-cur">'+IC.check+' Seu plano atual</span>':`<button class="btn ${cls} block tap" data-plan="${P.id}">${lbl}</button>`}
+function plBtn(P,lbl,cls='primary'){const cur=srvPlan()===P.id||(P.id==='premium'&&srvPlan()==='familia');return cur?'<span class="pl-cur">'+IC.check+' '+(srvPlan()===P.id?'Seu plano atual':'Incluído no seu Família')+'</span>':`<button class="btn ${cls} buy block tap" data-buy="${P.id}">${lbl}</button>`;return S.plan===P.id?'<span class="pl-cur">'+IC.check+' Seu plano atual</span>':`<button class="btn ${cls} block tap" data-plan="${P.id}">${lbl}</button>`}
 function plFeats(arr){return `<ul class="feats">${arr.map(x=>`<li>${IC.check}<span>${x}</span></li>`).join('')}</ul>`}
 function plAsk(t,who,feats,id){return `<div class="plan glass"><div class="top"><div><h3>${t}</h3><span class="who">${who}</span></div><div class="price sm">Sob consulta</div></div>${plFeats(feats)}<button class="btn primary block tap" data-plancontact="${id}">Falar com a equipe</button></div>`}
 function vPlanos(){const T='pac',G=id=>PLANS.find(p=>p.id===id);
@@ -1739,14 +1752,15 @@ function vPlanos(){const T='pac',G=id=>PLANS.find(p=>p.id===id);
         <div class="price">${ano?'R$ 8,25<small>por mês</small><span class="pl-yr">R$ 99 cobrado 1x por ano</span>':money(P.preco)+'<small>por mês</small>'}</div></div>
       
       ${plFeats(['Tudo do plano Grátis',...PREM_FEATS])}
-      ${plBtn(P,'Assinar o mensal')}${isPrem()?'':`<button class="btn ghost block tap" data-buy="premium-ano" style="margin-top:8px">Anual: R$ 8,25/mês <small style="font-weight:600;opacity:.75">&nbsp;(R$ 99 1x por ano)</small></button>`}
+      ${plBtn(P,'Assinar o mensal')}${isPrem()?'':`<button class="btn ghost block tap" data-buy="premium-ano" style="margin-top:8px;flex-wrap:wrap;row-gap:0;padding-top:8px;padding-bottom:8px;height:auto"><span style="white-space:nowrap">Anual: R$ 8,25/mês</span><span class="or-chip">-36%</span><small style="flex-basis:100%;font-weight:600;opacity:.75;font-size:12px">R$ 99 cobrado 1x por ano</small></button>`}
     </div>
     <div class="plan glass">
       <div class="top"><div><h3>Família</h3><span class="who">Para quem cuida dos pais ou dos filhos</span></div>
         <div class="price">${money(F.preco)}<small>por mês</small></div></div>
       <div class="pl-people"><span class="pl-av" style="--c:var(--mint);--ci:var(--mint-ink)">Você</span><span class="pl-plus">+</span><span class="pl-av" style="--c:var(--lav);--ci:var(--lav-ink)">2 pessoas</span></div>
+      <div class="or-note">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',2.2)}Aviso quando a dose de alguém atrasa 10 min</div>
       ${plFeats(FAM_FEATS)}
-      ${plBtn(F,'Assinar o Família','ghost')}
+      ${plBtn(F,'Assinar o Família')}
     </div>
     <div class="pl-tip" style="display:none">${sv('<path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8"/><rect x="2.5" y="7.5" width="19" height="4.5" rx="1"/><path d="M12 21V7.5M12 7.5H8.2a2.3 2.3 0 1 1 0-4.6C11 2.9 12 7.5 12 7.5zm0 0h3.8a2.3 2.3 0 1 0 0-4.6C13 2.9 12 7.5 12 7.5z"/>')}<span><b>Convite do seu profissional?</b> Quem chega pelo convite de um profissional ganha 30 dias de Premium.</span></div>`}
   else if(T==='pro'){
@@ -1769,7 +1783,7 @@ function sheetBuy(id){const P=PLANS.find(x=>x.id===id),nome=id==='familia'?'Fam�
   if(!FAM.user||famIsAnon())return `<h1>Assinar o ${nome}</h1><p class="sub">Para assinar, entre com o seu e-mail. É por ele que o ${nome} é liberado neste celular e em qualquer outro.</p><button class="btn primary block tap" data-buylogin>Entrar com meu e-mail</button><button class="btn ghost block tap" data-close>Agora não</button>`;
   return `<h1>Assinar o ${nome}</h1><p class="sub">${id==='premium-ano'?'R$ 99 cobrado 1 vez, vale por 1 ano (R$ 8,25 por mês). Pix ou cartão.':money(P.preco)+' por mês. Cancele quando quiser.'}</p>
   <div class="todo warnnote" style="text-align:left">${IC.shield}<span>No pagamento, use <b>este mesmo e-mail</b>:<br><b style="font-size:16px">${esc(FAM.user.email)}</b><br>É por ele que liberamos o ${nome}.</span></div>
-  ${CK[id]?`<a class="btn primary block tap" href="${CK[id]}" target="_blank" rel="noopener">Ir para o pagamento</a>`:`<button class="btn primary block tap" data-close>Pagamento abre em instantes</button>`}
+  ${CK[id]?`<a class="btn primary buy block tap" href="${CK[id]}" target="_blank" rel="noopener">Ir para o pagamento</a>`:`<button class="btn primary block tap" data-close>Pagamento abre em instantes</button>`}
   <button class="btn ghost block tap" data-buycheck>Já paguei, atualizar</button>
   <p class="sub" style="font-size:12.5px;margin:0">Depois do pagamento, a liberação pode levar algumas horas. Dúvidas: wepilladm@gmail.com</p>`}
 
@@ -1983,6 +1997,7 @@ const timesOf=id=>DB[id].horas.map((h,i)=>alarm(id+'#'+i).time).sort();
 function sheetPdf(){const cats=Object.keys(CAT).map(c=>[c,S.list.filter(id=>DB[id].cat===c)]).filter(x=>x[1].length);
   return `<h1>Relatório em PDF</h1><p class="sub" style="margin-top:-6px">Tudo o que você toma, separado por categoria e com os horários. Para levar à consulta ou mandar pelo WhatsApp.</p>
   <div class="pdfprev glass">${cats.map(([c,ids])=>`<div class="pcat"><b class="${'c-'+c}">${CATPL[c]} · ${ids.length}</b>${ids.map(id=>`<div class="pline"><span>${esc(DB[id].nome)} <small>${esc(DB[id].dose)}</small></span><span class="num">${timesOf(id).join(' · ')}</span></div>`).join('')}</div>`).join('')||'<p class="sub">Sua lista está vazia.</p>'}</div>
+  ${S.list.some(unkOf)?`<p class="sub" style="font-size:13px;margin-top:-4px">O PDF também mostra ${S.list.filter(unkOf).length===1?'o item que ainda não teve as combinações checadas':'os '+S.list.filter(unkOf).length+' itens que ainda não tiveram as combinações checadas'}, para o profissional conferir.</p>`:''}
   <button class="btn primary block tap" data-pdfgo ${S.list.length?'':'disabled'}>${sv('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',2)} Gerar PDF</button>
   <p class="disclaimer">O PDF é criado no seu celular. O WePill não envia nada sozinho.</p>`}
 function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16,p=S.profile,G=[31,154,120],INK=[30,35,53],MUT=[105,112,130];let y=0;
@@ -2017,6 +2032,8 @@ function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a
   sec('Horários do dia');const byH={};doses().forEach(x=>{const D=DB[x.id];(byH[x.h]=byH[x.h]||[]).push(D.nome+(D.dose?' '+D.dose:''))});
   Object.keys(byH).sort().forEach(h=>{nl();doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);doc.text(h,M,y);txt(byH[h].join('  ·  '),{x:M+16})});
   const al=alerts();if(al.length){sec('Combinações que merecem atenção');al.forEach(a=>{y+=.5;txt(DB[a.a].nome+' + '+DB[a.b].nome+'  ('+SEVLBL[a.sev]+')',{bold:true});txt(a.t+'. '+a.o,{size:9.5,col:MUT})})}
+  const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('O app ainda não conseguiu checar as combinações destes itens com o resto da lista. Não quer dizer que haja risco: só que ninguém conferiu ainda.',{size:9.5,col:MUT});y+=1;
+    uk.forEach(id=>{const D=DB[id],sb=subOf(id);txt('• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':''),{bold:true})})}
   y+=6;txt('Relatório feito com o que o paciente informou no app. Não é receita nem orientação médica. Não pare nem mude nenhum remédio por conta própria: converse com quem receitou.',{size:8.5,col:MUT});
   txt('Produtos: lista CMED/Anvisa. Combinações: base de demonstração atualizada em '+BASEDATE+'.',{size:8.5,col:MUT});
   const pg=doc.getNumberOfPages();for(let i=1;i<=pg;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('WePill · página '+i+' de '+pg,W/2,291,{align:'center'})}
@@ -2332,7 +2349,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.saveparc){const p=PARC.find(x=>x.id===ds.saveparc),id='c'+Date.now();const np={id,nome:p.nome,area:p.area,ini:p.ini,c:p.c,tel:p.tel,end:p.end,ig:p.ig,parc:p.id};PROS.push(np);(S.extraPros=S.extraPros||[]).push(np);save();closeSheet();refresh();if($('#perto').classList.contains('on'))refreshPerto();return toast(p.nome+' salvo nos seus contatos.')}
   if(ds.bepartner!==undefined)return openSheet(sheetBePartner());
   if(ds.partnerok!==undefined){closeSheet();return toast('Recebemos seu interesse. A equipe do WePill entra em contato.')}
-  if(ds.report!==undefined)return;
+  if(ds.report!==undefined){loadPdf().catch(()=>{});return openSheet(sheetPdf())}
   if(ds.contact)return openSheet(sheetContact(ds.contact));
   if(ds.newcontact!==undefined){openSheet(sheetNewContact());setTimeout(()=>{const i=$('#nc-nome');if(i)i.focus()},350);return}
   if(ds.editcontact){const id=ds.editcontact;openSheet(sheetNewContact(id));return}
@@ -2368,7 +2385,6 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.pay){CO.pay=ds.pay;t.parentNode.querySelectorAll('.payopt').forEach(b=>b.classList.toggle('on',b===t));return}
   if(ds.confirm2!==undefined){openSheet(`<span class="sim">Simulação</span><div class="spin"></div><p class="sub" style="text-align:center">Confirmando pagamento com a loja…</p>`,{co:1});
     return setTimeout(()=>{S.plan=CO.plan;save();openSheet(coDone(),{co:1});refresh()},1500)}
-  if(ds.report!==undefined)return openSheet(sheetReport());
   if(ds.pdf!==undefined){loadPdf().catch(()=>{});return openSheet(sheetPdf())}
   if(ds.pdfgo!==undefined)return sharePdf();
   if(ds.invite!==undefined){INV={step:1,area:'Farmacêutico',nome:''};return openSheet(sheetInvite(),{inv:1})}
@@ -2604,7 +2620,7 @@ function famSheetBody(){const E=FAM.err?`<p class="famerr">${esc(FAM.err)}</p>`:
     h=`${FAM.membros.map(m=>{const ds=FAM.doses[m.user_id]||[],tk=ds.filter(d=>d.status==='tomada').length,late=famLate(m.user_id),nm=famName(m.user_id),me=m.user_id===FAM.user.id;
       return `<div class="fammem${late.length?' late':''}"><div class="fmh">${avatarTxt(m.nome)}<div style="flex:1"><b>${esc(m.nome)}${me?' (você)':''}</b><span>${m.papel==='responsavel'?'Responsável':'Membro'} · ${ds.length?`${tk} de ${ds.length} doses hoje`:'nenhuma dose hoje'}</span></div>${resp&&!me?`<button class="linkbtn tap" data-famrm="${esc(m.user_id)}" style="color:var(--rose-ink);font-size:13px">Remover</button>`:''}</div>
         ${ds.length?`<div class="fmd">${ds.map(d=>{const st=d.status==='tomada'?'ok':famLate(m.user_id).includes(d)?'late':'';return `<span class="${st}">${new Date(d.previsto_para).toTimeString().slice(0,5)} ${esc(nm(d.item_id))}</span>`}).join('')}</div>`:''}</div>`}).join('')}
-      ${resp&&vagas>0&&!FAM.code&&srvPlan()!=='familia'?`<div class="todo" style="text-align:left">${IC.shield}<span>O convite faz parte do <b>plano Família</b> (${money(34.9)} por mês): você e mais 2 pessoas com o Premium.</span></div><button class="btn primary block tap" data-goplanos>Ver o plano Família</button>`:''}${resp&&vagas>0&&!FAM.code&&srvPlan()==='familia'?`<button class="btn primary block tap" data-faminvite${B}>${IC.plus} Convidar pessoa (${vagas} ${vagas>1?'vagas':'vaga'})</button>`:''}
+      ${resp&&vagas>0&&!FAM.code&&srvPlan()!=='familia'?`<div class="todo" style="text-align:left">${IC.shield}<span>O convite faz parte do <b>plano Família</b> (${money(34.9)} por mês): você e mais 2 pessoas com o Premium.</span></div><button class="btn primary buy block tap" data-goplanos>Ver o plano Família</button>`:''}${resp&&vagas>0&&!FAM.code&&srvPlan()==='familia'?`<button class="btn primary block tap" data-faminvite${B}>${IC.plus} Convidar pessoa (${vagas} ${vagas>1?'vagas':'vaga'})</button>`:''}
       ${resp&&FAM.code&&vagas>0?`<div class="faminv"><small>Código do convite (vale 48 horas)</small><b>${famFmt(FAM.code)}</b><a class="btn primary block tap" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(famInviteMsg(FAM.code))}">Enviar pelo WhatsApp</a><button class="btn ghost block tap" data-famshare style="margin-top:8px">Compartilhar de outro jeito</button><p class="sub" style="font-size:12.5px;margin:10px 0 0">A pessoa baixa o WePill, toca em Família conectada > Recebi um convite e digita o código. Ela não precisa criar conta.</p></div>`:''}${E}
       <div class="row" style="margin-top:12px"><button class="btn ghost sm tap" data-famreload>Atualizar</button><button class="btn ghost sm tap" data-famleave>${resp?'Desfazer família':'Sair da família'}</button>${anon?'':'<button class="btn ghost sm tap" data-famout>Sair da conta</button>'}</div>${anon?'':famDelBtn()}`}
   return `<div id="famsheet"><h1>Família conectada <span class="sim">beta</span></h1>${h}<p class="disclaimer">Cada pessoa vê só a lista e as doses da própria família. Seus dados ficam guardados com segurança no servidor do WePill.</p></div>`}
