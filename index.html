@@ -150,12 +150,15 @@ header.sc{border-color:var(--line)}
 .plan.free li svg{color:#8CEBCF}
 .plan.top{box-shadow:0 0 0 2px var(--gold),0 30px 60px -20px rgba(0,0,0,.5)}
 .badge{position:absolute;top:-13px;left:24px;background:var(--gold);color:#3D2E05;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
-.plan.top{box-shadow:0 0 0 2px var(--or),0 30px 60px -20px rgba(0,0,0,.5)}
-.badge{background:var(--or);color:var(--or-ink)}
-.btn-buy{background:var(--or);color:var(--or-ink);box-shadow:0 10px 24px -8px rgba(240,138,36,.55)}
+.plan.top{box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.btn-buy{position:relative;background:var(--or);color:var(--or-ink);box-shadow:0 10px 24px -8px rgba(240,138,36,.55);margin-top:6px}
+.btn-buy::before{content:"Melhor escolha";position:absolute;top:-12px;left:20px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 11px;border-radius:999px;background:var(--or-ink);color:var(--or);line-height:1.5}
+.btn-buy{flex-wrap:wrap;row-gap:0;column-gap:8px;padding-top:16px;padding-bottom:10px;height:auto}
+.btn-buy small{flex-basis:100%;text-align:center;font-size:13px;font-weight:600;opacity:.85}
+.btn-buy .or-chip{background:var(--or-ink);color:var(--or)}
 .btn-buy:hover{background:#E07B15}
 .or-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--or);color:var(--or-ink);font-size:12px;font-weight:800}
-.or-note{display:flex;gap:8px;align-items:center;margin:-8px 0 20px;padding:10px 12px;border-radius:14px;background:var(--or-soft);color:var(--or-text);font-size:13.5px;font-weight:700;line-height:1.35}
+.or-note{display:flex;gap:8px;align-items:center;margin:-8px 0 20px;padding:10px 12px;border-radius:14px;background:var(--mint);color:var(--em-d);font-size:13.5px;font-weight:700;line-height:1.35}
 .or-note svg{flex:none;width:18px;height:18px}
 .plan h3{font-size:22px}
 .plan .who{font-size:14.5px;color:var(--muted);margin-top:2px}
@@ -464,7 +467,6 @@ footer a{text-decoration:none;font-weight:600}
         <div class="note">Sem cartão. Até 3 itens na lista.</div>
       </div>
       <div class="plan top rv">
-        <span class="badge">Mais escolhido</span>
         <h3>Premium</h3><div class="who">Tudo liberado para você</div>
         <div class="price"><b>R$ 12,90</b><span>/mês</span></div><div class="per">Assinatura mensal, renova todo mês</div>
         <ul>
@@ -475,9 +477,9 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Alarme que insiste até você confirmar</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Cópia de segurança da lista na sua conta</li>
         </ul>
-        <a class="btn btn-buy" data-checkout="mensal" href="#planos" target="_blank" rel="noopener">Assinar o Premium</a>
-        <a class="btn btn-g" data-checkout="anual" href="#planos" target="_blank" rel="noopener" style="margin-top:10px">Anual: R$ 8,25/mês <span class="or-chip">-36%</span></a>
-        <div class="note">Anual: R$ 99 cobrado 1x por ano (economize 36%). Use no pagamento o mesmo e-mail da sua conta no app.</div>
+        <a class="btn btn-buy" data-checkout="anual" href="#planos" target="_blank" rel="noopener"><span style="white-space:nowrap">Assinar o Anual</span><span class="or-chip">-36%</span><small>R$ 8,25/mês · R$ 99 cobrado 1x por ano</small></a>
+        <a class="btn btn-g" data-checkout="mensal" href="#planos" target="_blank" rel="noopener" style="margin-top:10px">Mensal: R$ 12,90/mês</a>
+        <div class="note">Use no pagamento o mesmo e-mail da sua conta no app.</div>
       </div>
       <div class="plan rv">
         <h3>Família</h3><div class="who">Para quem cuida dos pais ou dos filhos</div>
@@ -489,7 +491,7 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Convite pelo WhatsApp com um código</li>
         </ul>
         <div class="or-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aviso quando a dose de alguém atrasa 10 min</div>
-        <a class="btn btn-buy" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
+        <a class="btn btn-p" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
         <div class="note">Use no pagamento o mesmo e-mail da sua conta no app.</div>
       </div>
     </div>
