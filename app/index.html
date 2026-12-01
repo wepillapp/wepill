@@ -5,11 +5,18 @@
 <meta name="theme-color" content="#EEF1EF">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WePill">
-<link rel="preload" as="image" href="fundo.jpg">
+<link rel="preload" as="image" href="abertura.webp"><link rel="preload" as="image" href="fundo.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=3">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 </head><body>
+<style>/* v132: abertura branca com a logo desde o primeiro instante (antes aparecia a tela escura do app carregando) */
+#boot{position:fixed;inset:0;z-index:9999;background:#FFFFFF;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+#boot img{width:min(78vw,340px);height:auto;animation:bootIn .7s ease-out both}
+#boot.out{opacity:0;pointer-events:none}
+@keyframes bootIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#boot img{animation:none}}</style>
+<div id="boot" aria-hidden="true"><img src="abertura.webp" alt="" width="800" height="800"></div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
@@ -2568,9 +2575,7 @@ function hideSos(){$('#sos').classList.add('off')}
 if(S.lockOn&&S.registered)showSos();if(!S.onboarded)showOnb(0);else if(!S.registered)showReg(); /* v76: boas-vindas só no primeiro acesso */
 const SPV='a';/* v86: abertura curta com a arte do logo ao reabrir. Estilo: a=desfoque, b=cápsula assenta, c=círculo abre */
 /* ao reabrir (quem já fez o primeiro acesso). Fica abaixo do alarme e da ficha, toque pula. */
-if(S.onboarded&&S.registered&&!location.hash){const sp=document.createElement('div');sp.className='splash';sp.setAttribute('aria-hidden','true');sp.classList.add('v-'+SPV);sp.innerHTML='<div class="sp-art">'+(SPV==='a'?'<img src="abertura.webp" alt="">':'<span class="sp-shadow"></span><span class="sp-iris"><img class="sp-top" src="abertura.webp" alt=""></span><img class="sp-bot" src="abertura.webp" alt="">')+'</div>';
-  ($('#onb').parentNode).appendChild(sp);
-  const bye=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),450)};sp.addEventListener('click',bye);setTimeout(bye,1700)}
+{const bt=document.getElementById('boot');if(bt){if(S.onboarded&&S.registered&&!location.hash&&!S.lockOn){const bye=()=>{if(bt.classList.contains('out'))return;bt.classList.add('out');setTimeout(()=>bt.remove(),450)};bt.addEventListener('click',bye);setTimeout(bye,Math.max(900,1900-performance.now()));const mo=new MutationObserver(()=>{if($('#alarm').classList.contains('on'))bye()});mo.observe($('#alarm'),{attributes:true,attributeFilter:['class']})}else bt.remove()}} /* v132: a abertura já vem pronta no HTML; aqui só decide quanto tempo fica */
 
 
 /* v69: Família conectada (beta) com Supabase */
