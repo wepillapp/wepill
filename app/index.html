@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#EEF1EF">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WePill">
+<link rel="preload" as="image" href="fundo.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -97,7 +98,7 @@ header.top{padding:20px 22px 6px;display:flex;align-items:center;gap:12px}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 18px 104px;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
 .view{display:flex;flex-direction:column;gap:16px;animation:enter .5s var(--ease)}
-@keyframes enter{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes enter{from{transform:translateY(14px)}to{transform:none}}
 .stagger>*{animation:rise .55s var(--ease) both}
 .stagger>*:nth-child(2){animation-delay:.04s}.stagger>*:nth-child(3){animation-delay:.08s}.stagger>*:nth-child(4){animation-delay:.12s}.stagger>*:nth-child(5){animation-delay:.16s}.stagger>*:nth-child(n+6){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -997,10 +998,10 @@ a.btn{text-decoration:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#25302C;--glass:rgba(52,64,60,.5);--glass-2:rgba(42,53,49,.94);--stroke:rgba(255,255,255,.18);--ink:#F5F8F7;--ink-2:#CDD5D2;--ink-3:#B9C3BF;--hair:rgba(255,255,255,.1)}}
 :root[data-theme="dark"]{--bg:#25302C;--glass:rgba(52,64,60,.5);--glass-2:rgba(42,53,49,.94);--stroke:rgba(255,255,255,.18);--ink:#F5F8F7;--ink-2:#CDD5D2;--ink-3:#B9C3BF;--hair:rgba(255,255,255,.1)}
 .phone{background:var(--bg)}
-.phone::before{content:"";position:absolute;inset:-24px;z-index:-2;background:url(fundo.jpg) 50% 50%/cover no-repeat;filter:blur(4px);pointer-events:none}
+.phone::before{content:"";position:absolute;inset:0;z-index:-2;background:#DBCBB6 url(fundo.jpg) 50% 50%/cover no-repeat;pointer-events:none;transform:translateZ(0)} /* v129: foto já desfocada no arquivo (sem filtro na hora) e camada própria: o fundo não pisca ao trocar de tela */
 .phone::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(244,246,245,.62),rgba(244,246,245,.3) 40%,rgba(244,246,245,.45))}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phone::before{filter:blur(4px) brightness(.68) saturate(.9)}:root:not([data-theme="light"]) .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}}
-:root[data-theme="dark"] .phone::before{filter:blur(4px) brightness(.68) saturate(.9)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phone::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}:root:not([data-theme="light"]) .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}}
+:root[data-theme="dark"] .phone::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}
 :root[data-theme="dark"] .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}
 .glass{-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);box-shadow:0 18px 40px -26px rgba(10,30,24,.45)}
 nav.dock{background:var(--glass-2)}
