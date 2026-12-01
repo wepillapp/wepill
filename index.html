@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WePill · Remédio certo, na hora certa</title>
 <meta name="description" content="Organize remédios, suplementos e vitaminas da família no celular. Alarmes, alertas de combinações e alergias, controle da caixa e relatório em PDF para a consulta. Sem baixar nada da loja.">
-<meta name="theme-color" content="#0F5E4A">
+<meta name="theme-color" content="#0E7A5F">
 <meta property="og:title" content="WePill · Remédio certo, na hora certa">
 <meta property="og:description" content="Seus remédios, suplementos e vitaminas em um só lugar, com alarme, alertas e relatório para a consulta.">
 <meta property="og:image" content="https://wepill.com.br/icon-512.png?v=2">
@@ -13,7 +13,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <script>
-/* Quem instalou o WePill antigo (que abria aqui na raiz) vai direto para o app. */
 (function(){try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone){location.replace('app/'+location.search+location.hash)}}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,379 +20,291 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F6FAF8; --paper:#FFFFFF; --ink:#13241F; --muted:#5A6B66; --line:#E2ECE8;
-  --em:#1F9A78; --em-d:#0F5E4A; --em-dd:#0A3F33; --mint:#D6F5EC; --mint-2:#EAF7F2;
-  --lav:#E6E0FF; --lav-ink:#5B48C9; --peach:#FFE5D9; --peach-ink:#C0582F;
-  --sky:#DCEBFF; --sky-ink:#2F6DB5; --butter:#FFF3C9; --butter-ink:#97781A;
-  --rose:#FFDDE4; --rose-ink:#C23A58; --gold:#E9C46A;
-  --or:#F08A24; --or-ink:#3B1D00; --or-text:#B45309; --or-soft:#FFEBD6;
-  --r:22px; --shadow:0 1px 2px rgba(15,94,74,.06),0 12px 32px -12px rgba(15,94,74,.18);
-  --fd:'Manrope',system-ui,sans-serif; --fu:'Manrope',system-ui,sans-serif;
-  color-scheme:light;
+  --bg:#F4F6F5;--paper:#fff;--ink:#121A17;--muted:#5C6763;--line:#E3E8E6;
+  --g:#0E7A5F;--g-d:#0A5A46;--g-dd:#08362B;--mint:#DDF3EA;--lime:#D9F5C5;
+  --or:#E8770F;--or-ink:#3B1D00;
+  --glass:rgba(206,212,209,.42);--glass-b:rgba(255,255,255,.55);
+  --r:22px;--fu:'Manrope',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--fu);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
+body{font-family:var(--fu);background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
 a{color:inherit}
-.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
-h1,h2,h3{font-family:var(--fd);font-weight:800;letter-spacing:-.03em;line-height:1.15}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--em-d)}
-.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
-.sec{padding:72px 0}
-.sec-h{max-width:640px;margin-bottom:36px}
-.sec-h h2{font-size:clamp(28px,6vw,42px);margin:10px 0 12px}
-.sec-h p{color:var(--muted);font-size:17px}
-.center{text-align:center;margin-left:auto;margin-right:auto}
-.center .eyebrow::before{display:none}
-
-/* botões */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-family:var(--fu);font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
-.btn:active{transform:scale(.98)}
-.btn-p{background:#0E7A5F;color:#fff;box-shadow:0 10px 24px -10px rgba(14,122,95,.7)}
-.btn-p:hover{background:#0B5E49;box-shadow:0 14px 30px -10px rgba(14,122,95,.8)}
-.btn-g{background:var(--paper);color:var(--em-d);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn-g:hover{box-shadow:inset 0 0 0 1.5px var(--em)}
-.btn-w{background:#fff;color:var(--em-d)}
-.btn-o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.1;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font:700 16px var(--fu);text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--g-dd);color:#fff}
+.btn-p:hover{background:var(--g)}
+.btn-or{background:var(--or);color:#fff;text-shadow:0 1px 2px rgba(120,50,0,.3)}
+.btn-or:hover{background:#D46A08}
+.btn-gl{background:rgba(255,255,255,.55);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
 .btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
-.btn svg{width:20px;height:20px}
+.arr{transition:transform .25s}.btn:hover .arr{transform:translateX(3px)}
+
+/* faixa de oferta */
+.promo{position:relative;z-index:31;background:var(--lime);color:var(--g-dd);font-size:13.5px;font-weight:600;text-align:center;padding:8px 16px}
+.promo b{font-weight:800}
+@media (max-width:520px){.promo .pm-a{display:none}.promo .dots{margin-left:0}}
+.promo .dots{display:inline-flex;gap:2px;vertical-align:-1px;margin:0 6px}.promo .dots i{width:9px;height:9px;border-radius:50%;background:var(--g-dd)}
 
 /* topo */
-header{position:sticky;top:0;z-index:20;background:rgba(246,250,248,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
-header.sc{border-color:var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--fd);font-weight:700;font-size:21px;letter-spacing:-.02em}
-.brand img{width:34px;height:34px;border-radius:10px}
-.nav-l{display:flex;align-items:center;gap:6px}
-.nav-l a.lk{display:none;padding:8px 12px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none;border-radius:10px}
-.nav-l a.lk:hover{color:var(--ink)}
-.nav .btn{min-height:42px;padding:0 18px;font-size:14.5px}
+header{position:fixed;left:0;right:0;top:36px;z-index:30;transition:top .3s,background .3s,box-shadow .3s}
+header.sc{top:0;background:rgba(244,246,245,.72);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.nav{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.02em}
+.brand img{width:30px;height:30px;border-radius:9px}
+.nav-l{display:none;gap:26px}
+.nav-l a{text-decoration:none;font-size:15px;font-weight:600;color:#27322E}
+.nav-l a:hover{color:var(--g)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:16px}
+.nav-r .lk{display:none;text-decoration:none;font-size:15px;font-weight:600}
+.nav-r .btn{min-height:42px;padding:0 18px;font-size:14.5px}
 
-/* hero */
-.hero{position:relative;padding:36px 0 56px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-20% -30% auto;height:120%;background:radial-gradient(50% 45% at 70% 35%,rgba(31,154,120,.20),transparent 70%),radial-gradient(40% 40% at 10% 10%,rgba(214,245,236,.9),transparent 70%);z-index:-1}
-.hero-g{display:grid;gap:44px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--paper);box-shadow:var(--shadow);font-size:13.5px;font-weight:600;color:var(--em-d)}
-.pill b{background:var(--mint);color:var(--em-d);padding:2px 9px;border-radius:999px;font-size:12px}
-.hero h1{font-size:clamp(38px,10vw,64px);margin:18px 0 16px;font-weight:700}
-.hero h1 em{font-style:normal;background:linear-gradient(120deg,#1F9A78,#0F5E4A);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .lead{font-size:18px;color:var(--muted);max-width:540px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 22px}
-.cta .btn{flex:1 1 200px}
-.trust{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);font-weight:600}
-.trust span{display:inline-flex;align-items:center;gap:7px}
-.trust svg{width:18px;height:18px;color:var(--em);flex:none}
+/* HERO com foto + vidro */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:120px 0 24px}
+.hero-bg{position:absolute;inset:-4% 0 0;background:url(img/hero.jpg) center 60%/cover no-repeat;transform-origin:50% 30%;will-change:transform}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,246,245,.35) 0%,rgba(244,246,245,0) 30%,rgba(10,30,24,.06) 70%,rgba(10,30,24,.28) 100%)}
+.hero .wrap{position:relative;width:100%;display:grid;gap:18px}
+.h-copy{position:relative;text-align:center;max-width:720px;margin:0 auto;will-change:transform,opacity}
+.h-copy::before{content:"";position:absolute;z-index:-1;inset:-40px -70px;background:radial-gradient(closest-side,rgba(246,248,247,.9),rgba(246,248,247,.7) 55%,rgba(246,248,247,0));filter:blur(6px);pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--lime);color:var(--g-dd);font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--g)}
+.hero h1{font-size:clamp(36px,6.2vw,64px);font-weight:600;letter-spacing:-.035em;color:#121A17}
+.hero p{margin:14px auto 22px;max-width:520px;color:#16201C;font-size:17.5px;font-weight:500}
+.hero h1{text-shadow:0 1px 18px rgba(255,255,255,.6)}
+.h-ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
-/* celular */
-.phone{position:relative;width:min(300px,78vw);aspect-ratio:390/844;border-radius:44px;padding:10px;background:linear-gradient(160deg,#1B2E29,#0B1714);box-shadow:0 40px 80px -30px rgba(10,63,51,.55),0 0 0 1px rgba(255,255,255,.06) inset}
-.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:35px;background:#D0E9DD}
-.phone::after{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:20px;background:#0B1714}
-.hero-v{position:relative;display:flex;justify-content:center}
-.float{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:var(--shadow);font-size:13px;font-weight:600;line-height:1.3;backdrop-filter:blur(8px)}
-.float i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;flex:none}
-.float i svg{width:18px;height:18px}
-.float small{display:block;font-weight:500;color:var(--muted);font-size:12px}
-.f1{left:0;top:16%}
-.f1 i{background:var(--mint);color:var(--em-d)}
-.f2{right:0;bottom:18%}
-.f2 i{background:var(--rose);color:var(--rose-ink)}
+/* lista em vidro (estilo da referência) */
+.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--glass-b),0 24px 60px -24px rgba(10,30,24,.35);border-radius:26px}
+.today{padding:12px;width:100%;max-width:400px;margin:8px auto 0}
+.today-h{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.today-h .tg{background:var(--lime);color:var(--g-dd);font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.today-h small{font-size:12.5px;font-weight:700;color:#2C3733}
+.row{display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:16px;transition:background .25s}
+.row:hover{background:rgba(255,255,255,.35)}
+.row .ic{flex:none;width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.55);display:grid;place-items:center}
+.row .ic span{width:24px;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--c1) 50%,#fff 50%);box-shadow:0 2px 4px rgba(0,0,0,.15);transform:rotate(-35deg)}
+.row .t{flex:1;min-width:0}
+.row small{display:block;font-size:11.5px;font-weight:700;color:#55625D;letter-spacing:.02em}
+.row b{display:block;font-size:15px;font-weight:700;color:#121A17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.6);color:#3A4642}
+.row .st.ok{background:rgba(14,122,95,.14);color:var(--g-d)}
+.row .st.now{background:var(--or);color:#fff;animation:nowp 2.4s ease-in-out infinite}
+@keyframes nowp{50%{box-shadow:0 0 0 6px rgba(232,119,15,0)}0%,100%{box-shadow:0 0 0 0 rgba(232,119,15,.45)}}
+.today-f{display:flex;justify-content:flex-end;padding:8px 8px 4px}
+.today-f a{font-size:14px;font-weight:800;text-decoration:none;display:inline-flex;gap:6px;align-items:center;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.prog{height:4px;border-radius:9px;background:rgba(255,255,255,.5);margin:0 8px 8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width 1.4s cubic-bezier(.2,.8,.2,1) .4s}
+.hero.ready .prog i{width:57%}
+
+/* entrada da lista */
+.today .row{opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1),background .25s}
+.hero.ready .today .row{opacity:1;transform:none}
+
+/* revelar ao rolar */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* frase que acende com a rolagem */
+.manifest{padding-top:64px;padding-bottom:36px}
+.manifest p{font-size:clamp(26px,4.2vw,46px);font-weight:600;letter-spacing:-.03em;line-height:1.18;max-width:980px}
+.manifest .w{color:#C9D1CE;transition:color .3s}
+.manifest .w.on{color:var(--ink)}
+.manifest .w.g.on{color:var(--g)}
 
 /* números */
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:var(--paper);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
-.stat b{display:block;font-family:var(--fd);font-size:26px;color:var(--em-d);letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.stat{background:var(--paper);padding:18px}
+.stat b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--g-dd)}
 .stat span{font-size:14px;color:var(--muted)}
 
-/* benefícios */
-.feats{display:grid;gap:14px}
-.feat{background:var(--paper);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);border:1px solid rgba(226,236,232,.6)}
-.feat i{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;margin-bottom:16px}
-.feat i svg{width:24px;height:24px}
-.feat h3{font-size:19px;margin-bottom:6px}
-.feat p{color:var(--muted);font-size:15.5px}
-.c-mint{background:var(--mint);color:var(--em-d)}.c-lav{background:var(--lav);color:var(--lav-ink)}.c-peach{background:var(--peach);color:var(--peach-ink)}
-.c-sky{background:var(--sky);color:var(--sky-ink)}.c-butter{background:var(--butter);color:var(--butter-ink)}.c-rose{background:var(--rose);color:var(--rose-ink)}
+/* rolagem com o celular fixo */
+.sec{padding:56px 0}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.sec-h h2{font-size:clamp(30px,4.4vw,46px);margin-top:8px}
+.sec-h p{color:var(--muted);margin-top:10px;max-width:560px}
+.story{display:grid;gap:12px;margin-top:28px}
+.st-phone{display:none}
+.step{background:var(--paper);border-radius:var(--r);padding:20px;display:grid;gap:14px;box-shadow:0 1px 0 var(--line)}
+.step .n{font-size:13px;font-weight:800;color:var(--g)}
+.step h3{font-size:24px;margin-top:2px}
+.step p{color:var(--muted);font-size:16px;margin-top:6px}
+.step .shot{border-radius:20px;overflow:hidden;background:#E9EEEC;max-width:220px;margin:0 auto;box-shadow:0 18px 40px -22px rgba(0,0,0,.4)}
 
-/* telas */
-.screens-bg{background:linear-gradient(180deg,var(--mint-2),var(--bg))}
-.shots{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;margin:0 -20px;scrollbar-width:none}
-.shots::-webkit-scrollbar{display:none}
-.shot{flex:none;scroll-snap-align:center;text-align:center}
-.shot .phone{width:240px;border-radius:36px;padding:8px}
-.shot .phone img{border-radius:29px}
-.shot .phone::after{top:14px;width:66px;height:18px}
-.shot h3{font-size:16.5px;margin-top:18px}
-.shot p{font-size:14px;color:var(--muted);max-width:240px;margin:4px auto 0}
-.dots{display:flex;justify-content:center;gap:6px}
-.dots i{width:7px;height:7px;border-radius:9px;background:#C9DCD5;transition:all .2s}
-.dots i.on{width:22px;background:var(--em)}
-
-/* como funciona */
-.steps{display:grid;gap:14px;counter-reset:s}
-.step{position:relative;background:var(--paper);border-radius:var(--r);padding:24px 24px 24px 84px;box-shadow:var(--shadow)}
-.step::before{counter-increment:s;content:counter(s);position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:19px;color:#fff;background:#0E7A5F}
-.step h3{font-size:18px;margin-bottom:4px}
-.step p{color:var(--muted);font-size:15.5px}
-.step .how{margin-top:12px;display:grid;gap:8px}
-.step .how div{font-size:14px;background:var(--mint-2);border-radius:12px;padding:10px 12px;color:var(--ink)}
-.step .how b{color:var(--em-d)}
+/* mais recursos (bento) */
+.bento{display:grid;gap:12px;margin-top:12px}
+.tile{position:relative;background:var(--paper);border-radius:var(--r);padding:22px;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 22px 40px -26px rgba(0,0,0,.3)}
+.tile .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--g-d);margin-bottom:14px}
+.tile .ti svg{width:22px;height:22px}
+.tile h3{font-size:20px}
+.tile p{color:var(--muted);font-size:15.5px;margin-top:6px}
+.tile.dark{background:var(--g-dd);color:#fff}
+.tile.dark p{color:rgba(255,255,255,.75)}
+.tile.dark .ti{background:rgba(255,255,255,.12);color:#9BE8CF}
+.fam{display:flex;gap:-8px;margin-top:16px}
+.fam span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid var(--g-dd);margin-left:-8px}
+.fam span:first-child{margin-left:0}
+.ping{margin-top:14px;display:flex;gap:10px;align-items:center;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.1);padding:10px 12px;border-radius:14px}
+.ping i{flex:none;width:8px;height:8px;border-radius:50%;background:#FFA552}
 
 /* planos */
-.plans-sec{background:radial-gradient(70% 60% at 50% 0%,#167A60 0%,var(--em-dd) 70%);color:#fff}
-.plans-sec .eyebrow{color:#8CEBCF}
-.plans-sec .sec-h p{color:rgba(255,255,255,.75)}
-.plans{display:grid;gap:16px;align-items:stretch}
-.plan{position:relative;display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:26px;padding:28px 24px 24px}
-.plan.free{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.plan.free .who,.plan.free .per,.plan.free .note{color:rgba(255,255,255,.7)}
-.plan.free li svg{color:#8CEBCF}
-.plan.top{box-shadow:0 0 0 2px var(--gold),0 30px 60px -20px rgba(0,0,0,.5)}
-.badge{position:absolute;top:-13px;left:24px;background:var(--gold);color:#3D2E05;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
-.plan.top{box-shadow:0 0 0 4px var(--or),0 0 28px 6px rgba(240,138,36,.45),0 30px 60px -20px rgba(0,0,0,.5);animation:or-glow 2.8s ease-in-out infinite}
-@keyframes or-glow{50%{box-shadow:0 0 0 4px #FFA552,0 0 44px 12px rgba(255,165,82,.55),0 30px 60px -20px rgba(0,0,0,.5)}}
-@media (prefers-reduced-motion:reduce){.plan.top{animation:none}}
-.btn-or{background:var(--or);color:#fff;text-shadow:0 1px 2px rgba(120,50,0,.35);box-shadow:0 10px 24px -10px rgba(240,138,36,.6)}
-.btn-or:hover{background:#E07B15}
-.btn-buy{position:relative;background:var(--or);color:#fff;text-shadow:0 1px 2px rgba(120,50,0,.35);box-shadow:0 10px 24px -8px rgba(240,138,36,.55)}
-.btn-buy{flex-direction:column;gap:2px;line-height:1.15}
-.bb-s{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.95}
-.plan .btn{min-height:64px}
-.btn-buy .or-chip{background:#fff;color:#B45309;text-shadow:none}
+.plans-sec{position:relative;color:#fff;background:var(--g-dd);border-radius:32px;margin:0 10px;overflow:hidden}
+.plans-sec::before{content:"";position:absolute;inset:0;background:url(img/hero.jpg) center/cover;opacity:.16;filter:blur(8px) saturate(.6)}
+.plans-sec>.wrap{position:relative}
+.plans-sec .eyebrow{color:#9BE8CF}
+.plans-sec .sec-h p{color:rgba(255,255,255,.72)}
+.plans{display:grid;gap:12px;margin-top:28px}
+.plan{position:relative;display:flex;flex-direction:column;border-radius:24px;padding:24px 22px 22px;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.plan.top{background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--or),0 0 28px 6px rgba(240,138,36,.4),0 30px 60px -20px rgba(0,0,0,.5);animation:or-glow 2.8s ease-in-out infinite}
+@keyframes or-glow{50%{box-shadow:0 0 0 4px var(--or),0 0 42px 12px rgba(240,138,36,.55),0 30px 60px -20px rgba(0,0,0,.5)}}
+.plan h3{font-size:21px}
+.plan .who{font-size:14.5px;opacity:.72;margin-top:2px}
+.price{margin:16px 0 2px;display:flex;align-items:baseline;gap:4px}
+.price b{font-size:40px;letter-spacing:-.035em;font-weight:700}
+.price span{opacity:.7;font-weight:600}
+.per{font-size:13.5px;opacity:.75;margin-bottom:18px}
+.plan.top .per{opacity:1;color:var(--muted)}
 .or-txt{color:#B45309;font-weight:800}
-.lk-m{color:var(--em-d);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.plan.free .lk-m{color:#fff}
-.btn-buy:hover{background:#E07B15}
-.or-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--or);color:var(--or-ink);font-size:12px;font-weight:800}
-.or-note{display:flex;gap:8px;align-items:center;margin:-8px 0 20px;padding:10px 12px;border-radius:14px;background:var(--mint);color:var(--em-d);font-size:13.5px;font-weight:700;line-height:1.35}
-.or-note svg{flex:none;width:18px;height:18px}
-.plan h3{font-size:22px}
-.plan .who{font-size:14.5px;color:var(--muted);margin-top:2px}
-.price{display:flex;align-items:baseline;gap:6px;margin:18px 0 2px;font-family:var(--fd)}
-.price b{font-size:44px;letter-spacing:-.03em;line-height:1}
-.price span{font-size:15px;font-weight:600}
-.per{font-size:13.5px;color:var(--muted);margin-bottom:18px}
-.plan ul{list-style:none;display:grid;align-content:start;gap:10px;margin-bottom:24px;flex:1}
+.plan ul{list-style:none;display:grid;align-content:start;gap:9px;margin-bottom:22px;flex:1}
 .plan li{display:flex;gap:10px;font-size:15px;line-height:1.45}
-.plan li svg{flex:none;width:20px;height:20px;color:var(--em);margin-top:1px}
-.plan .btn{width:100%}
-.plan .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6}
-.fine{margin-top:26px;display:grid;gap:10px;font-size:14px;color:rgba(255,255,255,.8)}
-.fine div{display:flex;gap:10px;align-items:flex-start}
-.fine svg{flex:none;width:18px;height:18px;color:#8CEBCF;margin-top:2px}
+.plan li svg{flex:none;width:19px;height:19px;color:#9BE8CF;margin-top:2px}
+.plan.top li svg{color:var(--g)}
+.plan .btn{width:100%;min-height:64px}
+.btn-w{background:#fff;color:var(--g-dd)}
+.btn-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.btn-buy{flex-direction:column;gap:2px;line-height:1.15;background:var(--or);color:#fff;text-shadow:0 1px 2px rgba(120,50,0,.35);box-shadow:0 10px 24px -8px rgba(240,138,36,.55)}
+.btn-buy:hover{background:#D46A08}
+.bb-s{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.or-chip{display:inline-flex;padding:3px 9px;border-radius:999px;background:#fff;color:#B45309;font-size:12px;font-weight:800;text-shadow:none}
+.note{font-size:12.5px;text-align:center;margin-top:12px;line-height:1.6;opacity:.75}
+.plan.top .note{opacity:1;color:var(--muted)}
+.lk-m{color:var(--g-d);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.or-note{display:flex;gap:8px;align-items:center;margin:-6px 0 18px;padding:10px 12px;border-radius:14px;background:rgba(155,232,207,.14);color:#C9F3E5;font-size:13.5px;font-weight:700}
+.or-note svg{flex:none;width:18px;height:18px}
+.fine{margin-top:22px;display:grid;gap:8px;font-size:13.5px;color:rgba(255,255,255,.72)}
+.fine div{display:flex;gap:10px}.fine svg{flex:none;width:17px;height:17px;color:#9BE8CF;margin-top:2px}
 
-/* faq */
-.faq{display:grid;gap:10px;max-width:760px}
-details{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-summary{list-style:none;cursor:pointer;padding:18px 54px 18px 20px;font-weight:700;font-size:16px;position:relative}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";position:absolute;right:20px;top:50%;width:10px;height:10px;border-right:2px solid var(--em);border-bottom:2px solid var(--em);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
-details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
-details p{padding:0 20px 18px;color:var(--muted);font-size:15.5px}
+/* dúvidas */
+.faq{display:grid;gap:8px;margin-top:24px;max-width:820px}
+.faq details{background:var(--paper);border-radius:18px;padding:0 20px;transition:background .25s}
+.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:700;font-size:16.5px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7A5F' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 0 18px;color:var(--muted);font-size:15.5px}
 
-/* final */
-.final{background:var(--paper);border-radius:32px;padding:44px 24px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.final::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:100%;background:radial-gradient(50% 50% at 50% 50%,rgba(31,154,120,.18),transparent 70%)}
-.final>*{position:relative}
-.final img{width:72px;height:72px;border-radius:22px;margin:0 auto 18px;box-shadow:var(--shadow)}
-.final h2{font-size:clamp(28px,6vw,40px);margin-bottom:10px}
-.final p{color:var(--muted);max-width:520px;margin:0 auto 24px}
-.final .cta{justify-content:center;max-width:520px;margin:0 auto}
+/* chamada final com foto */
+.final{position:relative;margin:0 10px;border-radius:32px;overflow:hidden;min-height:440px;display:flex;align-items:center;justify-content:center;padding:40px 16px}
+.final .bg{position:absolute;inset:-10% 0;background:url(img/hero.jpg) center/cover;will-change:transform}
+.final .card{position:relative;max-width:520px;text-align:center;padding:30px 24px}
+.final img{width:56px;height:56px;border-radius:16px;margin:0 auto 14px}
+.final h2{font-size:clamp(28px,4vw,40px)}
+.final p{color:#16201C;font-weight:500;margin:10px 0 20px}
+.final .card{background:rgba(240,243,242,.78)}
+.final .h-ctas .btn{flex:1 1 180px}
 
-footer{padding:40px 0 48px;font-size:13.5px;color:var(--muted)}
-footer .row{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:24px}
-footer .disc{margin-top:14px;font-size:12.5px;max-width:720px}
-footer a{text-decoration:none;font-weight:600}
+footer{padding:36px 0 110px;font-size:14px;color:var(--muted)}
+footer .row2{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer a{text-decoration:none}footer a:hover{color:var(--g)}
+.disc{margin-top:16px;font-size:12.5px;line-height:1.6;max-width:820px}
 
 /* barra fixa no celular */
-.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px -12px rgba(10,63,51,.45);transform:translateY(140%);transition:transform .3s}
+.mbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:8px;padding:8px;border-radius:999px;transform:translateY(140%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .mbar.on{transform:none}
 .mbar .btn{flex:1;min-height:46px;font-size:15px;padding:0 12px}
 
-.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
-.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+/* barra de leitura */
+.readbar{position:fixed;left:0;top:0;height:2px;background:var(--g);z-index:50;width:100%;transform:scaleX(0);transform-origin:0 50%}
 
-@media (min-width:640px){
-  .feats{grid-template-columns:repeat(2,1fr)}
+@media (min-width:760px){
+  .promo{font-size:14px}
   .stats{grid-template-columns:repeat(4,1fr)}
-  .steps{grid-template-columns:repeat(3,1fr)}
-  .step{padding:84px 24px 24px}
-  .cta .btn{flex:0 0 auto}
-}
-@media (min-width:900px){
-  .wrap{padding:0 32px}
-  .nav-l a.lk{display:inline-block}
-  .hero{padding:64px 0 80px}
-  .hero-g{grid-template-columns:1.1fr .9fr}
-  .feats{grid-template-columns:repeat(3,1fr)}
-  .plans{grid-template-columns:repeat(3,1fr)}
-  .sec{padding:96px 0}
-  .shots{justify-content:center;overflow:visible;margin:0;padding:10px 0 20px}
-  .dots{display:none}
+  .bento{grid-template-columns:repeat(6,1fr)}
+  .tile{grid-column:span 2}.tile.wide{grid-column:span 3}
+  .plans{grid-template-columns:repeat(3,1fr);align-items:stretch}
   .mbar{display:none}
-  .f1{left:-10px}.f2{right:-10px}
+  footer{padding-bottom:40px}
 }
-/* ===== topo animado ===== */
-.ah{--screen:#F3F8F6;--card:#FFFFFF;--em:#0E7A5F;--on-em:#FFFFFF;--line:#D8E8E1;--muted:#4F625C;--mint:#DDF4EA;--lav:#ECE6FD;--peach:#FFE7DA;--butter:#FFF3CC;--sky:#E2F0FB;--shadow:0 24px 60px -24px rgba(19,36,31,.35);position:relative;overflow-x:clip}
-.ah .phone::after{content:none}
-/* Hero */
-.ah .ah-g{position:relative;display:grid;gap:40px;align-items:center;padding-top:28px;padding-bottom:72px}
-@media(min-width:960px){.ah .ah-g{grid-template-columns:1.05fr .95fr;padding-top:48px;padding-bottom:96px}
+@media (min-width:980px){
+  .nav-l{display:flex}.nav-r .lk{display:inline}
+  .hero{align-items:center;padding:110px 0 40px}
+  .hero .wrap{grid-template-columns:340px 1fr;align-items:center;gap:40px}
+  .today{order:-1;margin:0;max-width:none}
+  .h-copy{margin:0 auto;max-width:640px}
+  .story{grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .st-phone{display:block;position:sticky;top:96px;height:calc(100vh - 120px);max-height:760px}
+  .st-phone .frame{position:relative;height:100%;aspect-ratio:390/844;margin:0 auto;border-radius:44px;background:#0F1714;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45)}
+  .st-phone .frame div{position:absolute;inset:10px;border-radius:34px;overflow:hidden;background:#fff}
+  .st-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .st-phone img.on{opacity:1;transform:none}
+  .steps{display:grid;gap:0}
+  .step{min-height:60vh;align-content:center;background:none;box-shadow:none;padding:0 0 0 24px;border-left:2px solid var(--line);transition:border-color .4s}
+  .step.on{border-color:var(--g)}
+  .step .tx{opacity:.35;transition:opacity .4s}
+  .step.on .tx{opacity:1}
+  .step h3{font-size:34px}
+  .step p{font-size:18px;max-width:420px}
+  .step .shot{display:none}
 }
-.ah .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.7;pointer-events:none;z-index:-1}
-.ah .b1{width:420px;height:420px;background:var(--mint);right:-80px;top:-40px}
-.ah .b2{width:300px;height:300px;background:var(--lav);right:240px;bottom:0}
-.ah .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:15px;color:var(--em-d)}
-.ah .live{width:9px;height:9px;border-radius:50%;background:var(--em);animation:ah-live 1.6s infinite}
-@keyframes ah-live{50%{opacity:.25}}
-.ah h1{margin:20px 0 0;font-weight:800;font-size:clamp(44px,8.4vw,80px);line-height:1.02;letter-spacing:-.04em}
-.ah h1 .w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(8px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),filter .6s}
-.ah h1.go .w{opacity:1;transform:none;filter:none}
-.ah h1 .hl{position:relative;color:var(--em)}
-.ah h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.12em;border-radius:99px;background:var(--em);opacity:.25;transform:scaleX(0);transform-origin:left;transition:transform .9s .9s cubic-bezier(.2,.8,.2,1)}
-.ah h1.go .hl::after{transform:scaleX(1)}
-.ah .sub{margin:22px 0 0;max-width:540px;font-size:19px;color:var(--muted)}
-.ah .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.ah .trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 0;padding:0;list-style:none;color:var(--muted);font-size:16px}
-.ah .trust li{display:flex;align-items:center;gap:8px}
-.ah .trust svg{color:var(--em)}
-.ah .fade{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.ah .fade.go{opacity:1;transform:none}
-/* Celular */
-.ah .stage{position:relative;display:flex;flex-direction:column;align-items:center}
-.ah .phone{position:relative;width:310px;max-width:86vw;aspect-ratio:9/19;border-radius:46px;background:#0F1F1A;padding:11px;box-shadow:var(--shadow)}
-.ah .screen{position:relative;height:100%;border-radius:36px;background:var(--screen);overflow:hidden;padding:44px 16px 16px;font-size:14px;line-height:1.35}
-.ah .island{position:absolute;top:10px;left:50%;width:92px;height:26px;margin-left:-46px;border-radius:20px;background:#000;z-index:5}
-.ah .sb{position:absolute;top:13px;left:26px;right:26px;display:flex;justify-content:space-between;font-weight:700;font-size:13px}
-.ah .hello{display:flex;justify-content:space-between;align-items:center}
-.ah .hello small{display:block;color:var(--muted);font-size:12px}
-.ah .hello b{font-size:18px;letter-spacing:-.02em}
-.ah .av{width:38px;height:38px;border-radius:12px;background:var(--mint);color:var(--em-d);display:grid;place-items:center;font-weight:800}
-.ah .next{margin-top:14px;background:var(--card);border-radius:22px;padding:14px;box-shadow:0 0 0 1px var(--line);display:flex;gap:12px;align-items:center;transition:box-shadow .3s,transform .3s}
-.ah .next.ring{box-shadow:0 0 0 3px var(--em),0 14px 30px -14px rgba(14,122,95,.6);animation:ah-nudge .5s 3}
-@keyframes ah-nudge{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.ah .donut{position:relative;width:70px;height:70px;flex-shrink:0}
-.ah .donut svg{transform:rotate(-90deg)}
-.ah .donut .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:17px}
-.ah .arc{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
-.ah .nx small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.ah .nx b{font-size:16px}
-.ah .when{display:flex;align-items:center;gap:6px;color:var(--em-d);font-weight:700;font-size:13px;margin-top:2px}
-.ah .bell{display:inline-flex}
-.ah .next.ring .bell{animation:ah-ring .25s 6 alternate}
-@keyframes ah-ring{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
-.ah .take{position:relative;margin-top:8px;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:11px;background:var(--em);color:var(--on-em);font-weight:800;font-size:13px;overflow:hidden;white-space:nowrap;transition:background-color .3s}
-.ah .take .ok{display:none}
-.ah .take.done .ok{display:inline-flex}
-.ah .take.done .go{display:none}
-.ah .take.done{background:var(--mint);color:var(--em-d)}
-.ah .chk path{stroke-dasharray:24;stroke-dashoffset:24}
-.ah .take.done .chk path{animation:ah-draw .5s .1s forwards}
-@keyframes ah-draw{to{stroke-dashoffset:0}}
-.ah .ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.6);transform:scale(0);pointer-events:none}
-.ah .ripple.on{animation:ah-rip .6s ease-out}
-@keyframes ah-rip{to{transform:scale(14);opacity:0}}
-.ah .turns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.ah .turn{border-radius:16px;padding:10px 8px;text-align:center}
-.ah .turn b{display:block;font-size:13px}
-.ah .turn span{font-size:12px;font-weight:700}
-.ah .bar{height:5px;border-radius:9px;background:rgba(0,0,0,.08);margin-top:6px;overflow:hidden}
-.ah .bar i{display:block;height:100%;border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.ah .list{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:4px 12px}
-.ah .it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.ah .it:last-child{border:0}
-.ah .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
-.ah .it b{display:block;font-size:13px}
-.ah .it small{color:var(--muted);font-size:12px}
-.ah .tag{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px}
-.ah .push{position:absolute;left:10px;right:10px;top:8px;z-index:6;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.96);color:#13241F;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);transform:translateY(-130%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.ah .push.on{transform:none}
-.ah .push .pi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
-.ah .push b{display:block;font-size:13px}
-.ah .push span{font-size:12px;color:#4F625C}
-.ah .finger{position:absolute;z-index:7;width:44px;height:44px;border-radius:50%;background:rgba(19,36,31,.22);border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.25);left:70%;top:110%;opacity:0;transition:left 1s cubic-bezier(.4,0,.2,1),top 1s cubic-bezier(.4,0,.2,1),opacity .4s,transform .15s}
-.ah .finger.on{opacity:1}
-.ah .finger.press{transform:scale(.8)}
-.ah .float{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--shadow),inset 0 0 0 1px var(--line);font-size:14px;line-height:1.3;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.ah .float.on{opacity:1;transform:none}
-.ah .f1{left:-8px;bottom:34%}
-.ah .f2{right:-8px;bottom:8%}
-@media(min-width:520px){.ah .f1{left:-64px}
-.ah .f2{right:-56px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv,.today .row{opacity:1;transform:none}
+  .hero-bg,.final .bg,.h-copy{transform:none!important}
 }
-.ah .float .fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
-.ah .ah-ctrl{margin-top:16px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:600 14px var(--fu);cursor:pointer}
-@media (prefers-reduced-motion:reduce){.ah *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div class="readbar" id="rb" aria-hidden="true"></div>
+
+<div class="promo"><span class="pm-a">Comece grátis, sem cartão</span><span class="dots" aria-hidden="true"><i></i><i></i></span><b>Anual com 36% de desconto</b></div>
 
 <header id="hd">
   <div class="wrap nav">
     <a class="brand" href="#inicio" aria-label="WePill, início"><img src="icon-192.png?v=2" alt="">WePill</a>
     <nav class="nav-l">
-      <a class="lk" href="#recursos">Recursos</a>
-      <a class="lk" href="#como">Como funciona</a>
-      <a class="lk" href="#planos">Planos</a>
-      <a class="lk" href="#duvidas">Dúvidas</a>
-      <a class="btn btn-g" href="app/">Abrir o app</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
     </nav>
+    <div class="nav-r">
+      <a class="lk" href="app/">Entrar</a>
+      <a class="btn btn-p" href="app/">Começar grátis</a>
+    </div>
   </div>
 </header>
 
 <main id="inicio">
-<section class="ah" aria-labelledby="h1">
-  <div class="wrap ah-g">
-    <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
-    <div>
-      <span class="pill fade" id="pill"><span class="live" aria-hidden="true"></span>Comece grátis, sem cartão</span>
-      <h1 id="h1" aria-label="Remédio certo, na hora certa."><span aria-hidden="true"><span class="w">Remédio</span> <span class="w">certo,</span><br><span class="w">na</span> <span class="w hl">hora</span> <span class="w hl">certa.</span></span></h1>
-      <p class="sub fade" id="sub">O WePill avisa a hora de cada remédio da família, insiste até alguém marcar “Tomei” e conta para quem cuida quando uma dose atrasa.</p>
-      <div class="ctas fade" id="ctas"><a class="btn btn-p" href="app/">Começar grátis</a><a class="btn btn-or" href="#planos">Ver planos</a></div>
-      <ul class="trust fade" id="trust">
-        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>16 mil remédios da Anvisa</li>
-        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>iPhone e Android</li>
-        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>7 dias de garantia</li>
-      </ul>
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="hero-bg" id="hbg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="h-copy" id="hcopy">
+      <span class="chip"><i></i>Para você e para quem você cuida</span>
+      <h1 id="h1">Remédio certo,<br>na hora certa.</h1>
+      <p>O WePill avisa a hora de cada remédio da família, insiste até alguém marcar “Tomei” e conta para quem cuida quando uma dose atrasa.</p>
+      <div class="h-ctas"><a class="btn btn-p" href="app/">Começar grátis <span class="arr">→</span></a><a class="btn btn-or" href="#planos">Ver planos</a></div>
     </div>
 
-    <div class="stage">
-      <div class="phone" role="img" aria-label="Demonstração: às 8 horas o WePill toca o alarme do Losartana, a pessoa toca em Tomei, o progresso do dia sobe e a família recebe o aviso de que ela tomou.">
-        <div class="screen" aria-hidden="true">
-          <div class="island"></div>
-          <div class="sb"><span id="clk">07:59</span><span>100%</span></div>
-          <div class="push" id="push"><span class="pi" style="background:#DDF4EA;color:#0B5E49"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span><div><b>WePill · Família</b><span>Carlos viu: você tomou o Losartana às 08:00.</span></div></div>
-          <div class="hello"><div><small>Segunda, 30 de novembro</small><b>Olá, Lúcia</b></div><div class="av">L</div></div>
-          <div class="next" id="next">
-            <div class="donut"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="arc" id="arc" cx="35" cy="35" r="29" fill="none" stroke="var(--em)" stroke-width="7" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="104.1"/></svg><span class="lbl" id="cnt">3/7</span></div>
-            <div class="nx"><small id="nxl">Próxima dose</small><b>Losartana 50 mg</b>
-              <div class="when"><span class="bell"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg></span><span id="whn">08:00 · em 1 min</span></div>
-              <span class="take" id="take"><span class="go">Tomar agora</span><span class="ok"><svg class="chk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Tomado</span><i class="ripple" id="rip" style="left:40%;top:30%"></i></span>
-            </div>
-          </div>
-          <div class="turns">
-            <div class="turn" style="background:var(--butter)"><b>Manhã</b><span id="tm">2 de 4</span><div class="bar"><i id="tmb" style="width:50%;background:#C99A12"></i></div></div>
-            <div class="turn" style="background:var(--sky)"><b>Tarde</b><span>0 de 2</span><div class="bar"><i style="width:0;background:#3B82C4"></i></div></div>
-            <div class="turn" style="background:var(--lav)"><b>Noite</b><span>1 de 1</span><div class="bar"><i style="width:100%;background:#7357D9"></i></div></div>
-          </div>
-          <div class="list">
-            <div class="it"><span class="dot" style="background:var(--mint);color:var(--em-d)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Levotiroxina 50 mcg</b><small>06:00 · em jejum</small></div><span class="tag" style="background:var(--mint);color:var(--em-d)">Tomado</span></div>
-            <div class="it"><span class="dot" style="background:var(--mint);color:var(--em-d)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Vitamina D 2.000 UI</b><small>07:00 · no café</small></div><span class="tag" style="background:var(--mint);color:var(--em-d)">Tomado</span></div>
-            <div class="it"><span class="dot" style="background:var(--peach);color:#9A3A10"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Metformina 850 mg</b><small>12:30 · no almoço</small></div><span class="tag" style="background:var(--peach);color:#9A3A10">12:30</span></div>
-            <div class="it"><span class="dot" style="background:var(--lav);color:#5B44C2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></span><div><b>Ômega 3 1.000 mg</b><small>20:00 · no jantar</small></div><span class="tag" style="background:var(--lav);color:#5B44C2">20:00</span></div>
-          </div>
-          <div class="finger" id="fng"></div>
-        </div>
-        <div class="float f1" id="f1" aria-hidden="true"><span class="fi" style="background:#FFE7DA;color:#9A3A10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4"/></svg></span><span><b>Alarme tocando</b><br>repete até marcar “Tomei”</span></div>
-        <div class="float f2" id="f2" aria-hidden="true"><span class="fi" style="background:#DDF4EA;color:#0B5E49"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>4 de 7 doses</b><br>o dia segue em dia</span></div>
-      </div>
-      <button type="button" class="ah-ctrl" id="pause" aria-pressed="false">Pausar animação</button>
+    <div class="today glass" aria-label="Exemplo do dia no WePill">
+      <div class="today-h"><span class="tg">Hoje · 4 de 7 doses</span><small>08:00</small></div>
+      <div class="prog"><i></i></div>
+      <div class="row" style="--c1:#F2B84B;transition-delay:.15s"><span class="ic"><span></span></span><span class="t"><small>06:00 · EM JEJUM</small><b>Levotiroxina 50 mcg</b></span><span class="st ok">Tomado</span></div>
+      <div class="row" style="--c1:#F08A24;transition-delay:.25s"><span class="ic"><span></span></span><span class="t"><small>07:00 · NO CAFÉ</small><b>Vitamina D 2.000 UI</b></span><span class="st ok">Tomado</span></div>
+      <div class="row" style="--c1:#1F9A78;transition-delay:.35s"><span class="ic"><span></span></span><span class="t"><small>08:00 · AGORA</small><b>Losartana 50 mg</b></span><span class="st now">Tomar</span></div>
+      <div class="row" style="--c1:#3B82C4;transition-delay:.45s"><span class="ic"><span></span></span><span class="t"><small>12:30 · NO ALMOÇO</small><b>Metformina 850 mg</b></span><span class="st">12:30</span></div>
+      <div class="row" style="--c1:#7357D9;transition-delay:.55s"><span class="ic"><span></span></span><span class="t"><small>20:00 · NO JANTAR</small><b>Ômega 3 1.000 mg</b></span><span class="st">20:00</span></div>
+      <div class="today-f"><a href="app/">Montar a minha lista <span class="arr">→</span></a></div>
     </div>
-    </div>
+  </div>
 </section>
 
-<section class="wrap" style="padding-bottom:8px">
+<section class="wrap manifest" aria-label="Sobre o WePill">
+  <p id="mf">O WePill cuida do horário de cada remédio, avisa a família quando uma dose atrasa e mostra o que não combina. Você só precisa cuidar de quem ama.</p>
+</section>
+
+<section class="wrap">
   <div class="stats rv">
     <div class="stat"><b>16 mil+</b><span>remédios da lista oficial da Anvisa</span></div>
     <div class="stat"><b>3 toques</b><span>para adicionar pela foto ou código de barras</span></div>
@@ -404,64 +315,35 @@ footer a{text-decoration:none;font-weight:600}
 
 <section class="sec" id="recursos">
   <div class="wrap">
-    <div class="sec-h rv">
-      <span class="eyebrow">Recursos</span>
-      <h2>Cuidado de clínica, na palma da sua mão</h2>
-      <p>Tudo o que você e a sua família tomam, organizado com a calma e a segurança que a saúde pede.</p>
+    <div class="sec-h rv"><span class="eyebrow">Recursos</span><h2>Cuidado de clínica, na palma da mão</h2><p>Letras grandes, cores calmas e tudo a um toque de distância.</p></div>
+    <div class="story">
+      <div class="steps" id="steps">
+        <div class="step on" data-i="0"><div class="tx"><span class="n">01</span><h3>Seu dia em um olhar</h3><p>Próxima dose, turnos e o que já foi tomado. O alarme insiste até você confirmar, mesmo com o app fechado.</p></div><div class="shot"><img src="img/tela-home.webp" alt="Tela inicial com a próxima dose" width="390" height="844" loading="lazy"></div></div>
+        <div class="step" data-i="1"><div class="tx"><span class="n">02</span><h3>Adicione em segundos</h3><p>Aponte a câmera para o código de barras, fotografe a receita ou digite o nome. O WePill encontra o remédio.</p></div><div class="shot"><img src="img/tela-add.webp" alt="Adicionar remédio pela câmera, pela foto da receita ou pelo nome" width="390" height="844" loading="lazy"></div></div>
+        <div class="step" data-i="2"><div class="tx"><span class="n">03</span><h3>Alertas que explicam</h3><p>Mostra quando dois itens não combinam ou quando algo contém uma substância à qual você é alérgico, em linguagem simples.</p></div><div class="shot"><img src="img/tela-alertas.webp" alt="Alerta de combinação entre levotiroxina e cálcio" width="390" height="844" loading="lazy"></div></div>
+        <div class="step" data-i="3"><div class="tx"><span class="n">04</span><h3>A caixa sob controle</h3><p>Conta quantos comprimidos restam e avisa antes de acabar, para você comprar com calma.</p></div><div class="shot"><img src="img/tela-lista.webp" alt="Lista de remédios com a quantidade na caixa" width="390" height="844" loading="lazy"></div></div>
+      </div>
+      <div class="st-phone" aria-hidden="true"><div class="frame"><div id="phimgs">
+        <img class="on" src="img/tela-home.webp" alt=""><img src="img/tela-add.webp" alt=""><img src="img/tela-alertas.webp" alt=""><img src="img/tela-lista.webp" alt="">
+      </div></div></div>
     </div>
-    <div class="feats">
-      <div class="feat rv"><i class="c-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg></i><h3>Alarme que insiste</h3><p>Toca na hora certa com o WePill aberto e avisa por notificação quando ele está em segundo plano, repetindo até você confirmar.</p></div>
-      <div class="feat rv"><i class="c-sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></i><h3>Foto da caixa ou da receita</h3><p>Aponte a câmera para o código de barras ou fotografe a receita. O WePill encontra o remédio para você.</p></div>
-      <div class="feat rv"><i class="c-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></i><h3>Alertas de combinações e alergias</h3><p>Mostra quando dois itens da sua lista não combinam ou quando algo contém uma substância à qual você é alérgico.</p></div>
-      <div class="feat rv"><i class="c-butter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><h3>Controle da caixa</h3><p>Conta quantos comprimidos restam e avisa antes de acabar, para você comprar com calma.</p></div>
-      <div class="feat rv"><i class="c-lav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><h3>Relatório para a consulta</h3><p>Gere um PDF com a lista, os horários e a ficha de saúde para mostrar ao médico em segundos.</p></div>
-      <div class="feat rv"><i class="c-peach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.4c2.4-.2 4 1.2 4.6 3.6"/></svg></i><h3>Família conectada</h3><p>Cuide dos seus pais ou filhos: cada um com a sua lista, e você vê no seu celular quem já tomou e qual dose ficou atrasada.</p></div>
-    </div>
-  </div>
-</section>
 
-<section class="sec screens-bg" id="telas">
-  <div class="wrap">
-    <div class="sec-h center rv">
-      <span class="eyebrow">Por dentro do app</span>
-      <h2>Simples para qualquer idade</h2>
-      <p>Letras grandes, cores calmas e tudo a um toque de distância.</p>
-    </div>
-    <div class="shots" id="shots">
-      <div class="shot"><div class="phone"><img src="img/tela-home.webp" alt="Tela inicial com a próxima dose" width="390" height="844" loading="lazy"></div><h3>Seu dia em um olhar</h3><p>Próxima dose, turnos e o que já foi tomado.</p></div>
-      <div class="shot"><div class="phone"><img src="img/tela-lista.webp" alt="Lista de remédios com a quantidade na caixa" width="390" height="844" loading="lazy"></div><h3>Sua lista completa</h3><p>Remédios, suplementos e vitaminas com o estoque de cada um.</p></div>
-      <div class="shot"><div class="phone"><img src="img/tela-add.webp" alt="Adicionar remédio pela câmera, pela foto da receita ou pelo nome" width="390" height="844" loading="lazy"></div><h3>Adicione em segundos</h3><p>Pelo código de barras, pela foto da receita ou pelo nome.</p></div>
-      <div class="shot"><div class="phone"><img src="img/tela-alertas.webp" alt="Alerta de combinação entre levotiroxina e cálcio" width="390" height="844" loading="lazy"></div><h3>Alertas que explicam</h3><p>Em linguagem simples, com a orientação da bula.</p></div>
-    </div>
-    <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
-  </div>
-</section>
-
-<section class="sec" id="como">
-  <div class="wrap">
-    <div class="sec-h rv">
-      <span class="eyebrow">Como funciona</span>
-      <h2>Pronto em 1 minuto, sem loja de apps</h2>
-      <p>O WePill abre direto no navegador do celular e fica na tela inicial como qualquer aplicativo.</p>
-    </div>
-    <div class="steps">
-      <div class="step rv"><h3>Abra o WePill</h3><p>No lançamento, é só tocar no botão aqui no site, pelo celular.</p></div>
-      <div class="step rv"><h3>Coloque na tela inicial</h3><p>Assim ele abre com um toque, como um app.</p>
-        <div class="how"><div><b>Android:</b> menu ⋮ do Chrome, depois “Adicionar à tela inicial”.</div><div><b>iPhone:</b> botão Compartilhar do Safari, depois “Adicionar à Tela de Início”.</div></div></div>
-      <div class="step rv"><h3>Monte a sua lista</h3><p>Adicione seus remédios e horários. O WePill cuida dos lembretes e dos alertas daqui em diante.</p></div>
+    <div class="bento">
+      <div class="tile dark wide rv"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.4c2.4-.2 4 1.2 4.6 3.6"/></svg></span><h3>Família conectada</h3><p>Cada um no próprio celular, com a sua lista. Você vê quem já tomou e qual dose ficou atrasada.</p>
+        <div class="ping"><i></i>Dona Lúcia ainda não marcou o Losartana das 08:00</div></div>
+      <div class="tile wide rv"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><h3>Relatório para a consulta</h3><p>Um PDF com a lista, os horários e a ficha de saúde para mostrar ao médico em segundos.</p></div>
+      <div class="tile rv"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Ficha de emergência</h3><p>Alergias, doenças e contatos à mão, no plano grátis.</p></div>
+      <div class="tile rv"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><h3>Sem loja de apps</h3><p>Abre pelo navegador e fica na tela inicial, no iPhone e no Android.</p></div>
+      <div class="tile rv"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Vários horários</h3><p>Manhã, tarde e noite, com observações como “em jejum”.</p></div>
     </div>
   </div>
 </section>
 
 <section class="sec plans-sec" id="planos">
   <div class="wrap">
-    <div class="sec-h center rv">
-      <span class="eyebrow">Planos</span>
-      <h2>Comece grátis. Evolua quando quiser.</h2>
-      <p>Alertas de segurança e ficha de emergência estão no plano grátis.</p>
-    </div>
+    <div class="sec-h rv" style="text-align:center"><span class="eyebrow">Planos</span><h2>Comece grátis. Evolua quando quiser.</h2><p style="margin-left:auto;margin-right:auto">Alertas de segurança e ficha de emergência estão no plano grátis.</p></div>
     <div class="plans">
-      <div class="plan free rv">
+      <div class="plan rv">
         <h3>Grátis</h3><div class="who">O essencial para começar</div>
         <div class="price"><b>R$ 0</b></div><div class="per">Sem cartão</div>
         <ul>
@@ -470,8 +352,8 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Alertas de alergia e de combinações</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Ficha de emergência</li>
         </ul>
-        <a class="btn btn-o" href="app/">Começar grátis</a>
-        <div class="note">Sem cartão. Até 3 itens na lista.<br>Comece agora e assine quando quiser.</div>
+        <a class="btn btn-ghost" href="app/">Começar grátis</a>
+        <div class="note">Sem cartão. Assine quando quiser.</div>
       </div>
       <div class="plan top rv">
         <h3>Premium</h3><div class="who">Tudo liberado para você</div>
@@ -497,7 +379,7 @@ footer a{text-decoration:none;font-weight:600}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Convite pelo WhatsApp com um código</li>
         </ul>
         <div class="or-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aviso quando a dose de alguém atrasa 10 min</div>
-        <a class="btn btn-p" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
+        <a class="btn btn-w" data-checkout="familia" href="#planos" target="_blank" rel="noopener">Assinar o Família</a>
         <div class="note">Você e mais 2 pessoas.<br>Use no pagamento o mesmo e-mail do app.</div>
       </div>
     </div>
@@ -510,10 +392,7 @@ footer a{text-decoration:none;font-weight:600}
 
 <section class="sec" id="duvidas">
   <div class="wrap">
-    <div class="sec-h rv">
-      <span class="eyebrow">Dúvidas</span>
-      <h2>Perguntas frequentes</h2>
-    </div>
+    <div class="sec-h rv"><span class="eyebrow">Dúvidas</span><h2>Perguntas frequentes</h2></div>
     <div class="faq">
       <details class="rv"><summary>Preciso baixar na Play Store ou na App Store?</summary><p>Não. O WePill funciona direto pelo navegador do celular. Depois de abrir, é só colocar na tela inicial para usar como um aplicativo, com ícone próprio.</p></details>
       <details class="rv"><summary>Funciona no iPhone e no Android?</summary><p>Sim. No Android use o Chrome e no iPhone use o Safari. Também funciona no computador.</p></details>
@@ -525,22 +404,20 @@ footer a{text-decoration:none;font-weight:600}
   </div>
 </section>
 
-<section class="wrap" style="padding-bottom:24px">
-  <div class="final rv">
+<section class="final" aria-labelledby="fh">
+  <div class="bg" id="fbg" aria-hidden="true"></div>
+  <div class="card glass rv">
     <img src="icon-192.png?v=2" alt="">
-    <h2>Mais tranquilidade para quem você ama</h2>
-    <p>Comece agora, de graça, e descubra como é simples cuidar da saúde da família em um só lugar.</p>
-    <div class="cta">
-      <a class="btn btn-p" href="app/">Começar grátis</a>
-      <a class="btn btn-or" href="#planos">Ver planos</a>
-    </div>
+    <h2 id="fh">Mais tranquilidade para quem você ama</h2>
+    <p>Comece agora, de graça, e veja como é simples cuidar da saúde da família em um só lugar.</p>
+    <div class="h-ctas"><a class="btn btn-p" href="app/">Começar grátis</a><a class="btn btn-or" href="#planos">Ver planos</a></div>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="row">
+    <div class="row2">
       <a class="brand" href="#inicio"><img src="icon-192.png?v=2" alt="" style="width:28px;height:28px;border-radius:8px">WePill</a>
       <span>© 2026 WePill · Remédio certo, na hora certa</span>
       <span><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de Uso</a></span>
@@ -549,7 +426,7 @@ footer a{text-decoration:none;font-weight:600}
   </div>
 </footer>
 
-<div class="mbar" id="mbar">
+<div class="mbar glass" id="mbar">
   <a class="btn btn-or" href="#planos">Ver planos</a>
   <a class="btn btn-p" href="app/">Começar grátis</a>
 </div>
@@ -559,77 +436,51 @@ footer a{text-decoration:none;font-weight:600}
    Para trocar ou adicionar um link, cole entre as aspas.
    Link vazio = o botão aparece como "Em breve". */
 const CHECKOUT = {
-  mensal:  'https://pay.cakto.com.br/jhbavao_1342558',   /* Premium Mensal R$ 12,90 (Cakto) */
-  anual:   'https://pay.cakto.com.br/jso88rc_1340597',   /* Premium Anual R$ 99, pagamento único (Cakto) */
+  mensal: 'https://pay.cakto.com.br/jhbavao_1342558', /* Premium Mensal R$ 12,90 (Cakto) */
+  anual: 'https://pay.cakto.com.br/jso88rc_1340597',  /* Premium Anual R$ 99, pagamento único (Cakto) */
   familia: 'https://pay.cakto.com.br/waxxkgx'
 };
-
 document.querySelectorAll('[data-checkout]').forEach(a=>{
   const url=CHECKOUT[a.dataset.checkout];
   if(url){a.href=url}else{a.textContent='Em breve';a.setAttribute('aria-disabled','true');a.removeAttribute('target')}
 });
 
-/* topo com borda ao rolar + barra fixa no celular */
-const hd=document.getElementById('hd'),mb=document.getElementById('mbar'),pl=document.getElementById('planos');
-function onScroll(){const y=scrollY;hd.classList.toggle('sc',y>8);
-  const r=pl.getBoundingClientRect();mb.classList.toggle('on',y>520&&!(r.top<innerHeight&&r.bottom>0))}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
-
-/* animação de entrada */
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
-document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
-
-/* pontinhos do carrossel de telas */
-const sh=document.getElementById('shots'),dots=[...document.querySelectorAll('#dots i')];
-sh.addEventListener('scroll',()=>{const w=sh.scrollWidth-sh.clientWidth;const i=w>0?Math.round(sh.scrollLeft/w*(dots.length-1)):0;dots.forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
-</script>
-<script>
 (function(){
-  var $=function(i){return document.getElementById(i)};
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Entrada do título
-  var ws=document.querySelectorAll('h1 .w');
-  ws.forEach(function(w,i){w.style.transitionDelay=(i*0.12)+'s'});
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    $('h1').classList.add('go');
-    ['pill','sub','ctas','trust'].forEach(function(id,i){setTimeout(function(){$(id).classList.add('go')},reduce?0:150+i*160)});
-  })});
+  const $=id=>document.getElementById(id);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hd=$('hd'),mb=$('mbar'),pl=$('planos'),hbg=$('hbg'),hc=$('hcopy'),rb=$('rb'),fbg=$('fbg');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('hero').classList.add('ready')));
 
-  var C=182.2, timers=[], paused=false;
-  function arc(n){$('arc').style.strokeDashoffset=(C*(1-n/7)).toFixed(1);$('cnt').textContent=n+'/7'}
-  function reset(){
-    $('clk').textContent='07:59';$('whn').textContent='08:00 · em 1 min';$('nxl').textContent='Próxima dose';
-    $('next').classList.remove('ring');$('take').classList.remove('done');$('push').classList.remove('on');
-    $('f1').classList.remove('on');$('f2').classList.remove('on');$('tm').textContent='2 de 4';$('tmb').style.width='50%';
-    var f=$('fng');f.classList.remove('on','press');f.style.left='70%';f.style.top='110%';arc(3);
+  /* frase: palavra por palavra */
+  const mf=$('mf'),green=['remédio,','família','cuidar','ama.'];
+  mf.innerHTML=mf.textContent.split(' ').map(w=>`<span class="w${green.includes(w)?' g':''}">${w}</span>`).join(' ');
+  const ws=[...mf.querySelectorAll('.w')];
+
+  /* celular fixo: troca a tela conforme o passo */
+  const steps=[...document.querySelectorAll('.step')],imgs=[...document.querySelectorAll('#phimgs img')];
+  function setStep(i){steps.forEach((s,j)=>s.classList.toggle('on',j===i));imgs.forEach((m,j)=>m.classList.toggle('on',j===i))}
+
+  let tick=false;
+  function frame(){
+    tick=false;const y=scrollY,H=innerHeight;
+    hd.classList.toggle('sc',y>30);
+    const doc=document.documentElement.scrollHeight-H;rb.style.transform=`scaleX(${doc>0?y/doc:0})`;
+    const r=pl.getBoundingClientRect();mb.classList.toggle('on',y>H*.7&&!(r.top<H&&r.bottom>0));
+    if(!reduce){
+      const k=Math.min(1,y/H);
+      hbg.style.transform=`translateY(${y*.25}px) scale(${1.06-k*.06})`;
+      hc.style.transform=`translateY(${y*-.08}px)`;hc.style.opacity=1-k*.9;
+      const f=fbg.getBoundingClientRect();fbg.style.transform=`translateY(${(f.top+f.height/2-H/2)*-.12}px)`;
+    }
+    const m=mf.getBoundingClientRect();const p=Math.max(0,Math.min(1,(H*.85-m.top)/(m.height+H*.35)));
+    const n=Math.round(p*ws.length);ws.forEach((w,j)=>w.classList.toggle('on',reduce||j<n));
+    let a=0;steps.forEach((s,j)=>{if(s.getBoundingClientRect().top<H*.55)a=j});setStep(a);
   }
-  function finalState(){
-    $('clk').textContent='08:00';$('whn').textContent='08:00';$('nxl').textContent='Dose das 08:00';
-    $('take').classList.add('done');arc(4);$('tm').textContent='3 de 4';$('tmb').style.width='75%';
-    $('push').classList.add('on');$('f2').classList.add('on');
-  }
-  function at(ms,fn){timers.push(setTimeout(fn,ms))}
-  function play(){
-    timers.forEach(clearTimeout);timers=[];reset();
-    if(reduce){finalState();return}
-    at(1200,function(){$('clk').textContent='08:00';$('whn').textContent='Agora · 08:00';$('nxl').textContent='Hora de tomar';$('next').classList.add('ring');$('f1').classList.add('on')});
-    at(2600,function(){var f=$('fng');f.classList.add('on');
-      var t=$('take').getBoundingClientRect(),s=f.parentNode.getBoundingClientRect();
-      f.style.left=(t.left-s.left+t.width/2-22)+'px';f.style.top=(t.top-s.top+t.height/2-22)+'px'});
-    at(3900,function(){$('fng').classList.add('press');var r=$('rip');r.classList.remove('on');void r.offsetWidth;r.classList.add('on')});
-    at(4100,function(){$('fng').classList.remove('press');$('take').classList.add('done');$('next').classList.remove('ring');$('f1').classList.remove('on');$('whn').textContent='08:00';$('nxl').textContent='Dose das 08:00'});
-    at(4500,function(){arc(4);$('tm').textContent='3 de 4';$('tmb').style.width='75%';$('fng').classList.remove('on')});
-    at(5600,function(){$('push').classList.add('on')});
-    at(6400,function(){$('f2').classList.add('on')});
-    at(9400,function(){$('push').classList.remove('on')});
-    at(12000,function(){if(!paused)play()});
-  }
-  $('pause').addEventListener('click',function(){
-    paused=!paused;this.setAttribute('aria-pressed',paused);this.textContent=paused?'Continuar animação':'Pausar animação';
-    if(paused){timers.forEach(clearTimeout);timers=[];finalState()}else play();
-  });
-  document.addEventListener('visibilitychange',function(){if(document.hidden){timers.forEach(clearTimeout);timers=[]}else if(!paused)play()});
-  play();
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});
+  addEventListener('resize',frame);frame();
+
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'}):null;
+  document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.parentElement.classList.contains('bento')||el.parentElement.classList.contains('plans')?(i%3)*.08:0)+'s';io?io.observe(el):el.classList.add('in')});
 })();
 </script>
 </body>
