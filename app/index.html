@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .aurora i:nth-child(3){width:50%;height:35%;left:10%;bottom:8%;background:var(--a3);animation-duration:26s;opacity:.7}
 .aurora i:nth-child(4){width:45%;height:30%;right:5%;bottom:0;background:var(--a4);animation-duration:20s}
 /* v104: guia de instalação no iPhone */
-.ig-vid{display:block;margin:4px auto 12px;height:min(46vh,400px);width:auto;max-width:100%;aspect-ratio:400/656;border-radius:22px;background:#0A3F33;box-shadow:0 14px 30px -14px rgba(10,63,51,.55)}
+.ig-vid{display:block;margin:6px auto 14px;width:100%;max-width:min(100%,calc(74vh * 720 / 1152),460px);height:auto;aspect-ratio:720/1152;border-radius:22px;background:#0A3F33;box-shadow:0 14px 30px -14px rgba(10,63,51,.55)}
 .ig-art{display:block;width:100%;height:auto;border-radius:18px;background:var(--surface-2,#f2f4f7);margin:6px 0 10px}
 .ig-dots{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}.ig-dots i{width:8px;height:8px;border-radius:9px;background:var(--line,#d6dbe3)}.ig-dots i.on{background:var(--accent);width:22px}
 .ig-nav{display:flex;gap:10px}.ig-nav .btn{flex:1}
@@ -2766,7 +2766,7 @@ const IG_STEPS=[
   ['Toque em “Adicionar à Tela de Início”','Role a lista para baixo até achar. Se não aparecer, toque em <b>Ver mais</b> ou <b>Editar ações</b>.'],
   ['Toque em “Adicionar”','Fica no canto de cima, à direita. O ícone do WePill vai para a tela do seu iPhone.'],
   ['Abra o WePill pelo ícone novo','Feche o Safari e toque no ícone verde do WePill. A partir de agora, use sempre por ele: é assim que o alarme funciona com o celular bloqueado.']];
-function igVid(o){return `<video class="ig-vid" src="instalar-${o}.mp4" poster="instalar-${o}.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo curto mostrando como instalar"></video>`}
+function igVid(o){return `<video class="ig-vid" src="instalar-${o}.mp4?v=2" poster="instalar-${o}.jpg?v=2" autoplay muted loop playsinline preload="auto" aria-label="Vídeo curto mostrando como instalar"></video>`}
 function igStep(n,t,ic){return `<div class="ig-step"><span class="ig-n">${n}</span><span>${t}</span>${ic||''}</div>`}
 const IG_SHARE='<svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10v10h8V10"/><path d="M12 15V3M8 7l4-4 4 4"/></svg>';
 const IG_PLUS='<svg class="ig-ic" viewBox="0 0 24 24" fill="none" stroke="#22A07F" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
