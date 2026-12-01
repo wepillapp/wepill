@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>WePill</title>
-<meta name="theme-color" content="#D0E9DD">
+<meta name="theme-color" content="#EEF1EF">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WePill">
 <link rel="manifest" href="manifest.webmanifest">
@@ -992,6 +992,18 @@ a.btn{text-decoration:none}
 .plancard .pc-li li{display:flex;gap:8px;align-items:center}.plancard .pc-li svg{width:16px;height:16px;color:#8CEBCF;flex:none}
 .plancard .btn{margin-top:8px;min-height:50px;font-size:16px}
 @media (prefers-reduced-motion:reduce){.famalert.hot,.famalert.hot .hb svg{animation:none}}
+/* v127: visual em vidro (aprovado em 01/12/2026): foto de fundo suave, cartões e menu em vidro, modo escuro mais leve */
+:root{--bg:#EEF1EF;--glass:rgba(240,243,241,.6);--glass-2:rgba(246,248,247,.9);--stroke:rgba(255,255,255,.72);--ink:#121A17;--ink-2:#3A4641;--ink-3:#4E5A55;--hair:rgba(18,26,23,.08)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#25302C;--glass:rgba(52,64,60,.5);--glass-2:rgba(42,53,49,.94);--stroke:rgba(255,255,255,.18);--ink:#F5F8F7;--ink-2:#CDD5D2;--ink-3:#B9C3BF;--hair:rgba(255,255,255,.1)}}
+:root[data-theme="dark"]{--bg:#25302C;--glass:rgba(52,64,60,.5);--glass-2:rgba(42,53,49,.94);--stroke:rgba(255,255,255,.18);--ink:#F5F8F7;--ink-2:#CDD5D2;--ink-3:#B9C3BF;--hair:rgba(255,255,255,.1)}
+.phone{background:var(--bg)}
+.phone::before{content:"";position:absolute;inset:-24px;z-index:-2;background:url(fundo.jpg) 50% 50%/cover no-repeat;filter:blur(4px);pointer-events:none}
+.phone::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(244,246,245,.62),rgba(244,246,245,.3) 40%,rgba(244,246,245,.45))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .phone::before{filter:blur(4px) brightness(.68) saturate(.9)}:root:not([data-theme="light"]) .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}}
+:root[data-theme="dark"] .phone::before{filter:blur(4px) brightness(.68) saturate(.9)}
+:root[data-theme="dark"] .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}
+.glass{-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);box-shadow:0 18px 40px -26px rgba(10,30,24,.45)}
+nav.dock{background:var(--glass-2)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
