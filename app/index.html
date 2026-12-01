@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="WePill">
 <link rel="preload" as="image" href="fundo.jpg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=2">
-<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 </head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap">
@@ -1005,6 +1005,12 @@ a.btn{text-decoration:none}
 :root[data-theme="dark"] .phone::after{background:linear-gradient(180deg,rgba(28,38,34,.55),rgba(28,38,34,.28) 40%,rgba(28,38,34,.5))}
 .glass{-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);box-shadow:0 18px 40px -26px rgba(10,30,24,.45)}
 nav.dock{background:var(--glass-2)}
+/* v130: logo nova; abertura só com a logo e um fade-in leve */
+.splash{background:#FFFFFF}
+.splash .sp-art{width:min(78vw,340px);animation:spFade .7s ease-out both!important}
+.splash .sp-art img{-webkit-mask-image:none;mask-image:none}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.splash .sp-art{animation:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
@@ -1028,7 +1034,7 @@ nav.dock{background:var(--glass-2)}
   <section class="reader" id="reader" role="dialog" aria-label="Mensagem ampliada"></section>
   <section class="cam" id="cam" role="dialog" aria-label="Ler código de barras"></section>
   <section class="sos off" id="sos" role="dialog" aria-label="Ficha médica de emergência"></section>
-  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><img class="bt" src="icon-192.png?v=2" alt=""><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
+  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><img class="bt" src="icon-192.png?v=3" alt=""><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
   <div class="toast glass" id="toast" role="status"></div>
   <input type="file" id="file" accept="image/*" capture="environment" hidden><input type="file" id="filegal" accept="image/*" hidden>
 </div>
@@ -1777,9 +1783,9 @@ const money=v=>brl(v).replace(',00','');
 function planCard(){const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const li=a=>`<ul class="pc-li">${a.map(t=>`<li>${ck}${t}</li>`).join('')}</ul>`;
   if(isPrem()){const ate=S.srv&&S.srv.ate?S.srv.ate.split('-').reverse().join('/'):'';
-    return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=2" alt=""><span class="pc-tag">${srvPlan()==='familia'?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">Tudo liberado 💚</b><span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-goplanos>Ver planos</button></div>`}
+    return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${srvPlan()==='familia'?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">Tudo liberado 💚</b><span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-goplanos>Ver planos</button></div>`}
   const n=S.list.length,pct=Math.min(100,Math.round(n/FREE_MAX*100));
-  return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=2" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
+  return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
     ${giftOn()?`<span class="pc-s">Depois de 31/12 o Grátis cobre ${FREE_MAX} itens. Nada do que você cadastrou será apagado.</span>`:`<div class="pc-bar"><i style="width:${pct}%"></i></div><span class="pc-s">${n} de ${FREE_MAX} itens usados</span>`}
     ${li(['Itens sem limite','Relatório em PDF para a consulta','Alarme que insiste até você confirmar'])}
     <button class="btn block tap" data-goplanos>Ver planos</button></div>`}
@@ -2474,7 +2480,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 
 (()=>{const s=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#today').textContent=s.charAt(0).toUpperCase()+s.slice(1)})();
 const ONB=[
-  {t:'Tudo o que você toma, em um só lugar',art:`<img class="onb-logo" src="icon-512.png?v=2" alt="" width="168" height="168">`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
+  {t:'Tudo o que você toma, em um só lugar',art:`<img class="onb-logo" src="icon-512.png?v=3" alt="" width="168" height="168">`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
   {t:'O WePill cuida das combinações',art:`<svg class="combo" viewBox="0 0 140 140" width="150" height="150" aria-hidden="true"><defs><linearGradient id="cgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A08BFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient><linearGradient id="cgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient><linearGradient id="cgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F7A"/><stop offset="1" stop-color="#FF5E8A"/></linearGradient><linearGradient id="cgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE1D6"/></linearGradient><radialGradient id="cgG"><stop offset="0" stop-color="#5FF0C8" stop-opacity=".85"/><stop offset="1" stop-color="#5FF0C8" stop-opacity="0"/></radialGradient><radialGradient id="cgBg"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".7" stop-color="#C9F7E9" stop-opacity=".6"/><stop offset="1" stop-color="#C9F7E9" stop-opacity="0"/></radialGradient></defs>
 <circle cx="70" cy="66" r="58" fill="url(#cgBg)"/><circle class="scan" cx="70" cy="66" r="50" fill="none" stroke="#22C79A" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>
 <g class="capA"><g transform="rotate(-32 52 58)"><rect x="16" y="43" width="72" height="30" rx="15" fill="url(#cgA2)"/><path d="M52 43h21a15 15 0 0 1 0 30H52z" fill="url(#cgA)"/><rect x="22" y="48" width="26" height="6" rx="3" fill="#FFFFFF" opacity=".9"/><rect x="16" y="43" width="72" height="30" rx="15" fill="none" stroke="#5B3DF5" stroke-opacity=".25" stroke-width="1.5"/></g></g>
