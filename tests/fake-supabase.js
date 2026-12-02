@@ -1,7 +1,7 @@
 window.__calls=[];
 window.supabase={createClient(){const st={user:null,fid:null,code:null};window.__st=st;
  const q=(table)=>{const o={_t:table,select(){return o},eq(){return o},in(){return o},gte(){return o},lt(){return o},order(){return o},upsert(){__calls.push('upsert:'+table);return Promise.resolve({error:null})},update(){return o},
-  then(res){let data=[];if(table==='membros'&&st.fid)data=[{user_id:'u-dono',papel:'responsavel',apelido:''},...(st.user&&st.user.id!=='u-dono'?[{user_id:st.user.id,papel:'membro',apelido:''}]:[{user_id:'u-conv',papel:'membro',apelido:''}])];
+  then(res){let data=[];if(table==='membros'&&st.fid)data=[{user_id:'u-dono',papel:'responsavel',apelido:''},...st.solo?[]:(st.user&&st.user.id!=='u-dono'?[{user_id:st.user.id,papel:'membro',apelido:''}]:[{user_id:'u-conv',papel:'membro',apelido:''}])];
    if(table==='perfis'&&st.fid)data=[{id:'u-dono',nome:'Jack Alcântara'},{id:'u-conv',nome:'Karen'},{id:st.user&&st.user.id,nome:'Lorenzo'}];
    return Promise.resolve({data,error:null}).then(res)}};return o};
  return {auth:{onAuthStateChange(){},getSession:async()=>({data:{session:st.user?{user:st.user}:null}}),
@@ -12,7 +12,9 @@ window.supabase={createClient(){const st={user:null,fid:null,code:null};window._
  from:q,channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){},
  rpc:async(fn,args)=>{__calls.push('rpc:'+fn+':'+JSON.stringify(args||{}));
   if(fn==='minha_familia')return {data:st.fid,error:null};
+  if(fn==='meu_plano')return {data:st.plano||{plano:'familia',ate:'2099-12-31'},error:null};
+  if(fn==='sair_da_familia'){st.fid=null;return {data:null,error:null}}
   if(fn==='criar_familia'){st.fid='f1';return {data:'f1',error:null}}
   if(fn==='gerar_convite')return {data:'482913',error:null};
-  if(fn==='aceitar_convite'){if(args.p_codigo==='482913'){st.fid='f1';return {data:'f1',error:null}}return {data:null,error:null}}
+  if(fn==='aceitar_convite'){if(args.p_codigo==='482913'){st.fid='f1';st.solo=false;return {data:'f1',error:null}}return {data:null,error:null}}
   return {data:null,error:null}}}}};
