@@ -12,6 +12,8 @@ window.supabase={createClient(){const st={user:null,fid:null,code:null};window._
  from:q,channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){},
  rpc:async(fn,args)=>{__calls.push('rpc:'+fn+':'+JSON.stringify(args||{}));
   if(fn==='minha_familia')return {data:st.fid,error:null};
+  if(fn==='meu_plano')return {data:st.plano||{plano:'familia',ate:'2099-12-31'},error:null};
+  if(fn==='resgatar_voucher'){if(args.p_codigo==='WEPILL30'){st.plano={plano:'premium',ate:'2027-01-01',voucher:'WEPILL30'};return {data:st.plano,error:null}}return {data:{erro:'VOUCHER_INVALIDO'},error:null}}
   if(fn==='criar_familia'){st.fid='f1';return {data:'f1',error:null}}
   if(fn==='gerar_convite')return {data:'482913',error:null};
   if(fn==='aceitar_convite'){if(args.p_codigo==='482913'){st.fid='f1';return {data:'f1',error:null}}return {data:null,error:null}}

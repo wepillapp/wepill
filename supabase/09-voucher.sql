@@ -1,0 +1,65 @@
+-- 09-voucher.sql · WePill · voucher de acesso (02/12/2026)
+-- Um código (ex.: WEPILL30) libera o Premium por X dias para o e-mail de quem usar.
+-- Quando o prazo acaba, o app volta sozinho para o Grátis. Nada é apagado.
+-- Rode este arquivo inteiro uma vez no Supabase (SQL Editor > New query > colar > Run).
+
+create table if not exists public.vouchers (
+  codigo     text primary key,
+  dias       int  not null default 30 check (dias between 1 and 400),
+  max_usos   int  not null default 100,
+  usados     int  not null default 0,
+  valido_ate date not null default (current_date + 60),
+  ativo      boolean not null default true,
+  obs        text,
+  criado     timestamptz not null default now()
+);
+create table if not exists public.voucher_usos (
+  codigo text not null references public.vouchers(codigo) on delete cascade,
+  email  text not null,
+  em     timestamptz not null default now(),
+  primary key (codigo, email)
+);
+alter table public.vouchers enable row level security;
+alter table public.voucher_usos enable row level security;
+-- sem políticas: o app não lê a lista de vouchers; só usa pela função abaixo.
+
+create or replace function public.resgatar_voucher(p_codigo text) returns json
+language plpgsql security definer set search_path = public, auth as $$
+declare v vouchers%rowtype; mail text := lower(coalesce(auth.jwt()->>'email','')); c text; a assinantes%rowtype; novo date;
+begin
+  if auth.uid() is null or mail = '' then raise exception 'VOUCHER_EMAIL'; end if;
+  if (select count(*) from convite_tentativas where user_id = auth.uid() and em > now() - interval '1 hour') >= 5 then
+    raise exception 'muitas tentativas';
+  end if;
+  c := upper(regexp_replace(coalesce(p_codigo,''), '[^0-9A-Za-z]', '', 'g'));
+  select * into v from vouchers where codigo = c for update;
+  if not found or not v.ativo or v.valido_ate < current_date then
+    insert into convite_tentativas(user_id) values (auth.uid());  -- conta tentativa errada (raise desfaria o insert)
+    return json_build_object('erro','VOUCHER_INVALIDO');
+  end if;
+  if exists (select 1 from voucher_usos where codigo = c and email = mail) then raise exception 'VOUCHER_USADO'; end if;
+  if v.usados >= v.max_usos then raise exception 'VOUCHER_ESGOTADO'; end if;
+  select * into a from assinantes where email = mail;
+  if found and a.plano = 'familia' and a.ate >= current_date then raise exception 'VOUCHER_FAMILIA'; end if;
+  novo := current_date + v.dias;
+  if found and a.ate >= novo then
+    novo := a.ate;  -- já tem Premium por mais tempo: não diminui
+  else
+    insert into assinantes (email, plano, ate, obs) values (mail, 'premium', novo, 'Voucher ' || c)
+      on conflict (email) do update set plano = 'premium', ate = excluded.ate, obs = excluded.obs;
+  end if;
+  insert into voucher_usos(codigo, email) values (c, mail);
+  update vouchers set usados = usados + 1 where codigo = c;
+  return json_build_object('plano','premium','ate',novo,'voucher',c);
+end $$;
+revoke all on function public.resgatar_voucher(text) from public, anon;
+grant execute on function public.resgatar_voucher(text) to authenticated;
+
+-- CRIAR O VOUCHER DOS TESTES (30 dias, até 100 pessoas, dá para usar até 31/12/2026):
+insert into public.vouchers (codigo, dias, max_usos, valido_ate, obs)
+values ('WEPILL30', 30, 100, '2026-12-31', 'Período de testes')
+on conflict (codigo) do nothing;
+
+-- VER QUEM USOU:      select * from voucher_usos order by em desc;
+-- DESLIGAR O VOUCHER: update vouchers set ativo = false where codigo = 'WEPILL30';
+-- CRIAR OUTRO:        insert into vouchers (codigo, dias, max_usos, valido_ate) values ('AMIGOS15', 15, 20, '2027-01-31');

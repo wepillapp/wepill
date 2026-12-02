@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const ROOT=path.join(__dirname,'..');const OUT=process.argv[2]||require('os').tmpdir();
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let f=path.join(ROOT,p);if(p.endsWith('/supabase.js'))f=path.join(__dirname,'fake-supabase.js');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript':'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 (async()=>{await new Promise(r=>srv.listen(0,r));const base=`http://127.0.0.1:${srv.address().port}/app/`;const b=await chromium.launch();let fails=0;const A=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
- async function page(url){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'pt-BR',serviceWorkers:'block'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.route(/jsdelivr|googleapis|gstatic/,r=>r.abort());await p.goto(url);await p.waitForTimeout(700);return p}
+ async function page(url){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'pt-BR',colorScheme:process.env.DARK?'dark':'light',serviceWorkers:'block'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.route(/jsdelivr|googleapis|gstatic/,r=>r.abort());await p.goto(url);await p.waitForTimeout(700);return p}
  async function reg(p,nome){await p.click('[data-onbskip]');await p.fill('#rg-nome',nome);await p.fill('#rg-nasc','1981-05-05');await p.check('#rg-ok');await p.click('[data-regsave]');await p.waitForTimeout(500)}
  // titular
  let p=await page(base);await reg(p,'Jack Alcântara');await p.evaluate(()=>openFam());await p.waitForTimeout(800);
@@ -28,4 +28,17 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  // código errado digitado
  p=await page(base);await reg(p,'Karen');await p.evaluate(()=>openFam());await p.waitForTimeout(700);await p.fill('#faminv','111 222');await p.click('[data-famjoin]');await p.waitForTimeout(700);
  A((await p.textContent('#famsheet')).includes('Código não encontrado'),'código errado avisa');A(await p.isVisible('#faminv'),'pode tentar de novo');
+ // v133: voucher de 30 dias (entra com o e-mail na hora)
+ p=await page(base);await reg(p,'Bia Lima');await p.evaluate(()=>go('planos'));await p.waitForTimeout(500);
+ A(await p.isVisible('[data-voucher]'),'link "Tenho um voucher" nos planos');await p.click('[data-voucher]');await p.waitForTimeout(400);await p.screenshot({path:OUT+'/7-voucher.png'});
+ await p.fill('#vcin','wepill30');await p.click('[data-vcgo]');await p.waitForTimeout(700);
+ A((await p.textContent('#famsheet')).includes('Ativar voucher')&&!(await p.isVisible('#faminv')),'pede só o e-mail, sem coisas da família');await p.screenshot({path:OUT+'/8-voucher-email.png'});
+ await p.fill('#famemail','bia@exemplo.com');await p.click('[data-famsend]');await p.waitForTimeout(400);await p.fill('#famotp','12345678');await p.click('[data-famverify]');await p.waitForTimeout(1500);
+ const c4=await p.evaluate(()=>__calls);A(c4.some(c=>c.includes('resgatar_voucher')&&c.includes('WEPILL30')),'resgata o voucher após o e-mail');A(!c4.some(c=>c.includes('criar_familia')),'não cria família para quem veio do voucher');
+ A((await p.textContent('#sheetBody')).includes('01/01/2027'),'mostra a data do fim');A(await p.evaluate(()=>isPrem()),'Premium ligado');await p.screenshot({path:OUT+'/9-voucher-ok.png'});
+ await p.evaluate(()=>{S.srv={plano:'premium',ate:'2026-11-01'}});A(!(await p.evaluate(()=>isPrem())),'voucher vencido volta ao Grátis');
+ // já logado + código errado
+ await p.evaluate(()=>{S.srv={plano:'gratis'};closeSheet();go('planos')});await p.waitForTimeout(500);await p.click('[data-voucher]');await p.waitForTimeout(300);await p.fill('#vcin','ERRADO1');await p.click('[data-vcgo]');await p.waitForTimeout(700);
+ A((await p.textContent('#sheetBody')).includes('não encontrado'),'código errado avisa');await p.screenshot({path:OUT+'/10-voucher-erro.png'});
+ A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  await b.close();srv.close();console.log(fails?fails+' falhas':'tudo ok')})();
