@@ -48,4 +48,12 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.click('[data-vcfam]');await p.waitForTimeout(900);A(await p.isVisible('[data-faminvite]'),'botão convidar aparece');A((await p.textContent('[data-faminvite]')).includes('2 vagas'),'2 vagas: '+(await p.textContent('[data-faminvite]')));
  await p.click('[data-faminvite]');await p.waitForTimeout(500);A(await p.isVisible('.faminv a'),'enviar pelo WhatsApp');await p.screenshot({path:OUT+'/12-voucher-familia-convite.png'});
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
+ // fim do teste: faltando 2 dias e depois de vencer
+ p=await page(base);await reg(p,'Leo Prado');await p.evaluate(()=>{const d=new Date(Date.now()+2*864e5);const a=dkey(d);S.srv={plano:'premium',ate:a,voucher:true};S.trial={ate:a,plano:'premium'};closeSheet();save();render();trialCheck()});await p.waitForTimeout(500);
+ A((await p.textContent('#sheetBody')).includes('termina em 2 dias'),'janela: termina em 2 dias');A(await p.isVisible('#sheet [data-goplanos]'),'oferece os planos');await p.screenshot({path:OUT+'/13-teste-acabando.png'});
+ await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);A((await p.textContent('body')).includes('Seu período de teste termina em 2 dias'),'aviso no Hoje');await p.screenshot({path:OUT+'/13b-hoje.png'});await p.evaluate(()=>trialCheck());await p.waitForTimeout(300);A(!(await p.evaluate(()=>$('#sheet').classList.contains('on'))),'janela só 1x por dia');
+ await p.evaluate(()=>{const a=dkey(new Date(Date.now()-864e5));S.srv={plano:'gratis'};S.trial={ate:a,plano:'familia'};save();render();trialCheck()});await p.waitForTimeout(500);
+ A((await p.textContent('#sheetBody')).includes('chegou ao fim'),'janela: chegou ao fim');A((await p.textContent('#sheetBody')).includes('sem a Família conectada'),'fala da Família');await p.screenshot({path:OUT+'/14-teste-fim.png'});
+ await p.click('#sheet [data-goplanos]');await p.waitForTimeout(500);A(await p.evaluate(()=>S.tab==='planos'),'abre os planos');
+ A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  await b.close();srv.close();console.log(fails?fails+' falhas':'tudo ok')})();

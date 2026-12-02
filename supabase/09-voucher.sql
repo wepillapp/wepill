@@ -59,6 +59,25 @@ end $$;
 revoke all on function public.resgatar_voucher(text) from public, anon;
 grant execute on function public.resgatar_voucher(text) to authenticated;
 
+-- o app pergunta o plano e fica sabendo se é voucher (para avisar quando o teste estiver acabando)
+create or replace function public.meu_plano() returns json
+language plpgsql security definer set search_path = public, auth stable as $$
+declare p text; d date; o text; f uuid;
+begin
+  if auth.uid() is null then return json_build_object('plano','gratis'); end if;
+  select a.plano, a.ate, a.obs into p, d, o from assinantes a
+   where a.email = lower(coalesce(auth.jwt()->>'email','')) and a.ate >= current_date;
+  if p is not null then return json_build_object('plano',p,'ate',d,'voucher',coalesce(o,'') like 'Voucher%'); end if;
+  select familia_id into f from membros where user_id = auth.uid() limit 1;
+  if f is not null and public.familia_paga(f) then
+    select a.ate, a.obs into d, o from familias fa join auth.users u on u.id = fa.dono
+      join assinantes a on a.email = lower(u.email) where fa.id = f;
+    return json_build_object('plano','familia','ate',d,'membro',true,'voucher',coalesce(o,'') like 'Voucher%');
+  end if;
+  return json_build_object('plano','gratis');
+end $$;
+grant execute on function public.meu_plano() to authenticated;
+
 -- VOUCHERS DA DIVULGAÇÃO. Cada pessoa ganha 30 dias corridos a partir do dia em que ativa.
 -- A data abaixo (valido_ate) é só o último dia para ATIVAR o código.
 insert into public.vouchers (codigo, plano, dias, max_usos, valido_ate, obs)
