@@ -56,4 +56,11 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  A((await p.textContent('#sheetBody')).includes('chegou ao fim'),'janela: chegou ao fim');A((await p.textContent('#sheetBody')).includes('sem a Família conectada'),'fala da Família');await p.screenshot({path:OUT+'/14-teste-fim.png'});
  await p.click('#sheet [data-goplanos]');await p.waitForTimeout(500);A(await p.evaluate(()=>S.tab==='planos'),'abre os planos');
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
+ // banner do voucher no Início (Grátis)
+ p=await page(base);await reg(p,'Davi Reis');await p.evaluate(()=>{closeSheet();S.srv={plano:'gratis'};render()});await p.waitForTimeout(400);
+ A(await p.isVisible('.vcban'),'banner do voucher no Início');await p.screenshot({path:OUT+'/15-banner-voucher.png'});
+ await p.click('.vcban [data-voucher]');await p.waitForTimeout(400);A(await p.isVisible('#vcin'),'banner abre o voucher');await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
+ await p.click('.vcban .vcx');await p.waitForTimeout(300);A(!(await p.isVisible('.vcban')),'dá para fechar o banner');
+ await p.evaluate(()=>{S.vcHide=0;S.srv={plano:'premium',ate:'2099-01-01'};render()});await p.waitForTimeout(300);A(!(await p.isVisible('.vcban')),'assinante não vê o banner');
+ A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  await b.close();srv.close();console.log(fails?fails+' falhas':'tudo ok')})();
