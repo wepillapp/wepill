@@ -5,6 +5,7 @@
 
 create table if not exists public.vouchers (
   codigo     text primary key,
+  plano      text not null default 'premium' check (plano in ('premium','familia')),
   dias       int  not null default 30 check (dias between 1 and 400),
   max_usos   int  not null default 100,
   usados     int  not null default 0,
@@ -21,6 +22,7 @@ create table if not exists public.voucher_usos (
 );
 alter table public.vouchers enable row level security;
 alter table public.voucher_usos enable row level security;
+alter table public.vouchers add column if not exists plano text not null default 'premium' check (plano in ('premium','familia'));
 -- sem políticas: o app não lê a lista de vouchers; só usa pela função abaixo.
 
 create or replace function public.resgatar_voucher(p_codigo text) returns json
@@ -41,25 +43,30 @@ begin
   if v.usados >= v.max_usos then raise exception 'VOUCHER_ESGOTADO'; end if;
   select * into a from assinantes where email = mail;
   if found and a.plano = 'familia' and a.ate >= current_date then raise exception 'VOUCHER_FAMILIA'; end if;
+  -- 30 dias corridos a partir do dia em que a pessoa ativa
   novo := current_date + v.dias;
-  if found and a.ate >= novo then
-    novo := a.ate;  -- já tem Premium por mais tempo: não diminui
+  if found and a.ate >= novo and a.plano = v.plano then
+    novo := a.ate;  -- já tem o mesmo plano por mais tempo: não diminui
   else
-    insert into assinantes (email, plano, ate, obs) values (mail, 'premium', novo, 'Voucher ' || c)
-      on conflict (email) do update set plano = 'premium', ate = excluded.ate, obs = excluded.obs;
+    if found and a.ate > novo then novo := a.ate; end if;
+    insert into assinantes (email, plano, ate, obs) values (mail, v.plano, novo, 'Voucher ' || c)
+      on conflict (email) do update set plano = excluded.plano, ate = excluded.ate, obs = excluded.obs;
   end if;
   insert into voucher_usos(codigo, email) values (c, mail);
   update vouchers set usados = usados + 1 where codigo = c;
-  return json_build_object('plano','premium','ate',novo,'voucher',c);
+  return json_build_object('plano',v.plano,'ate',novo,'voucher',c);
 end $$;
 revoke all on function public.resgatar_voucher(text) from public, anon;
 grant execute on function public.resgatar_voucher(text) to authenticated;
 
--- CRIAR O VOUCHER DOS TESTES (30 dias, até 100 pessoas, dá para usar até 31/12/2026):
-insert into public.vouchers (codigo, dias, max_usos, valido_ate, obs)
-values ('WEPILL30', 30, 100, '2026-12-31', 'Período de testes')
-on conflict (codigo) do nothing;
+-- VOUCHERS DA DIVULGAÇÃO. Cada pessoa ganha 30 dias corridos a partir do dia em que ativa.
+-- A data abaixo (valido_ate) é só o último dia para ATIVAR o código.
+insert into public.vouchers (codigo, plano, dias, max_usos, valido_ate, obs)
+values ('WEPILL30', 'premium', 30, 100, '2027-01-31', 'Divulgação: Premium 30 dias'),
+       ('FAMILIA30', 'familia', 30, 50, '2027-01-31', 'Divulgação: Família 30 dias (titular + 2)')
+on conflict (codigo) do update set plano = excluded.plano, dias = excluded.dias, max_usos = excluded.max_usos, valido_ate = excluded.valido_ate, obs = excluded.obs;
 
 -- VER QUEM USOU:      select * from voucher_usos order by em desc;
 -- DESLIGAR O VOUCHER: update vouchers set ativo = false where codigo = 'WEPILL30';
--- CRIAR OUTRO:        insert into vouchers (codigo, dias, max_usos, valido_ate) values ('AMIGOS15', 15, 20, '2027-01-31');
+-- MUDAR O ÚLTIMO DIA: update vouchers set valido_ate = '2027-02-28' where codigo = 'WEPILL30';
+-- CRIAR OUTRO:        insert into vouchers (codigo, plano, dias, max_usos, valido_ate) values ('AMIGOS15', 'premium', 15, 20, '2027-01-31');

@@ -1842,15 +1842,16 @@ function vPlanos(){const T='pac',G=id=>PLANS.find(p=>p.id===id);
   return `<p class="sub" style="margin:0">Comece grátis. Assine quando quiser mais.</p>
   <div class="pl-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?'on':''}" data-pltab="${k}">${l}</button>`).join('')}</div>
   <div class="list stagger pl-body" style="gap:16px">${body}</div>
-  ${isPrem()?'':'<button class="vc-link tap" data-voucher>🎟️ Tenho um voucher</button>'}
+  ${srvPlan()==='familia'?'':'<button class="vc-link tap" data-voucher>🎟️ Tenho um voucher</button>'}
   <p class="disclaimer">Pagamento seguro pela Cakto (Pix ou cartão). Assinatura mensal: cancele quando quiser. 7 dias de garantia.</p>`}
 /* v133: voucher de acesso (ex.: 30 dias de Premium no período de testes). Liberado pelo e-mail; quando vence, volta sozinho para o Grátis. */
 function vcFmt(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16)}
 function vcDate(d){return d?d.split('-').reverse().join('/'):''}
-function sheetVoucher(o={}){if(o.ok)return `<div style="text-align:center"><div style="font-size:46px;line-height:1">🎉</div><h1>Premium liberado!</h1><p class="sub">Tudo do WePill Premium até <b>${vcDate(o.ok)}</b>: itens sem limite, relatório em PDF e alarme que insiste.</p><p class="sub" style="font-size:13px">Depois dessa data o app volta para o Grátis (${FREE_MAX} itens). Nada do que você cadastrar será apagado.</p></div><button class="btn primary block tap" data-close>Começar</button>`;
+function sheetVoucher(o={}){if(o.ok&&o.fam)return `<div style="text-align:center"><div style="font-size:46px;line-height:1">🎉</div><h1>Plano Família liberado!</h1><p class="sub">Você e mais 2 pessoas com tudo do WePill Premium até <b>${vcDate(o.ok)}</b>.</p><p class="sub" style="font-size:13px">Agora convide as 2 pessoas pelo WhatsApp. Elas não precisam pagar nem criar conta. Depois dessa data todos voltam para o Grátis, sem apagar nada.</p></div><button class="btn primary block tap" data-vcfam>Convidar 2 pessoas</button><button class="btn ghost block tap" data-close>Depois</button>`;
+  if(o.ok)return `<div style="text-align:center"><div style="font-size:46px;line-height:1">🎉</div><h1>Premium liberado!</h1><p class="sub">Tudo do WePill Premium até <b>${vcDate(o.ok)}</b>: itens sem limite, relatório em PDF e alarme que insiste.</p><p class="sub" style="font-size:13px">Depois dessa data o app volta para o Grátis (${FREE_MAX} itens). Nada do que você cadastrar será apagado.</p></div><button class="btn primary block tap" data-close>Começar</button>`;
   if(o.busy)return `<h1>Ativando o voucher…</h1><p class="sub">Só um instante.</p>`;
   const logged=FAM.user&&!famIsAnon();
-  return `<h1>Tenho um voucher</h1><p class="sub" style="margin-top:-6px">Digite o código que você recebeu. Ele libera o WePill Premium pelo tempo do voucher, sem pagar nada.</p>
+  return `<h1>Tenho um voucher</h1><p class="sub" style="margin-top:-6px">Digite o código que você recebeu. Ele libera o WePill Premium (ou o plano Família) pelo tempo do voucher, sem pagar nada.</p>
   <label class="fact" style="display:block;margin:10px 0"><small>Código do voucher</small><input id="vcin" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="EX.: WEPILL30" value="${esc(vcFmt(o.code||S.pendingVoucher||''))}" style="width:100%;min-width:0;box-sizing:border-box;border:0;background:transparent;font:inherit;font-size:20px;font-weight:700;color:var(--ink);outline:none;padding:4px 0;letter-spacing:.12em;text-transform:uppercase"></label>
   ${o.err?`<p class="famerr">${esc(o.err)}</p>`:''}
   ${logged?`<p class="sub" style="font-size:13px">Vai ficar ligado ao e-mail <b>${esc(FAM.user.email)}</b>.</p>`:`<p class="sub" style="font-size:13px">Depois vamos pedir o seu e-mail (mandamos um código, sem senha). É por ele que o Premium fica liberado.</p>`}
@@ -1864,7 +1865,9 @@ function vcErr(e){const m=(e&&(e.message||e.error_description))||String(e||'');
   if(/VOUCHER_EMAIL/.test(m))return 'Entre com o seu e-mail para usar o voucher.';
   return famErr(e)}
 async function voucherGo(code){code=vcFmt(code);openSheet(sheetVoucher({busy:1}));
-  try{const sb=await sbLoad();const {data}=await R(sb.rpc('resgatar_voucher',{p_codigo:code}));if(data&&data.erro)throw new Error(data.erro);S.pendingVoucher='';S.srv=data&&data.plano?data:S.srv;save();await planSync();refresh();openSheet(sheetVoucher({ok:(data&&data.ate)||(S.srv&&S.srv.ate)||''}))}
+  try{const sb=await sbLoad();const {data}=await R(sb.rpc('resgatar_voucher',{p_codigo:code}));if(data&&data.erro)throw new Error(data.erro);S.pendingVoucher='';S.srv=data&&data.plano?data:S.srv;save();await planSync();
+    const fam=data&&data.plano==='familia';if(fam){try{FAM.loaded=false;await famLoad();if(!FAM.fid){await R(sb.rpc('criar_familia',{p_nome:'Família de '+((S.profile&&S.profile.nome)||'').split(' ')[0]}));FAM.loaded=false;await famLoad();famSync()}}catch(e){}}
+    refresh();openSheet(sheetVoucher({ok:(data&&data.ate)||(S.srv&&S.srv.ate)||'',fam}))}
   catch(e){S.pendingVoucher='';save();openSheet(sheetVoucher({code,err:vcErr(e)}))}}
 function sheetBuy(id){const P=PLANS.find(x=>x.id===id),nome=id==='familia'?'Família':id==='premium-ano'?'Premium Anual':'Premium';
   if(!FAM.user||famIsAnon())return `<h1>Assinar o ${nome}</h1><p class="sub">Para assinar, entre com o seu e-mail. É por ele que o ${nome} é liberado neste celular e em qualquer outro.</p><button class="btn primary block tap" data-buylogin>Entrar com meu e-mail</button><button class="btn ghost block tap" data-close>Agora não</button>`;
@@ -2413,6 +2416,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.buy){return openSheet(sheetBuy(ds.buy))}
   if(ds.buylogin!==undefined){closeSheet();return setTimeout(openFam,300)}
   if(ds.voucher!==undefined)return openSheet(sheetVoucher());
+  if(ds.vcfam!==undefined){closeSheet();return setTimeout(openFam,300)}
   if(ds.vcgo!==undefined){const c=vcFmt(($('#vcin')||{}).value);if(c.length<4)return openSheet(sheetVoucher({code:c,err:'Digite o código do voucher.'}));
     if(FAM.user&&!famIsAnon())return voucherGo(c);
     S.pendingVoucher=c;save();closeSheet();return setTimeout(openFam,300)}

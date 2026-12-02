@@ -41,4 +41,11 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.evaluate(()=>{S.srv={plano:'gratis'};closeSheet();go('planos')});await p.waitForTimeout(500);await p.click('[data-voucher]');await p.waitForTimeout(300);await p.fill('#vcin','ERRADO1');await p.click('[data-vcgo]');await p.waitForTimeout(700);
  A((await p.textContent('#sheetBody')).includes('não encontrado'),'código errado avisa');await p.screenshot({path:OUT+'/10-voucher-erro.png'});
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
+ // voucher Família: o titular ativa e já pode convidar 2 pessoas
+ p=await page(base);await reg(p,'Rita Melo');await p.evaluate(()=>go('planos'));await p.waitForTimeout(500);await p.click('[data-voucher]');await p.waitForTimeout(300);
+ await p.fill('#vcin','familia30');await p.click('[data-vcgo]');await p.waitForTimeout(600);await p.fill('#famemail','rita@exemplo.com');await p.click('[data-famsend]');await p.waitForTimeout(400);await p.fill('#famotp','12345678');await p.click('[data-famverify]');await p.waitForTimeout(1600);
+ A((await p.textContent('#sheetBody')).includes('Plano Família liberado'),'voucher Família liberado');A((await p.evaluate(()=>__calls)).some(c=>c.includes('criar_familia')),'família criada para o titular');await p.screenshot({path:OUT+'/11-voucher-familia.png'});
+ await p.click('[data-vcfam]');await p.waitForTimeout(900);A(await p.isVisible('[data-faminvite]'),'botão convidar aparece');A((await p.textContent('[data-faminvite]')).includes('2 vagas'),'2 vagas: '+(await p.textContent('[data-faminvite]')));
+ await p.click('[data-faminvite]');await p.waitForTimeout(500);A(await p.isVisible('.faminv a'),'enviar pelo WhatsApp');await p.screenshot({path:OUT+'/12-voucher-familia-convite.png'});
+ A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  await b.close();srv.close();console.log(fails?fails+' falhas':'tudo ok')})();
