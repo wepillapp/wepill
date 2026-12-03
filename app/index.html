@@ -1097,7 +1097,7 @@ const PLANS=[
   {id:'gratis',nome:'Grátis',grupo:'pac',preco:0},
   {id:'premium',nome:'Premium',grupo:'pac',preco:12.90},
   {id:'premium-ano',nome:'Premium anual',grupo:'pac',preco:99,per:'ano'},
-  {id:'familia',nome:'Família',grupo:'pac',preco:34.90},
+  {id:'familia',nome:'Família',grupo:'pac',preco:39.90},
   {id:'pro',nome:'Profissional',grupo:'pro',preco:null},
   {id:'cli',nome:'Clínicas',grupo:'neg',preco:null},
   {id:'farm',nome:'Farmácias',grupo:'neg',preco:null},
@@ -1823,7 +1823,7 @@ function vPlanos(){const T='pac',G=id=>PLANS.find(p=>p.id===id);
       ${isPrem()?plBtn(P,'Assinar o mensal'):`<div class="pl-anual">ou <b>R$ 8,25/mês no Anual</b> (R$ 99 cobrado 1x por ano)</div><button class="btn buy-ano block tap" data-buy="premium-ano"><span class="bb-t">Assinatura anual</span><span class="bb-s">Melhor escolha<span class="or-chip">-36%</span></span></button><span class="pl-mensal">Prefere mensal? <button class="tap" data-buy="premium">Assinar por R$ 12,90/mês</button></span>`}
     </div>
     <div class="plan glass">
-      <div class="top"><div><h3>Família</h3><span class="who">Para quem cuida dos pais ou dos filhos</span></div>
+      <div class="top"><div><h3>Família</h3><span class="who">Saiba se quem você ama tomou o remédio</span></div>
         <div class="price">${money(F.preco)}<small>por mês</small></div></div>
       <div class="pl-people"><span class="pl-av" style="--c:var(--mint);--ci:var(--mint-ink)">Você</span><span class="pl-plus">+</span><span class="pl-av" style="--c:var(--lav);--ci:var(--lav-ink)">2 pessoas</span></div>
       <div class="or-note">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',2.2)}Aviso quando a dose de alguém atrasa 10 min</div>
@@ -2731,7 +2731,7 @@ function famSheetBody(){const E=FAM.err?`<p class="famerr">${esc(FAM.err)}</p>`:
     h=`${FAM.membros.map(m=>{const ds=FAM.doses[m.user_id]||[],tk=ds.filter(d=>d.status==='tomada').length,late=famLate(m.user_id),nm=famName(m.user_id),me=m.user_id===FAM.user.id;
       return `<div class="fammem${late.length?' late':''}"><div class="fmh">${avatarTxt(m.nome)}<div style="flex:1"><b>${esc(m.nome)}${me?' (você)':''}</b><span>${m.papel==='responsavel'?'Responsável':'Membro'} · ${ds.length?`${tk} de ${ds.length} doses hoje`:'nenhuma dose hoje'}</span></div>${resp&&!me?`<button class="linkbtn tap" data-famrm="${esc(m.user_id)}" style="color:var(--rose-ink);font-size:13px">Remover</button>`:''}</div>
         ${ds.length?`<div class="fmd">${ds.map(d=>{const st=d.status==='tomada'?'ok':famLate(m.user_id).includes(d)?'late':'';return `<span class="${st}">${new Date(d.previsto_para).toTimeString().slice(0,5)} ${esc(nm(d.item_id))}</span>`}).join('')}</div>`:''}</div>`}).join('')}
-      ${resp&&vagas>0&&!FAM.code&&srvPlan()!=='familia'?`<div class="todo" style="text-align:left">${IC.shield}<span>O convite faz parte do <b>plano Família</b> (${money(34.9)} por mês): você e mais 2 pessoas com o Premium.</span></div><button class="btn primary block tap" data-goplanos>Ver o plano Família</button>`:''}${resp&&vagas>0&&!FAM.code&&srvPlan()==='familia'?`<button class="btn primary block tap" data-faminvite${B}>${IC.plus} Convidar pessoa (${vagas} ${vagas>1?'vagas':'vaga'})</button>`:''}
+      ${resp&&vagas>0&&!FAM.code&&srvPlan()!=='familia'?`<div class="todo" style="text-align:left">${IC.shield}<span>O convite faz parte do <b>plano Família</b> (${money(39.9)} por mês): você e mais 2 pessoas com o Premium.</span></div><button class="btn primary block tap" data-goplanos>Ver o plano Família</button>`:''}${resp&&vagas>0&&!FAM.code&&srvPlan()==='familia'?`<button class="btn primary block tap" data-faminvite${B}>${IC.plus} Convidar pessoa (${vagas} ${vagas>1?'vagas':'vaga'})</button>`:''}
       ${resp&&FAM.code&&vagas>0?`<div class="faminv"><small>Código do convite (vale 48 horas)</small><b>${famFmt(FAM.code)}</b><a class="btn primary block tap" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(famInviteMsg(FAM.code))}">Enviar pelo WhatsApp</a><button class="btn ghost block tap" data-famshare style="margin-top:8px">Compartilhar de outro jeito</button><p class="sub" style="font-size:12.5px;margin:10px 0 0">A pessoa baixa o WePill, toca em Família conectada > Recebi um convite e digita o código. Ela não precisa criar conta.</p></div>`:''}${E}
       <div class="row" style="margin-top:12px"><button class="btn ghost sm tap" data-famreload>Atualizar</button><button class="btn ghost sm tap" data-famleave>${resp?'Desfazer família':'Sair da família'}</button>${anon?'':'<button class="btn ghost sm tap" data-famout>Sair da conta</button>'}</div>${anon?'':famDelBtn()}`}
   if(!FAM.user&&S.pendingVoucher&&!FAM.recovery)return `<div id="famsheet"><h1>Ativar voucher</h1>${h}</div>`;
