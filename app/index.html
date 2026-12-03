@@ -1116,7 +1116,7 @@ const CK={premium:'https://pay.cakto.com.br/jhbavao_1342558','premium-ano':'http
 async function planSync(){try{if(!FAM.user)return;const sb=await sbLoad();const {data}=await R(sb.rpc('meu_plano'));const old=JSON.stringify(S.srv||{});S.srv=data&&data.plano?data:{plano:'gratis'};if(S.srv.voucher&&S.srv.ate)S.trial={ate:S.srv.ate,plano:S.srv.plano};else if(S.srv.plano!=='gratis'&&S.trial)S.trial=null;setTimeout(trialCheck,1200);if(JSON.stringify(S.srv)!==old){save();refresh()}}catch(e){}}
 function giftDays(){return Math.max(0,Math.ceil((GIFT_END-Date.now())/864e5))}
 function canAdd(){return isPrem()||S.list.length<FREE_MAX}
-function sheetLimit(){return `<h1>Seu plano Grátis cobre ${FREE_MAX} itens</h1><p class="sub">Você já tem ${S.list.length} itens na lista. Eles continuam aqui, com alarme e tudo, e nada será apagado.</p><p class="sub">Quem toma mais remédios precisa de mais cuidado. Com o <b>WePill Premium</b> (${money(12.9)} por mês) a lista não tem limite.</p><button class="btn primary block tap" data-goplanos>Ver o Premium</button><button class="btn ghost block tap" data-close>Agora não</button>`}
+function sheetLimit(){trk('limite');return `<h1>Seu plano Grátis cobre ${FREE_MAX} itens</h1><p class="sub">Você já tem ${S.list.length} itens na lista. Eles continuam aqui, com alarme e tudo, e nada será apagado.</p><p class="sub">Quem toma mais remédios precisa de mais cuidado. Com o <b>WePill Premium</b> (${money(12.9)} por mês) a lista não tem limite.</p><button class="btn primary block tap" data-goplanos>Ver o Premium</button><button class="btn ghost block tap" data-close>Agora não</button>`}
 const FAM_FEATS=['Tudo do Premium para você e mais 2 pessoas','Cada um no próprio celular, com a sua lista e horários','Você vê quando uma dose fica atrasada','Convite pelo WhatsApp com um código'];
 const PRO_FEATS=['Painel com todos os seus pacientes','Alertas de combinações e de doses perdidas','Notas entre profissionais do mesmo paciente','Paciente convidado por você ganha 30 dias de Premium'];
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
@@ -1459,7 +1459,7 @@ function renderDock(){renderWeek();
 }
 function soon(){const on=false,el=$('#soon');el.classList.toggle('on',on);el.setAttribute('aria-hidden',!on);
   if(on)el.innerHTML=`<div class="card"><div class="ic">${(TABS.find(t=>t.id==='equipe')||{}).svg||''}</div><span class="tag">Em breve</span><h3>Equipe de cuidado</h3><p>Em breve você vai poder conectar seu médico, nutricionista e farmacêutico à sua lista.</p><button class="btn primary tap" data-tab="hoje">Voltar ao início</button></div>`}
-function go(tab){S.tab=tab;renderDock();render();soon();$('#main').scrollTop=0}
+function go(tab){S.tab=tab;if(tab==='planos')trk('planos');renderDock();render();soon();$('#main').scrollTop=0}
 function refresh(){const v=$('#view');v.classList.add('still');render(true);setTimeout(()=>v.classList.remove('still'),50)}
 function render(quiet){
   const v=$('#view');if(!quiet){v.style.animation='none';void v.offsetWidth;v.style.animation=''}
@@ -1882,7 +1882,7 @@ function vcErr(e){const m=(e&&(e.message||e.error_description))||String(e||'');
   if(/VOUCHER_EMAIL/.test(m))return 'Entre com o seu e-mail para usar o voucher.';
   return famErr(e)}
 async function voucherGo(code){code=vcFmt(code);openSheet(sheetVoucher({busy:1}));
-  try{const sb=await sbLoad();const {data}=await R(sb.rpc('resgatar_voucher',{p_codigo:code}));if(data&&data.erro)throw new Error(data.erro);if(data&&data.ate)S.trial={ate:data.ate,plano:data.plano};S.pendingVoucher='';S.srv=data&&data.plano?data:S.srv;save();await planSync();
+  try{const sb=await sbLoad();const {data}=await R(sb.rpc('resgatar_voucher',{p_codigo:code}));if(data&&data.erro)throw new Error(data.erro);if(data&&data.ate)S.trial={ate:data.ate,plano:data.plano};trk('voucher');S.pendingVoucher='';S.srv=data&&data.plano?data:S.srv;save();await planSync();
     const fam=data&&data.plano==='familia';if(fam){try{FAM.loaded=false;await famLoad();if(!FAM.fid){await R(sb.rpc('criar_familia',{p_nome:'Família de '+((S.profile&&S.profile.nome)||'').split(' ')[0]}));FAM.loaded=false;await famLoad();famSync()}}catch(e){}}
     refresh();openSheet(sheetVoucher({ok:(data&&data.ate)||(S.srv&&S.srv.ate)||'',fam}))}
   catch(e){S.pendingVoucher='';save();openSheet(sheetVoucher({code,err:vcErr(e)}))}}
@@ -1890,7 +1890,7 @@ function sheetBuy(id){const P=PLANS.find(x=>x.id===id),nome=id==='familia'?'Fam�
   if(!FAM.user||famIsAnon())return `<h1>Assinar o ${nome}</h1><p class="sub">Para assinar, entre com o seu e-mail. É por ele que o ${nome} é liberado neste celular e em qualquer outro.</p><button class="btn primary block tap" data-buylogin>Entrar com meu e-mail</button><button class="btn ghost block tap" data-close>Agora não</button>`;
   return `<h1>Assinar o ${nome}</h1><p class="sub">${id==='premium-ano'?'R$ 99 cobrado 1 vez, vale por 1 ano (R$ 8,25 por mês). Pix ou cartão.':money(P.preco)+' por mês. Cancele quando quiser.'}</p>
   <div class="todo warnnote" style="text-align:left">${IC.shield}<span>No pagamento, use <b>este mesmo e-mail</b>:<br><b style="font-size:16px">${esc(FAM.user.email)}</b><br>É por ele que liberamos o ${nome}.</span></div>
-  ${CK[id]?`<a class="btn primary block tap" href="${CK[id]}" target="_blank" rel="noopener">Ir para o pagamento</a>`:`<button class="btn primary block tap" data-close>Pagamento abre em instantes</button>`}
+  ${CK[id]?`<a class="btn primary block tap" href="${CK[id]}" target="_blank" rel="noopener" onclick="trk('pagamento')">Ir para o pagamento</a>`:`<button class="btn primary block tap" data-close>Pagamento abre em instantes</button>`}
   <button class="btn ghost block tap" data-buycheck>Já paguei, atualizar</button>
   <p class="sub" style="font-size:12.5px;margin:0">Depois do pagamento, a liberação pode levar algumas horas. Dúvidas: wepilladm@gmail.com</p>`}
 
@@ -2183,7 +2183,7 @@ function notify(key){try{if(PUSHON||!('Notification' in window)||Notification.pe
   navigator.serviceWorker.ready.then(r=>r.showNotification('Hora de tomar: '+D.nome,{body:`${A.time} · ${D.qtd}${D.dose?' de '+D.dose:''}`,tag:'wepill-'+key,renotify:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',data:{key}})).catch(()=>{})}catch(e){}}
 function alarmTick(){if(!S.registered||$('#alarm').classList.contains('on'))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes(),dw=now.getDay();
   for(const x of doses()){const A=alarm(x.key);if(!A.on||!A.days[dw]||S.taken[x.key])continue;const t=mins(A.time);if(nm<t||nm-t>180)continue;
-    const nx=rungGet(x.key);if(nx===undefined||(nx!==null&&Date.now()>=nx)){rungSet(x.key,A.insist?Date.now()+A.snooze*6e4:null);if(document.hidden)notify(x.key);ring(x.key);return}}}
+    const nx=rungGet(x.key);if(nx===undefined||(nx!==null&&Date.now()>=nx)){rungSet(x.key,A.insist?Date.now()+A.snooze*6e4:null);if(document.hidden)notify(x.key);trk('alarme');ring(x.key);return}}}
 setInterval(alarmTick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(alarmTick,800)});setTimeout(alarmTick,3000);
 /* v93: push. O servidor (Supabase, função "lembretes") manda o aviso na hora, mesmo com o app fechado.
    Vai para o servidor só: horários, dias, se insiste e quais doses de hoje já foram tomadas. Nenhum nome de remédio. */
@@ -2224,8 +2224,13 @@ function sheetSched(id){const D=DB[id],n=D.horas.length;SCH={id,n:FREQ.some(f=>f
   <p class="slbl">Seus horários</p><p class="sub" style="font-size:13px;margin:-4px 2px 8px">Toque num horário para mudar, se não for hora exata.</p><div class="sprev" id="sprev">${schPrev()}</div>
   <button class="btn primary block tap" data-sok="1" style="margin-top:18px">${IC.check} Adicionar e programar</button>
   <button class="btn ghost block tap" data-sback="1" style="margin-top:8px">Voltar à busca</button>`}
+/* v137: fluxo de uso ANÔNIMO (etapas, sem nome/e-mail/remédio). Um número sorteado no aparelho; cada etapa conta 1x por dia. Ver supabase/10-eventos.sql */
+function trk(ev){try{const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let m={};try{m=JSON.parse(localStorage.getItem('wepill-ev')||'{}')}catch(e){}if(m.day!==day)m={day,s:{}};if(m.s[ev])return;m.s[ev]=1;
+  let id=localStorage.getItem('wepill-aid');if(!id){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('wepill-aid',id)}localStorage.setItem('wepill-ev',JSON.stringify(m));
+  const ua=navigator.userAgent,C=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();const origem=C==='ios'||C==='android'?C:((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true?'instalado':'navegador');
+  fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:origem,p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id})}).catch(()=>{})}catch(e){}}
 function addItem(id){if(S.list.includes(id))return finishAdd(id);if(!canAdd())return openSheet(sheetLimit());openSheet(sheetSched(id))}
-function finishAdd(id){if(!S.list.includes(id)&&!canAdd())return openSheet(sheetLimit());if(CUST[id]&&!S.custom[id])S.custom[id]=CUST[id];const before=alerts().length;if(!S.list.includes(id)){S.list.push(id);pendHook(id)}S.fresh=id;save();closeSheet();const n=alerts().length-before;
+function finishAdd(id){if(!S.list.includes(id)&&!canAdd())return openSheet(sheetLimit());if(CUST[id]&&!S.custom[id])S.custom[id]=CUST[id];const before=alerts().length;if(!S.list.includes(id)){S.list.push(id);pendHook(id);if(S.list.length===1)trk('remedio1')}S.fresh=id;save();closeSheet();const n=alerts().length-before;
   if(allergyFor(id)){go('hoje');toast(`Atenção: você informou ${alW(allergyFor(id))} a ${esc(allergyFor(id))}. Veja o destaque no painel.`)}else if(n>0){toast(`${DB[id].nome} adicionado. Encontrei ${n===1?'1 combinação':n+' combinações'} que merece${n===1?'':'m'} cuidado.`);go('alertas')}else if(unkOf(id)){toast(`${DB[id].nome} adicionado. As combinações dele ainda não foram checadas: veja como conferir em Alertas.`);go('lista')}else{toast(`${DB[id].nome} adicionado. Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.`);go('lista')}
   setTimeout(()=>{S.fresh=null},1200)}
 
@@ -2374,7 +2379,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.home!==undefined||ds.tab==='hoje'){S.day=null;return go('hoje')}
   if(ds.tab)return go(ds.tab);
   if(ds.go)return go(ds.go);
-  if(ds.take){const k=ds.take;S.taken[k]=!S.taken[k];if(S.taken[k])S.takenAt[k]=new Date().toISOString();else delete S.takenAt[k];const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,Math.min(BOX[iid],stock(iid)+(S.taken[k]?-PER(iid):PER(iid))));save();if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),400);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),400);renderDock();const row=t.closest('.dose');t.classList.toggle('on');row.classList.toggle('done');
+  if(ds.take){const k=ds.take;S.taken[k]=!S.taken[k];if(S.taken[k])trk('tomei');if(S.taken[k])S.takenAt[k]=new Date().toISOString();else delete S.takenAt[k];const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,Math.min(BOX[iid],stock(iid)+(S.taken[k]?-PER(iid):PER(iid))));save();if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),400);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),400);renderDock();const row=t.closest('.dose');t.classList.toggle('on');row.classList.toggle('done');
     const b=row.querySelector('.info b');b.innerHTML=S.taken[k]?`<s>${b.textContent}</s>`:b.textContent;
     if(S.tab==='hoje')refresh();const d=doses();if(d.every(x=>S.taken[x.key]))toast('Todas as doses de hoje foram tomadas. Muito bem!');return}
   if(ds.filter){const F=FCATS,o=F.indexOf(S.filter),n=F.indexOf(ds.filter);SWIPE=n>o?'r':n<o?'l':'';S.filter=ds.filter;render(true);SWIPE='';return centerChip()}
@@ -2404,12 +2409,12 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
     if(v.nasc>dkey(new Date())||v.nasc<'1900-01-01'){$('#rg-nasc').classList.add('bad');$('#rg-nasc').focus();return toast('Confira a data de nascimento.')}
     if(!$('#rg-ok').checked)return toast('Para continuar, aceite os Termos e a Política de Privacidade.');
     S.consent=new Date().toISOString();
-    S.profile={...S.profile,...v};S.registered=true;save();$('#reg').classList.remove('on');renderDock();render();if(S.pendingInvite)setTimeout(openFam,600);return toast(`Cadastro salvo. Boas-vindas, ${esc(v.nome.split(' ')[0])}!`)}
+    S.profile={...S.profile,...v};S.registered=true;save();trk('perfil');$('#reg').classList.remove('on');renderDock();render();if(S.pendingInvite)setTimeout(openFam,600);return toast(`Cadastro salvo. Boas-vindas, ${esc(v.nome.split(' ')[0])}!`)}
   if(ds.onbshow!==undefined)return showOnb(0);
   if(ds.wday!==undefined){const dow=new Date().getDay();S.day=+ds.wday===dow?null:+ds.wday;closeSheet();return go('hoje')}
   if(ds.afilter){S.afilter=ds.afilter;return refresh()}
   if(ds.goalert){S.afilter=ds.goalert==='repor'?'repor':'todos';return go('alertas')}
-  if(ds.takenext){const k=ds.takenext;S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,stock(iid)-PER(iid));save();renderDock();refresh();
+  if(ds.takenext){trk('tomei');const k=ds.takenext;S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,stock(iid)-PER(iid));save();renderDock();refresh();
     toast(`${DB[iid].nome} registrado às ${new Date().toTimeString().slice(0,5)}.`);if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),2600);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),2600);return}
   if(ds.big!==undefined){S.big=+ds.big;save();renderWeek();return refresh()}
   if(ds.refill){const id=ds.refill;S.refillOff[id]=!S.refillOff[id];t.classList.toggle('on');t.setAttribute('aria-checked',!S.refillOff[id]);save();refresh();return}
@@ -2430,7 +2435,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.cmp){$('#results').innerHTML=cmedPres(+ds.cmp);$('#sheetBody').scrollTop=0;return}
   if(ds.cmback!==undefined)return renderAddResults();
   if(ds.goplanos!==undefined){closeSheet();return go('planos')}
-  if(ds.buy){return openSheet(sheetBuy(ds.buy))}
+  if(ds.buy){trk('assinar');return openSheet(sheetBuy(ds.buy))}
   if(ds.buylogin!==undefined){closeSheet();return setTimeout(openFam,300)}
   if(ds.voucher!==undefined)return openSheet(sheetVoucher());
   if(ds.vchide!==undefined){S.vcHide=1;save();return render()}
@@ -2485,7 +2490,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
       if(back&&back.k==='item')openSheet(sheetItem(back.v),{item:back.v});else if(back&&back.k==='period')openSheet(sheetPeriod(back.v),{period:back.v});else closeSheet();refresh();return}
   }
   if(ds.ring){const v=$('#atime');if(v&&sheetCtx&&sheetCtx.alarm===ds.ring&&v.value)alarm(ds.ring).time=v.value;return ring(ds.ring)}
-  if(ds.took){stopRing();const k=ds.took;if(!S.taken[k]){S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0];if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();renderDock();render();return toast('Dose registrada. Ótimo!')}
+  if(ds.took){stopRing();trk('tomei');const k=ds.took;if(!S.taken[k]){S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0];if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();renderDock();render();return toast('Dose registrada. Ótimo!')}
   if(ds.notif!==undefined){try{if(PUSHOK&&SWREG){SWREG.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)}).then(()=>{PUSHON=true;return pushSync(true)},e=>toast('Não deu para ligar o alarme: '+esc(String(e&&e.message||e)))).finally(()=>refresh())}else Notification.requestPermission().then(p=>{if(p==='granted')pushSync(true);refresh()})}catch(e){}return}
   if(ds.snz){stopRing();const A=alarm(ds.snz);rungSet(ds.snz,Date.now()+A.snooze*6e4);return toast(`Tudo bem. Vou lembrar de novo em ${A.snooze} minutos, com o WePill aberto ou em segundo plano.`)}
   if(ds.period)return openSheet(sheetPeriod(ds.period),{period:ds.period});
@@ -2623,7 +2628,7 @@ function showSos(){const p=S.profile,n=new Date(),terms=allergyTerms().map(x=>x.
   <p class="sosnote">Mostre esta ficha em uma emergência. Você escolhe no Perfil se ela aparece ao abrir o app.</p>`;
   $('#sos').classList.remove('off')}
 function hideSos(){$('#sos').classList.add('off')}
-if(S.lockOn&&S.registered)showSos();if(!S.onboarded)showOnb(0);else if(!S.registered)showReg(); /* v76: boas-vindas só no primeiro acesso */
+trk('abriu');if(S.lockOn&&S.registered)showSos();if(!S.onboarded)showOnb(0);else if(!S.registered)showReg(); /* v76: boas-vindas só no primeiro acesso */
 const SPV='a';/* v86: abertura curta com a arte do logo ao reabrir. Estilo: a=desfoque, b=cápsula assenta, c=círculo abre */
 /* ao reabrir (quem já fez o primeiro acesso). Fica abaixo do alarme e da ficha, toque pula. */
 {const bt=document.getElementById('boot');if(bt){if(S.onboarded&&S.registered&&!location.hash&&!S.lockOn){const bye=()=>{if(bt.classList.contains('out'))return;bt.classList.add('out');setTimeout(()=>bt.remove(),450)};bt.addEventListener('click',bye);setTimeout(bye,Math.max(900,1900-performance.now()));const mo=new MutationObserver(()=>{if($('#alarm').classList.contains('on'))bye()});mo.observe($('#alarm'),{attributes:true,attributeFilter:['class']})}else bt.remove()}} /* v132: a abertura já vem pronta no HTML; aqui só decide quanto tempo fica */
@@ -2753,7 +2758,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fam],[data
     if(!/^\S+@\S+\.\S+$/.test(FAM.email)){FAM.err='Digite um e-mail válido.';return famRefresh()}
     return famDo(async()=>{const sb=await sbLoad();await R(sb.auth.signInWithOtp({email:FAM.email,options:{shouldCreateUser:true}}));if(FAM.step==='codigo')FAM.info='Mandamos um código novo. Use o mais recente.';FAM.step='codigo';setTimeout(()=>{const x=$('#famotp');if(x)x.focus()},100)},t)}
   if(ds.famverify!==undefined){const c=((($('#famotp')||{}).value)||'').replace(/\D/g,'');if(c.length<6){FAM.err='Digite o código que chegou no seu e-mail.';return famRefresh()}
-    return famDo(async()=>{const sb=await sbLoad();const r=await R(sb.auth.verifyOtp({email:FAM.email,token:c,type:'email'}));FAM.user=r.data.user||(r.data.session&&r.data.session.user)||null;if(!FAM.user)throw new Error('Token has expired or is invalid');
+    return famDo(async()=>{const sb=await sbLoad();const r=await R(sb.auth.verifyOtp({email:FAM.email,token:c,type:'email'}));FAM.user=r.data.user||(r.data.session&&r.data.session.user)||null;if(!FAM.user)throw new Error('Token has expired or is invalid');trk('conta');
       FAM.step='inicio';FAM.info='';S.hadAccount=true;save();await famLoad();
       if(!FAM.fid&&S.pendingInvite){try{await R(SB.rpc('aceitar_convite',{p_codigo:S.pendingInvite}))}catch(e){}S.pendingInvite='';await famLoad()}
       if(S.pendingVoucher){const v=S.pendingVoucher;setTimeout(()=>voucherGo(v),250);return}
