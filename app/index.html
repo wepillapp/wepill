@@ -1035,6 +1035,7 @@ nav.dock{background:var(--glass-2)}
 /* v140: consultas */
 .csec{display:block;margin:12px 4px 6px}
 .crow.cons{align-items:center}.cdate{width:46px;flex:none;border-radius:14px;background:var(--mint);color:var(--mint-ink);text-align:center;padding:5px 0;line-height:1.05}.cdate small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em}.cdate b{font-family:var(--font-display);font-size:19px}
+.cesp{font-style:normal;font-weight:600;color:var(--ink-2)}
 .cbell{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--mint-ink);background:var(--mint);padding:1px 8px 1px 6px;border-radius:99px}.cbell svg{width:12px;height:12px}
 .cbtns{display:flex;gap:8px;padding:10px 0 8px}.clist+h2{margin-top:6px!important}.cbtns .btn{flex:1;justify-content:center}.cbtns .btn svg{width:17px;height:17px}
 .fact.cf{display:block}.fact.cf input{width:100%;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);outline:none;padding:4px 0;min-height:28px;-webkit-appearance:none;appearance:none}
@@ -1664,7 +1665,7 @@ function consAvisoTxt(a){return CONS_SEM[a.when.getDay()]+', '+String(a.when.get
 function canAddCons(){return isPrem()||consFut().length<CONS_FREE}
 function consRow(c){const d=consAt(c),av=consAvisos(c);
   return `<button class="crow cons tap" data-cons="${c.id}"><span class="cdate"><small>${CONS_MES[d.getMonth()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></span>
-  <div class="info"><b>${esc(c.medico||'Consulta')}</b><span>${CONS_SEM[d.getDay()]} · ${esc(c.hora)}${c.local?' · '+esc(c.local):''}</span>${av.length?`<em class="cbell">${IC.bell}Aviso ${c.d1!==false?'1 dia antes':'2 h antes'}</em>`:''}</div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`}
+  <div class="info"><b>${esc(c.medico||'Consulta')}${c.area?`<i class="cesp"> | ${esc(c.area)}</i>`:''}</b><span>${CONS_SEM[d.getDay()]} · ${esc(c.hora)}${c.local?' · '+esc(c.local):''}</span>${av.length?`<em class="cbell">${IC.bell}Aviso ${c.d1!==false?'1 dia antes':'2 h antes'}</em>`:''}</div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`}
 function vConsultas(){const cs=consFut();
   return `<h2 style="margin:0">Próximas consultas</h2>
   <div class="glass clist">${cs.map(consRow).join('')||'<p class="sub" style="padding:12px 2px 4px;margin:0">Tire uma foto da guia: o WePill preenche a data e a hora e avisa 1 dia antes.</p>'}
