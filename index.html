@@ -440,6 +440,12 @@ const CHECKOUT = {
   anual: 'https://pay.cakto.com.br/jso88rc_1340597',  /* Premium Anual R$ 99, pagamento único (Cakto) */
   familia: 'https://pay.cakto.com.br/waxxkgx'
 };
+/* fluxo de uso ANÔNIMO (sem nome, e-mail ou cookies de terceiros). Ver supabase/10-eventos.sql */
+function trk(ev){try{const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let m={};try{m=JSON.parse(localStorage.getItem('wepill-ev')||'{}')}catch(e){}if(m.day!==day)m={day,s:{}};if(m.s[ev])return;m.s[ev]=1;
+  let id=localStorage.getItem('wepill-aid');if(!id){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('wepill-aid',id)}localStorage.setItem('wepill-ev',JSON.stringify(m));
+  const ua=navigator.userAgent;fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:'site',p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id})}).catch(()=>{})}catch(e){}}
+trk('site');
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.checkout)trk('site_assinar');else if(a.getAttribute('href')==='app/')trk('site_app')},true);
 document.querySelectorAll('[data-checkout]').forEach(a=>{
   const url=CHECKOUT[a.dataset.checkout];
   if(url){a.href=url}else{a.textContent='Em breve';a.setAttribute('aria-disabled','true');a.removeAttribute('target')}
