@@ -1001,6 +1001,17 @@ a.btn{text-decoration:none}
 .plancard .pc-li{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px;font-size:13.5px;font-weight:600}
 .plancard .pc-li li{display:flex;gap:8px;align-items:center}.plancard .pc-li svg{width:16px;height:16px;color:#8CEBCF;flex:none}
 .plancard .btn{margin-top:8px;min-height:50px;font-size:16px}
+.plancard.pc-mini{gap:4px;padding:14px 16px 14px;border-radius:22px}
+.plancard.pc-mini .pc-logo{width:72px;height:72px;top:-12px;right:-12px}
+.plancard.pc-mini .pc-tag{font-size:11.5px;padding:3px 9px;max-width:calc(100% - 66px)}
+.plancard.pc-mini .pc-t{font-size:18px;margin-top:2px;max-width:calc(100% - 62px)}
+.plancard.pc-mini .btn{margin-top:6px;min-height:42px;font-size:15px}
+.pc-row{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 10px 10px 16px;border-radius:18px}.pc-row .pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.pc-row .pt b{font-size:14.5px;color:var(--ink)}.pc-row .pt span{font-size:12.5px;color:var(--ink-2)}.pc-row .btn{flex:none;min-height:40px;padding:8px 16px;font-size:14.5px;border-radius:14px}
+.pcf{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:9px 10px 9px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;text-align:left;font:inherit}
+.pcf-av{display:flex;flex:none;padding-left:4px}.pcf-av i{width:32px;height:32px;margin-left:-4px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:#E8F7F1;color:#0A3F33;border:2px solid #0E7A5F;position:relative}
+.pcf-av i.ok::after,.pcf-av i.late::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #0E7A5F;background:#8CEBCF}.pcf-av i.late::after{background:#FFA552}
+.pcf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.pcf-t b{font-size:14.5px}.pcf-t span{font-size:12.5px;color:rgba(255,255,255,.86)}
+.pcf-go{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16)}.pcf-go svg{width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){.famalert.hot,.famalert.hot .hb svg{animation:none}}
 /* v127: visual em vidro (aprovado em 01/12/2026): foto de fundo suave, cartões e menu em vidro, modo escuro mais leve */
 :root{--bg:#EEF1EF;--glass:rgba(240,243,241,.6);--glass-2:rgba(246,248,247,.9);--stroke:rgba(255,255,255,.72);--ink:#121A17;--ink-2:#3A4641;--ink-3:#4E5A55;--hair:rgba(18,26,23,.08)}
@@ -1769,9 +1780,7 @@ function initials(n){return n.trim().split(/\s+/).filter(Boolean).map(w=>w[0]).s
 function vPerfil(){const p=S.profile,P=PLANS.find(x=>x.id===S.plan);
   const f=(k,l,type='text',extra='')=>`<div class="prow"><label for="pf-${k}">${l}</label><input class="inp" id="pf-${k}" data-pf="${k}" type="${type}" value="${esc(p[k]||'')}" ${extra}></div>`;
   const sel=(k,l,opts)=>`<div class="prow"><label for="pf-${k}">${l}</label><select class="inp" id="pf-${k}" data-pf="${k}">${opts.map(o=>`<option ${p[k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
-  return `<div class="prof-head glass"><div class="bigav">${initials(p.nome)}</div><div class="pinfo"><b>${esc(p.nome)}</b><span class="sub">${age(p.nasc)} anos · ${esc(p.cidade)}</span></div>
-    <span class="badge-plan ${isPrem()?'prem':''}">${srvPlan()==='familia'?'Família':srvPlan()==='premium'?'Premium':'Grátis'}</span></div>
-  ${planCard()}
+  return `  ${planCard()}
   ${idCard()}
   <p class="sub" style="font-size:13px;text-align:center;margin-top:-4px">Toque em qualquer dado para editar. Tudo é salvo na hora.</p>
   <h2>Preferências</h2>
@@ -1794,13 +1803,22 @@ function vPerfil(){const p=S.profile,P=PLANS.find(x=>x.id===S.plan);
 const money=v=>brl(v).replace(',00','');
 function planCard(){const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const li=a=>`<ul class="pc-li">${a.map(t=>`<li>${ck}${t}</li>`).join('')}</ul>`;
-  if(isPrem()){const ate=S.srv&&S.srv.ate?S.srv.ate.split('-').reverse().join('/'):'';
-    return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${srvPlan()==='familia'?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">Tudo liberado 💚</b><span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-goplanos>Ver planos</button></div>`}
+  if(isPrem()){const a=S.srv&&S.srv.ate||'',ate=a&&a<'2090'?a.split('-').reverse().join('/'):'',fam=srvPlan()==='familia';
+    return `<div class="plancard pc-mini${fam?' pc-fam':''}" id="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${fam?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">${fam?'Sua família no WePill 💚':'Tudo liberado 💚'}</b>${fam?pcFam():'<span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span>'}</div>
+    <div class="pc-row glass"><span class="pt"><b>Planos e assinatura</b><span>${fam?'Compare os planos ou veja o seu':'Compare os planos ou mude para o Família'}</span></span><button class="btn sm tap" data-goplanos>Ver planos</button></div>`}
   const n=S.list.length,pct=Math.min(100,Math.round(n/FREE_MAX*100));
   return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
     ${giftOn()?`<span class="pc-s">Depois de 31/12 o Grátis cobre ${FREE_MAX} itens. Nada do que você cadastrou será apagado.</span>`:`<div class="pc-bar"><i style="width:${pct}%"></i></div><span class="pc-s">${n} de ${FREE_MAX} itens usados</span>`}
     ${li(['Itens sem limite','Relatório em PDF para a consulta','Alarme que insiste até você confirmar'])}
     <button class="btn block tap" data-goplanos>Ver planos</button></div>`}
+/* v138: cartão do plano Família mostra quem está conectado; toque abre a lista de quem já tomou hoje */
+function pcFam(){const chev=`<span class="pcf-go">${sv('<path d="M9 6l6 6-6 6"/>',2.4)}</span>`;
+  if(!FAM.user||!FAM.loaded)return `<button class="pcf tap" data-fam><span class="pcf-t"><b>Família conectada</b><span>${FAM.user?'Carregando sua família…':'Toque para ver quem já tomou hoje'}</span></span>${chev}</button>`;
+  if(!FAM.fid)return `<button class="pcf tap" data-fam><span class="pcf-t"><b>Família conectada</b><span>Crie sua família e convide mais 2 pessoas</span></span>${chev}</button>`;
+  const M=FAM.membros,now=Date.now(),st=m=>{const ds=FAM.doses[m.user_id]||[];if(famLate(m.user_id).length)return 'late';const due=ds.filter(d=>+new Date(d.previsto_para)<=now);return due.length&&due.every(d=>d.status==='tomada')?'ok':''};
+  const ok=M.filter(m=>st(m)==='ok').length,late=M.filter(m=>st(m)==='late').length;
+  const av=M.map(m=>`<i class="${st(m)}">${esc(((m.nome||'?').trim()[0]||'?').toUpperCase())}</i>`).join('');
+  return `<button class="pcf tap" data-fam><span class="pcf-av">${av}</span><span class="pcf-t"><b>${M.length} de ${FAMMAX} conectados</b><span>${late?`${late} com dose atrasada hoje`:ok?`${ok} já ${ok>1?'tomaram':'tomou'} tudo hoje`:'Veja quem já tomou hoje'}</span></span>${chev}</button>`}
 function plBtn(P,lbl,cls='primary'){const cur=srvPlan()===P.id||(P.id==='premium'&&srvPlan()==='familia');return cur?'<span class="pl-cur">'+IC.check+' '+(srvPlan()===P.id?'Seu plano atual':'Incluído no seu Família')+'</span>':`<button class="btn ${cls} block tap" data-buy="${P.id}">${lbl}</button>`;return S.plan===P.id?'<span class="pl-cur">'+IC.check+' Seu plano atual</span>':`<button class="btn ${cls} block tap" data-plan="${P.id}">${lbl}</button>`}
 function plFeats(arr){return `<ul class="feats">${arr.map(x=>`<li>${IC.check}<span>${x}</span></li>`).join('')}</ul>`}
 function plAsk(t,who,feats,id){return `<div class="plan glass"><div class="top"><div><h3>${t}</h3><span class="who">${who}</span></div><div class="price sm">Sob consulta</div></div>${plFeats(feats)}<button class="btn primary block tap" data-plancontact="${id}">Falar com a equipe</button></div>`}
@@ -2688,7 +2706,7 @@ function famSub(){if(FAM.ch||!FAM.fid)return;FAM.ch=SB.channel('fam-'+FAM.fid).o
     if(r.user_id!==FAM.user.id&&r.status==='tomada'&&p.old&&p.old.status!=='tomada'){const m=FAM.membros.find(x=>x.user_id===r.user_id),it=(FAM.itens[r.user_id]||[]).find(x=>x.item_id===r.item_id);toast(esc(`${m?m.nome.split(' ')[0]:'Alguém'} tomou ${it?it.dados.nome:'um remédio'}.`))}
     famRefresh()}).subscribe()}
 function famUnsub(){if(FAM.ch&&SB){SB.removeChannel(FAM.ch);FAM.ch=null}}
-function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
+function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();const pc=$('#plancard');if(pc&&S.tab==='perfil')pc.outerHTML=planCard();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
 /* envia minha lista e as doses de hoje (chamado depois de cada save) */
 let famT=null;function famSyncSoon(){if(!FAM.user)return;clearTimeout(famT);famT=setTimeout(famSync,1500)}
 async function famSync(){if(!FAM.user||!SB)return;if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
