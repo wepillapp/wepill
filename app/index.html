@@ -1713,7 +1713,8 @@ async function readGuia(url){CONSD={foto:url,lido:{},lidoN:0};openSheet(sheetCon
     if(!alive())return;const r=guiaParse(data.text,myPros());CONSD={...CONSD,...r};trk('guia_'+(r.lido.data&&r.lido.hora?'ok':'parcial'))}
   catch(e){OCRCB=null;if(!alive())return;toast('Não consegui ler a foto agora. Complete os dados.')}
   openSheet(sheetConsForm(),{cons:1})}
-function consPlan(){const sc=[];consFut().slice(0,8).forEach(c=>consAvisos(c).forEach(a=>{const amanha=a.k==='d1';sc.push({k:'c:'+c.id+'#'+a.k,t:hm(a.when),d:[0,0,0,0,0,0,0],dt:dkey(a.when),n:0,c:{q:amanha?'amanha':'hoje',h:c.hora}})}));return sc}
+/* v143: a chave leva dia e hora do aviso: se a consulta for editada no mesmo dia, o novo horário conta como aviso novo (o servidor não repete chave já enviada no dia) */
+function consPlan(){const sc=[];consFut().slice(0,8).forEach(c=>consAvisos(c).forEach(a=>{const amanha=a.k==='d1';sc.push({k:'c:'+c.id+'#'+a.k+'@'+dkey(a.when)+'T'+hm(a.when),t:hm(a.when),d:[0,0,0,0,0,0,0],dt:dkey(a.when),n:0,c:{q:amanha?'amanha':'hoje',h:c.hora}})}));return sc}
 function consBanner(){const cs=consFut();if(!cs.length)return '';const c=cs[0],d=consAt(c),hj=new Date(),am=new Date();am.setDate(am.getDate()+1);
   const q=dkey(d)===dkey(hj)?'hoje':dkey(d)===dkey(am)?'amanhã':'';if(!q)return '';
   return `<button class="famalert consal tap" data-cons="${c.id}">🩺<span><b>Consulta ${q}, ${esc(c.hora)}</b><small>${esc([c.medico,c.area,c.local].filter(Boolean).join(' · '))}. Leve a guia, um documento e seus exames.</small></span></button>`}
