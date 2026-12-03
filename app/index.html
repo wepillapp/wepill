@@ -2298,12 +2298,12 @@ function pushPlan(){const sc=[];S.list.forEach(id=>{if(!DB[id])return;DB[id].hor
 async function pushSync(force){try{if(S.wiping||!PUSHOK||Notification.permission!=='granted')return;const reg=SWREG||await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});PUSHON=true;
   const j=sub.toJSON(),P=pushPlan(),tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Sao_Paulo';
-  const h=JSON.stringify([j.endpoint,P,tz]);let last='';try{last=localStorage.getItem('wepill-push-h')||''}catch(e){}if(!force&&h===last)return;
+  const h=JSON.stringify([j.endpoint,P,tz]);let last='';try{last=localStorage.getItem('wepill-push-h')||''}catch(e){}if(!force&&h===last)return true;
   /* v98: envio direto e com keepalive: chega ao servidor mesmo se o app for fechado logo depois da mudança (antes dependia de carregar a biblioteca do Supabase) */
   const args={p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_tz:tz,p_schedule:P.sc,p_taken:P.tk};let r;
   try{const res=await fetch(SBURL+'/rest/v1/rpc/push_save',{method:'POST',keepalive:true,headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!res.ok)throw new Error('erro '+res.status);r={error:null}}
   catch(e){const sb=await sbLoad();r=await sb.rpc('push_save',args)} /* reserva: o caminho antigo */
-  if(!r.error){try{localStorage.setItem('wepill-push-h',h)}catch(e){}try{if(typeof famPushLink==='function')famPushLink()}catch(e){}if(force)toast('Pronto! O alarme vai tocar mesmo com o app fechado.')}else if(force)toast('Não deu para salvar no servidor: '+esc(String(r.error.message||'')))}catch(e){if(force)toast('Não deu para ligar o alarme: '+esc(String(e&&e.message||e)))}}
+  if(!r.error){try{localStorage.setItem('wepill-push-h',h)}catch(e){}try{if(typeof famPushLink==='function')famPushLink()}catch(e){}if(force)toast('Pronto! O alarme vai tocar mesmo com o app fechado.');return true}else if(force)toast('Não deu para salvar no servidor: '+esc(String(r.error.message||'')))}catch(e){if(force)toast('Não deu para ligar o alarme: '+esc(String(e&&e.message||e)))}}
 /* v96: apagar os dados deste celular também tira os horários do servidor e desliga os avisos */
 async function pushOff(){try{if(!PUSHOK)return;const reg=SWREG||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;
   const ep=sub.toJSON().endpoint;try{const sb=await sbLoad();await sb.rpc('push_remove',{p_endpoint:ep})}catch(e){}await sub.unsubscribe();PUSHON=false}catch(e){}}
@@ -2580,7 +2580,11 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
     if(!c.id&&!canAddCons())return openSheet(sheetConsLimit());
     const o={id:c.id||'k'+Date.now(),medico:c.medico||'',area:c.area||'',local:c.local||'',data:c.data,hora:c.hora,d1:c.d1!==false,h2:c.h2!==false,pro:c.pro||''};
     S.consultas=(S.consultas||[]).filter(x=>x.id!==o.id&&consAt(x).getTime()>Date.now()-7*864e5);S.consultas.push(o);trk(c.id?'consulta_edit':'consulta_nova');save();CONSD=null;closeSheet();refresh();
-    const a=consAvisos(o);return toast(a.length?'Consulta salva. Aviso '+consAvisoTxt(a[0])+'.':'Consulta salva.')}
+    const a=consAvisos(o);if(!a.length)return toast('Consulta salva.');
+    /* v141: envia na hora e só confirma quando o servidor recebeu (antes, fechar o app logo depois de salvar cortava o envio) */
+    clearTimeout(pushT);toast('Consulta salva. Programando o aviso…');
+    const can=PUSHOK&&('Notification' in window)&&Notification.permission==='granted';
+    return (can?pushSync(false).catch(()=>false):Promise.resolve(false)).then(ok=>toast(ok?'Aviso programado ✓ '+consAvisoTxt(a[0])+'. Já pode fechar o app.':can?'Consulta salva, mas o aviso ainda não foi programado. Abra o app com internet de novo.':'Consulta salva. Ligue os avisos do WePill para receber com o app fechado.'))}
   if(ds.consdel){S.consultas=(S.consultas||[]).filter(x=>x.id!==ds.consdel);save();CONSD=null;closeSheet();refresh();return toast('Consulta apagada.')}
   if(ds.newcontact!==undefined){openSheet(sheetNewContact());setTimeout(()=>{const i=$('#nc-nome');if(i)i.focus()},350);return}
   if(ds.editcontact){const id=ds.editcontact;openSheet(sheetNewContact(id));return}
