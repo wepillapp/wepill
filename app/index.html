@@ -294,6 +294,9 @@ nav.dock{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area
 .toast{position:absolute;left:16px;right:16px;top:14px;border-radius:18px;padding:12px 16px;font-size:14px;z-index:40;transform:translateY(-200%);opacity:0;transition:transform .5s var(--ease),opacity .3s;display:flex;gap:10px;align-items:center;font-weight:500}
 .toast.on{transform:none;opacity:1}
 .toast svg{width:18px;height:18px;color:var(--accent);flex:none}
+/* v144: aviso (toast) sólido e acima de tudo: não fica escondido sob o vidro */
+.toast.glass{background:var(--glass-2);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);box-shadow:0 14px 34px -12px rgba(10,30,24,.45);color:var(--ink);z-index:200;font-weight:600}
+:root .toast.glass{-webkit-backdrop-filter:blur(30px) saturate(140%);backdrop-filter:blur(30px) saturate(140%)}
 table.rep{width:100%;border-collapse:collapse;font-size:13px}
 table.rep td{padding:9px 4px;border-bottom:1px solid var(--hair);vertical-align:top}
 table.rep.bytime td.hr{font-family:'Sora',sans-serif;font-weight:700;color:var(--ink);width:58px;font-variant-numeric:tabular-nums}
