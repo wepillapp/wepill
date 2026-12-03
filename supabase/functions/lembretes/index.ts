@@ -24,7 +24,9 @@ function decidir(sub, now) {
   const taken = sub.taken && sub.taken.day === L.day ? new Set(sub.taken.keys || []) : new Set();
   const grupos = {};
   for (const s of Array.isArray(sub.schedule) ? sub.schedule : []) {
-    if (!s || !s.k || !Array.isArray(s.d) || !s.d[L.dow] || taken.has(s.k)) continue;
+    if (!s || !s.k || taken.has(s.k)) continue;
+    // consulta: aviso num dia certo (dt); os dias da semana (d) vêm zerados, assim a versão antiga do servidor ignora
+    if (s.dt) { if (s.dt !== L.day) continue; } else if (!Array.isArray(s.d) || !s.d[L.dow]) continue;
     const t0 = toMin(s.t); if (t0 < 0) continue;
     const ms = L.min - t0; if (ms < 0) continue;
     const n = sent.keys[s.k] || 0, gap = 5, MAX = 5;
@@ -35,12 +37,18 @@ function decidir(sub, now) {
     else if (insiste && n >= 1 && n < MAX && ms >= n * gap && ms <= n * gap + 2) manda = true;
     if (!manda) continue;
     sent.keys[s.k] = n + 1;
-    const g = grupos[s.t] || (grupos[s.t] = { t: s.t, keys: [], rep: n > 0 });
+    const gk = s.c ? "c:" + s.k : s.t;
+    const g = grupos[gk] || (grupos[gk] = s.c ? { t: s.t, keys: [], rep: n > 0, c: { q: s.c.q === "amanha" ? "amanha" : "hoje", h: /^\d{2}:\d{2}$/.test(String(s.c.h)) ? String(s.c.h) : "" } } : { t: s.t, keys: [], rep: n > 0 });
     g.keys.push(s.k); if (n === 0) g.rep = false;
   }
   return { avisos: Object.values(grupos), sent };
 }
 function mensagem(a) {
+  if (a.c) return {
+    title: `Consulta ${a.c.q === "amanha" ? "amanhã" : "hoje"}${a.c.h ? ", " + a.c.h : ""}`,
+    body: "Toque para ver os detalhes no WePill. Leve a guia, um documento e seus exames.",
+    tag: "wepill-" + a.keys[0], url: "/app/", keys: [],
+  };
   const q = a.keys.length;
   return {
     title: a.rep ? "Lembrete: hora do remédio" : "Hora do remédio",
