@@ -1780,7 +1780,7 @@ function initials(n){return n.trim().split(/\s+/).filter(Boolean).map(w=>w[0]).s
 function vPerfil(){const p=S.profile,P=PLANS.find(x=>x.id===S.plan);
   const f=(k,l,type='text',extra='')=>`<div class="prow"><label for="pf-${k}">${l}</label><input class="inp" id="pf-${k}" data-pf="${k}" type="${type}" value="${esc(p[k]||'')}" ${extra}></div>`;
   const sel=(k,l,opts)=>`<div class="prow"><label for="pf-${k}">${l}</label><select class="inp" id="pf-${k}" data-pf="${k}">${opts.map(o=>`<option ${p[k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
-  return `  ${planCard()}
+  return `  <div id="pcwrap">${planCard()}</div>
   ${idCard()}
   <p class="sub" style="font-size:13px;text-align:center;margin-top:-4px">Toque em qualquer dado para editar. Tudo é salvo na hora.</p>
   <h2>Preferências</h2>
@@ -1804,7 +1804,7 @@ const money=v=>brl(v).replace(',00','');
 function planCard(){const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const li=a=>`<ul class="pc-li">${a.map(t=>`<li>${ck}${t}</li>`).join('')}</ul>`;
   if(isPrem()){const a=S.srv&&S.srv.ate||'',ate=a&&a<'2090'?a.split('-').reverse().join('/'):'',fam=srvPlan()==='familia';
-    return `<div class="plancard pc-mini${fam?' pc-fam':''}" id="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${fam?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">${fam?'Sua família no WePill 💚':'Tudo liberado 💚'}</b>${fam?pcFam():'<span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span>'}</div>
+    return `<div class="plancard pc-mini${fam?' pc-fam':''}"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${fam?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">${fam?'Sua família no WePill 💚':'Tudo liberado 💚'}</b>${fam?pcFam():'<span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span>'}</div>
     <div class="pc-row glass"><span class="pt"><b>Planos e assinatura</b><span>${fam?'Compare os planos ou veja o seu':'Compare os planos ou mude para o Família'}</span></span><button class="btn sm tap" data-goplanos>Ver planos</button></div>`}
   const n=S.list.length,pct=Math.min(100,Math.round(n/FREE_MAX*100));
   return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
@@ -2706,7 +2706,7 @@ function famSub(){if(FAM.ch||!FAM.fid)return;FAM.ch=SB.channel('fam-'+FAM.fid).o
     if(r.user_id!==FAM.user.id&&r.status==='tomada'&&p.old&&p.old.status!=='tomada'){const m=FAM.membros.find(x=>x.user_id===r.user_id),it=(FAM.itens[r.user_id]||[]).find(x=>x.item_id===r.item_id);toast(esc(`${m?m.nome.split(' ')[0]:'Alguém'} tomou ${it?it.dados.nome:'um remédio'}.`))}
     famRefresh()}).subscribe()}
 function famUnsub(){if(FAM.ch&&SB){SB.removeChannel(FAM.ch);FAM.ch=null}}
-function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();const pc=$('#plancard');if(pc&&S.tab==='perfil')pc.outerHTML=planCard();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
+function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();const pc=$('#pcwrap');if(pc&&S.tab==='perfil')pc.innerHTML=planCard();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
 /* envia minha lista e as doses de hoje (chamado depois de cada save) */
 let famT=null;function famSyncSoon(){if(!FAM.user)return;clearTimeout(famT);famT=setTimeout(famSync,1500)}
 async function famSync(){if(!FAM.user||!SB)return;if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
