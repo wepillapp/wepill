@@ -23,4 +23,8 @@ t('Família: não avisa se marcou Tomei (no celular ou na Família) nem em dia d
   eq(R.atrasadas({...base,takenDoses:[{item_id:'a',quando:at('2026-11-23T21:45:00Z')}]},at('2026-11-24T22:20:00Z')).length,1,'dose de ontem não conta');
   eq(R.atrasadas({...base,schedule:[{k:'a#0',t:'18:45',d:[1,0,0,0,0,0,0]}]},at('2026-11-24T22:20:00Z')),[])});
 t('Família: texto com o primeiro nome, sem nome de remédio',()=>{const m=R.msgFamilia('Lorenzo Alcântara','18:45',1);eq(m.title,'WePill · Família');eq(m.body,'Lorenzo ainda não marcou a dose das 18:45. Que tal dar uma olhada?');eq(R.msgFamilia('','08:00',2).body.startsWith('Alguém da família ainda não marcou 2 doses'),true)});
+t('Consulta: avisa só no dia certo, com texto próprio e sem nome',()=>{const z=[0,0,0,0,0,0,0];const s=sub({schedule:[{k:'c:k1#d1',t:'09:00',d:z,dt:'2026-12-11',n:0,c:{q:'amanha',h:'14:30'}},{k:'a#0',t:'09:00',d:all,n:0}]});
+  eq(R.decidir(s,at('2026-12-10T12:00:00Z')).avisos.map(a=>a.keys),[['a#0']]);const r=R.decidir(s,at('2026-12-11T12:00:00Z'));eq(r.avisos.length,2,'consulta fica separada do remédio');
+  const m=R.mensagem(r.avisos.find(a=>a.c));eq(m.title,'Consulta amanhã, 14:30');eq(m.body.includes('WePill'),true);eq(R.decidir({...s,sent:r.sent},at('2026-12-11T12:03:00Z')).avisos,[])});
+t('Consulta: versão antiga do servidor ignora (dias zerados)',()=>{const z=[0,0,0,0,0,0,0];eq(R.atrasadas({tz:'America/Sao_Paulo',schedule:[{k:'c:k1#d1',t:'09:00',d:z}],takenKeys:new Set(),takenDoses:[]},at('2026-12-11T12:30:00Z')),[])});
 console.log(`\n${ok} passaram, ${fail} falharam`);process.exit(fail?1:0);

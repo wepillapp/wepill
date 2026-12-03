@@ -1032,6 +1032,19 @@ nav.dock{background:var(--glass-2)}
 @keyframes spFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.splash .sp-art{animation:none!important}}
 .vc-link{display:block;margin:6px auto 0;background:none;border:0;color:var(--accent-ink,var(--accent));font:inherit;font-weight:700;font-size:15px;padding:10px 14px;cursor:pointer}
+/* v140: consultas */
+.csec{display:block;margin:12px 4px 6px}
+.crow.cons{align-items:center}.cdate{width:46px;flex:none;border-radius:14px;background:var(--mint);color:var(--mint-ink);text-align:center;padding:5px 0;line-height:1.05}.cdate small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em}.cdate b{font-family:var(--font-display);font-size:19px}
+.cbell{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--mint-ink);background:var(--mint);padding:1px 8px 1px 6px;border-radius:99px}.cbell svg{width:12px;height:12px}
+.cbtns{display:flex;gap:8px;padding:10px 0 8px}.clist+h2{margin-top:6px!important}.cbtns .btn{flex:1;justify-content:center}.cbtns .btn svg{width:17px;height:17px}
+.fact.cf{display:block}.fact.cf input{width:100%;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);outline:none;padding:4px 0;min-height:28px;-webkit-appearance:none;appearance:none}
+.cf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clido{float:right;font-family:var(--font-ui);letter-spacing:0;text-transform:none;font-size:11px;font-weight:800;color:var(--mint-ink);background:var(--mint);border-radius:99px;padding:0 7px}
+.cread{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:18px;margin:4px 0 12px}.cread img{width:46px;height:60px;object-fit:cover;border-radius:8px;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.18)}.cread b{display:block;font-size:15px}.cread span{font-size:13px;color:var(--ink-2)}
+.cread.reading img{animation:creadp 1.4s ease-in-out infinite}@keyframes creadp{50%{opacity:.55}}
+.glass.clist.ctg{padding:2px 14px}.ctg .field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;margin:0;border:0;border-bottom:1px solid var(--hair);background:none;border-radius:0;box-shadow:none}.ctg .field:last-child{border-bottom:0}.ctg .lbl{display:flex;flex-direction:column;font-weight:700}.ctg .lbl small{font-weight:500;color:var(--ink-2);font-size:12.5px}
+.famalert.consal{background:color-mix(in srgb,var(--accent) 12%,var(--glass));border-color:color-mix(in srgb,var(--accent) 50%,transparent);animation:none}
+@media (prefers-reduced-motion:reduce){.cread.reading img{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs></svg>
@@ -1416,7 +1429,7 @@ function allergyFor(id){const hay=(DB[id].nome+' '+(COMP[id]||'')).toLowerCase()
 function isAl(t){return (S.profile.alergias||'').toLowerCase().replace(/alergia a/g,',').split(/[,;]| e /).map(x=>x.trim()).includes(t)}
 const alW=t=>isAl(t)?'alergia':'intolerância';
 function allergyHits(list=S.list){return list.map(id=>({id,t:allergyFor(id)})).filter(x=>x.t)}
-function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null}))}catch(e){}}
+function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[]}))}catch(e){}}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1497,7 +1510,7 @@ function vHoje(){
   const giftWarn=isToday&&S.plan==='gratis'&&giftOn()&&giftDays()<=7&&S.list.length>FREE_MAX;
   const trI=isToday?trialInfo():null;
   const vcBan=isToday&&!trI&&!isPrem()&&!S.trial&&!S.vcHide&&S.registered;
-  return `${vcBan?`<div class="plancard vcban"><img class="pc-logo" src="icon-192.png?v=3" alt=""><button class="vcx tap" data-vchide aria-label="Fechar aviso do voucher">×</button><span class="pc-tag">🎟️ Voucher de teste</span><b class="pc-t">Parabéns, você ganhou um voucher!</b><span class="pc-s">Ative e use o WePill completo grátis por 30 dias: itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-voucher>Ativar voucher</button></div>`:''}${trI?`<button class="famalert hot tap" data-goplanos style="text-align:left">${trI.st==='end'?'⏰':'⏳'}<span><b>${trialTxt(trI)}</b><small>${trI.st==='end'?'Escolha um plano para continuar usando o WePill completo.':'Escolha um plano para continuar com tudo liberado.'}</small></span></button>`:''}${giftWarn?`<div class="famalert">🎁<span><b>Seu Premium de presente acaba em ${giftDays()===1?'1 dia':giftDays()+' dias'}</b><small>Nada será apagado. Depois de 31/12 o plano Grátis cobre ${FREE_MAX} itens: os que você já tem continuam com alarme, só não dá para adicionar novos.</small></span></div>`:''}${askN?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ativar os avisos de remédio</b><small>Para o WePill avisar na hora, mesmo com o app fechado</small></span><span class="go">Ativar</span></button>`:''}${pushAsk?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ligar o alarme com o app fechado</b><small>Toque uma vez para o WePill avisar mesmo com o celular bloqueado</small></span><span class="go">Ligar</span></button>`:''}${iosAdd?`<button class="famalert tap" data-igopen>${IC.bell}<span><b>Instale o WePill no iPhone</b><small>Para o alarme tocar com o celular bloqueado. Toque aqui e veja o passo a passo.</small></span></button>`:''}${isToday?'':`<div class="dayview">${past?'Histórico de':'Planejado para'} ${dname}<button data-wday="${dow}">Voltar para hoje</button></div>`}
+  return `${isToday?consBanner():''}${vcBan?`<div class="plancard vcban"><img class="pc-logo" src="icon-192.png?v=3" alt=""><button class="vcx tap" data-vchide aria-label="Fechar aviso do voucher">×</button><span class="pc-tag">🎟️ Voucher de teste</span><b class="pc-t">Parabéns, você ganhou um voucher!</b><span class="pc-s">Ative e use o WePill completo grátis por 30 dias: itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-voucher>Ativar voucher</button></div>`:''}${trI?`<button class="famalert hot tap" data-goplanos style="text-align:left">${trI.st==='end'?'⏰':'⏳'}<span><b>${trialTxt(trI)}</b><small>${trI.st==='end'?'Escolha um plano para continuar usando o WePill completo.':'Escolha um plano para continuar com tudo liberado.'}</small></span></button>`:''}${giftWarn?`<div class="famalert">🎁<span><b>Seu Premium de presente acaba em ${giftDays()===1?'1 dia':giftDays()+' dias'}</b><small>Nada será apagado. Depois de 31/12 o plano Grátis cobre ${FREE_MAX} itens: os que você já tem continuam com alarme, só não dá para adicionar novos.</small></span></div>`:''}${askN?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ativar os avisos de remédio</b><small>Para o WePill avisar na hora, mesmo com o app fechado</small></span><span class="go">Ativar</span></button>`:''}${pushAsk?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ligar o alarme com o app fechado</b><small>Toque uma vez para o WePill avisar mesmo com o celular bloqueado</small></span><span class="go">Ligar</span></button>`:''}${iosAdd?`<button class="famalert tap" data-igopen>${IC.bell}<span><b>Instale o WePill no iPhone</b><small>Para o alarme tocar com o celular bloqueado. Toque aqui e veja o passo a passo.</small></span></button>`:''}${isToday?'':`<div class="dayview">${past?'Histórico de':'Planejado para'} ${dname}<button data-wday="${dow}">Voltar para hoje</button></div>`}
   ${idCard()}
   <div class="hero glass">
     <div class="ringwrap"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/><circle class="bar" id="ringbar" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg>
@@ -1631,11 +1644,78 @@ function parcResults(){const a=S.parea||'todas',q=PQ.trim().toLowerCase(),me=her
 /* v79: Meus médicos. Agenda real de contatos de saúde, só no celular (sem profissionais de exemplo e sem conversas). */
 const myPros=()=>(S.extraPros||[]).filter(p=>!p.parc&&!p.reg&&!(S.hiddenPros||[]).includes(p.id));
 function vEquipe(){const ps=myPros();
-  return `<h2 style="margin:0">Meus médicos</h2>
+  return `${vConsultas()}<h2 style="margin:0">Meus médicos</h2>
   <div class="glass clist">${ps.map(p=>`<button class="crow tap" data-contact="${p.id}">${avatar(p.id,36)}
     <div class="info"><b>${esc(p.nome)}</b><span>${esc([p.area,p.clinica].filter(Boolean).join(' · '))}</span></div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`).join('')||'<p class="sub" style="padding:12px 14px;margin:0">Guarde aqui os dados dos seus médicos e da clínica: telefone, WhatsApp e endereço, para achar rápido.</p>'}
     <button class="crow add tap" data-newcontact><span class="plus">${IC.plus}</span><b>Adicionar médico ou profissional</b></button></div>
   <p class="disclaimer">Agenda só sua, guardada neste celular. O WePill não envia sua lista nem mensagens para esses profissionais.</p>`}
+/* v140: Consultas. Agenda de consultas marcadas, com foto da guia (leitura no próprio celular) e aviso 1 dia antes e 2 horas antes.
+   Fica só neste celular. Para o aviso com o app fechado, o servidor recebe só a data e a hora do aviso: nenhum nome de médico ou local. */
+const CONS_FREE=1,CONS_MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'],CONS_SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const consAt=c=>new Date(c.data+'T'+(c.hora||'00:00')+':00');
+const consFut=()=>(S.consultas||[]).filter(c=>c&&c.data&&consAt(c).getTime()>Date.now()-3*3600e3).sort((a,b)=>consAt(a)-consAt(b));
+const consDBR=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
+function consAvisos(c){const out=[],t=consAt(c);if(isNaN(t))return out;
+  if(c.d1!==false){const d=new Date(t);d.setDate(d.getDate()-1);d.setHours(9,0,0,0);out.push({k:'d1',when:d})}
+  if(c.h2!==false){const d=new Date(t.getTime()-2*3600e3);out.push({k:'h2',when:d})}
+  return out.filter(a=>a.when.getTime()>Date.now()-60e3)}
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function consAvisoTxt(a){return CONS_SEM[a.when.getDay()]+', '+String(a.when.getDate()).padStart(2,'0')+'/'+String(a.when.getMonth()+1).padStart(2,'0')+' às '+hm(a.when)}
+function canAddCons(){return isPrem()||consFut().length<CONS_FREE}
+function consRow(c){const d=consAt(c),av=consAvisos(c);
+  return `<button class="crow cons tap" data-cons="${c.id}"><span class="cdate"><small>${CONS_MES[d.getMonth()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></span>
+  <div class="info"><b>${esc(c.medico||'Consulta')}</b><span>${CONS_SEM[d.getDay()]} · ${esc(c.hora)}${c.local?' · '+esc(c.local):''}</span>${av.length?`<em class="cbell">${IC.bell}Aviso ${c.d1!==false?'1 dia antes':'2 h antes'}</em>`:''}</div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`}
+function vConsultas(){const cs=consFut();
+  return `<h2 style="margin:0">Próximas consultas</h2>
+  <div class="glass clist">${cs.map(consRow).join('')||'<p class="sub" style="padding:12px 2px 4px;margin:0">Tire uma foto da guia: o WePill preenche a data e a hora e avisa 1 dia antes.</p>'}
+  <div class="cbtns"><button class="btn primary sm tap" data-consfoto>${IC.cam} Foto da guia</button><button class="btn ghost sm tap" data-consnova>${IC.pen} Digitar</button></div></div>`}
+function sheetConsLimit(){trk('limite');return `<h1>Lembrete de consultas</h1><p class="sub">No plano Grátis você agenda ${CONS_FREE} consulta por vez, com aviso 1 dia antes e 2 horas antes.</p><p class="sub">Com o <b>WePill Premium</b> ou o <b>Família</b>, as consultas não têm limite, junto com remédios sem limite e o relatório em PDF.</p><button class="btn primary block tap" data-goplanos>Ver os planos</button><button class="btn ghost block tap" data-close>Agora não</button>`}
+let CONSD=null; /* rascunho da consulta (lida da foto ou digitada) */
+function sheetConsForm(){const c=CONSD||{},lido=k=>c.lido&&c.lido[k]?'<span class="clido">lido</span>':'';const avs=consAvisos({...c,data:c.data||'2099-01-01',hora:c.hora||'12:00'});
+  const f=(k,lbl,ph,type='text')=>`<label class="fact cf"><small>${lbl}${lido(k)}</small><input id="cs-${k}" type="${type}" placeholder="${ph}" value="${esc(c[k]||'')}" autocomplete="off"></label>`;
+  const dv=c.data&&c.hora?consAvisos(c):[],tx=k=>{const a=dv.find(x=>x.k===k);return a?consAvisoTxt(a):(c.data&&c.hora?'Já passou':k==='d1'?'Às 9:00 do dia anterior':'2 horas antes do horário')};
+  return `<h1>${c.id?'Editar consulta':'Nova consulta'}</h1>
+  ${c.foto?`<div class="cread glass"><img src="${c.foto}" alt="Foto da guia"><div><b>${c.lidoN?'Li a guia para você ✓':'Não consegui ler tudo'}</b><span>${c.lidoN?'Confira e corrija se precisar.':'Complete o que faltar abaixo.'}</span></div></div>`:''}
+  <div class="facts">${f('medico','Médico ou profissional','Ex.: Dra. Carla Lima')}${f('area','Especialidade','Ex.: Cardiologia')}${f('local','Local','Ex.: Santa Casa')}
+  <div class="cf2">${f('data','Data','dd/mm/aaaa','date')}${f('hora','Hora','14:30','time')}</div></div>
+  <span class="eyebrow csec">Lembretes</span>
+  <div class="glass clist ctg"><div class="field"><span class="lbl">1 dia antes<small id="cs-t-d1">${tx('d1')}</small></span><button class="switch ${c.d1!==false?'on':''}" data-consset="d1" role="switch" aria-checked="${c.d1!==false}" aria-label="Avisar 1 dia antes"></button></div>
+  <div class="field"><span class="lbl">2 horas antes<small id="cs-t-h2">${tx('h2')}</small></span><button class="switch ${c.h2!==false?'on':''}" data-consset="h2" role="switch" aria-checked="${c.h2!==false}" aria-label="Avisar 2 horas antes"></button></div></div>
+  <button class="btn primary block tap" data-conssave>${IC.check} Salvar e programar o aviso</button>
+  ${c.id?`<button class="btn ghost block tap" data-consdel="${c.id}">Apagar esta consulta</button>`:''}
+  <p class="disclaimer">A foto é lida no seu celular e não é guardada. ${PUSHON?'O aviso chega mesmo com o app fechado.':'Ligue os avisos do WePill para receber com o app fechado.'}</p>`}
+function sheetConsReading(url){return `<h1>Lendo a guia…</h1><div class="cread glass reading"><img src="${url}" alt="Foto da guia"><div><b id="cs-st">Procurando data e hora</b><span id="cs-pc">Primeira vez pode levar alguns segundos</span></div></div>`}
+function consReadForm(){const g=id=>($('#cs-'+id)||{}).value;if(!CONSD||!$('#cs-medico'))return;['medico','area','local','data','hora'].forEach(k=>CONSD[k]=clean(g(k)||'').trim())}
+/* leitura da guia: texto (OCR) -> médico, especialidade, local, data e hora */
+const ESPEC=['Cardiologia','Clínica geral','Dermatologia','Endocrinologia','Gastroenterologia','Geriatria','Ginecologia','Obstetrícia','Neurologia','Oftalmologia','Ortopedia','Otorrinolaringologia','Pediatria','Psiquiatria','Reumatologia','Urologia','Nefrologia','Pneumologia','Oncologia','Mastologia','Angiologia','Hematologia','Infectologia','Proctologia','Coloproctologia','Nutrição','Nutrologia','Psicologia','Fisioterapia','Fonoaudiologia','Odontologia','Alergologia','Cirurgia geral','Cirurgia vascular','Vascular','Mastologia'];
+const MESES={JANEIRO:1,FEVEREIRO:2,MARCO:3,ABRIL:4,MAIO:5,JUNHO:6,JULHO:7,AGOSTO:8,SETEMBRO:9,OUTUBRO:10,NOVEMBRO:11,DEZEMBRO:12};
+function guiaParse(text,pros,now=new Date()){const T=String(text||''),N=nrm(T),L=T.split(/\n+/).map(x=>x.trim()).filter(Boolean),out={lido:{}};
+  const hoje=new Date(now.getFullYear(),now.getMonth(),now.getDate()),datas=[];
+  const addD=(d,m,y,i)=>{d=+d;m=+m;y=y?+y:now.getFullYear();if(y<100)y+=2000;if(d<1||d>31||m<1||m>12||y<2000||y>2100)return;const dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return;if(!/\d{2,4}$/.test(String(y))&&dt<hoje)dt.setFullYear(y+1);datas.push({dt,i})};
+  let m;const RD=/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?/g;while((m=RD.exec(N))){if(m[3]===undefined&&/\d[\/.\-]?$/.test(N.slice(Math.max(0,m.index-1),m.index)))continue;if(m[3]===undefined&&+m[2]>12)continue;addD(m[1],m[2],m[3],m.index)}
+  const RM=/(\d{1,2})\s+DE\s+(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)(?:\s+DE\s+(\d{4}))?/g;while((m=RM.exec(N)))addD(m[1],MESES[m[2]],m[3],m.index);
+  const fut=datas.filter(x=>x.dt>=hoje).sort((a,b)=>a.dt-b.dt);const dsel=fut[0]||null;
+  if(dsel){out.data=dkey(dsel.dt);out.lido.data=1}
+  const horas=[];const RH=/(?:^|[^\d\/.\-])([01]?\d|2[0-3])\s*(?::|H\s*)([0-5]\d)?(?!\s*[\/.\-]\d)(?=\D|$)/g;while((m=RH.exec(N))){const sep=N.slice(m.index,RH.lastIndex);if(!/[:H]/.test(sep))continue;if(/:/.test(sep)&&m[2]===undefined)continue;const h=+m[1];if(h<6||h>21)continue;horas.push({t:String(h).padStart(2,'0')+':'+(m[2]||'00'),i:m.index})}
+  if(horas.length){const ref=dsel?dsel.i:0;horas.sort((a,b)=>Math.abs(a.i-ref)-Math.abs(b.i-ref));out.hora=horas[0].t;out.lido.hora=1}
+  const pro=(pros||[]).find(p=>{const w=nrm(p.nome).replace(/^DRA?\.?\s+/,'').split(/\s+/).filter(x=>x.length>=4);return w.length&&w.filter(x=>N.includes(x)).length>=Math.min(2,w.length)});
+  if(pro){out.medico=pro.nome;out.lido.medico=1;out.pro=pro.id;if(pro.area&&pro.area!=='Profissional de saúde')out.area=pro.area;if(pro.clinica)out.local=pro.clinica}
+  else{for(const l of L){const n=nrm(l);let mm=/\bDRA?\.?\s+([A-Z][A-Z.]+(?:\s+(?:DE|DA|DO|DOS|DAS|[A-Z][A-Z.]+)){0,4})/.exec(n)||/(?:PROFISSIONAL|MEDICO\(?A?\)?|SOLICITANTE|EXECUTANTE)[^A-Z]*[:\-]\s*([A-Z][A-Z.]+(?:\s+(?:DE|DA|DO|DOS|DAS|[A-Z][A-Z.]+)){1,4})/.exec(n);
+    if(mm){const nm=mm[1].replace(/\s+(CRM|CPF|CNS|CBO|ESPECIALIDADE|LOCAL|DATA).*$/,'').replace(/[.\s]+$/,'').trim();if(nm.length>=5){out.medico=(/^DRA/.test(mm[0])?'Dra. ':/^DR/.test(mm[0])?'Dr. ':'')+tc(nm);out.lido.medico=1;break}}}}
+  if(!out.area){const e=ESPEC.find(x=>N.includes(nrm(x).slice(0,Math.min(8,nrm(x).length))));if(e){out.area=e;out.lido.area=1}}else out.lido.area=1;
+  if(!out.local){for(const l of L){const mm=/\b(?:LOCAL(?: DE ATENDIMENTO| DA CONSULTA)?|ENDERECO|UNIDADE|PRESTADOR|CONTRATADO)\s*[:\-]\s*([A-Z][A-Z .]{3,})/.exec(nrm(l));if(mm){out.local=tc(mm[1].replace(/\s+(DATA|HORA|HORARIO|CNES|CNPJ|TEL).*$/,'').trim().split(/\s+/).slice(0,5).join(' ')).replace(/\b(De|Da|Do|Dos|Das)\b/g,s=>s.toLowerCase());out.lido.local=1;break}}}
+  if(!out.local){for(const l of L){const n=nrm(l),mm=/(SANTA CASA[A-Z ]*|HOSPITAL [A-Z ]{3,}|CLINICA [A-Z ]{3,}|POLICLINICA [A-Z ]{3,}|CENTRO MEDICO [A-Z ]{3,}|CONSULTORIO [A-Z ]{3,}|UBS [A-Z ]{3,}|LABORATORIO [A-Z ]{3,})/.exec(n);if(mm){out.local=tc(mm[1].trim().split(/\s+/).slice(0,5).join(' ')).replace(/\b(De|Da|Do|Dos|Das)\b/g,s=>s.toLowerCase());out.lido.local=1;break}}}else out.lido.local=1;
+  out.lidoN=Object.keys(out.lido).length;return out}
+async function readGuia(url){CONSD={foto:url,lido:{},lidoN:0};openSheet(sheetConsReading(url),{cons:1});const alive=()=>!!$('#cs-st');
+  const set=(a,b)=>{if(alive()){$('#cs-st').textContent=a;$('#cs-pc').textContent=b}};
+  try{const W=await tessWorker();OCRCB=p=>set('Lendo o texto da guia…',Math.round(p*100)+'%');const big=await imgCanvas(url,2000);const data=(await W.recognize(big)).data;OCRCB=null;
+    if(!alive())return;const r=guiaParse(data.text,myPros());CONSD={...CONSD,...r};trk('guia_'+(r.lido.data&&r.lido.hora?'ok':'parcial'))}
+  catch(e){OCRCB=null;if(!alive())return;toast('Não consegui ler a foto agora. Complete os dados.')}
+  openSheet(sheetConsForm(),{cons:1})}
+function consPlan(){const sc=[];consFut().slice(0,8).forEach(c=>consAvisos(c).forEach(a=>{const amanha=a.k==='d1';sc.push({k:'c:'+c.id+'#'+a.k,t:hm(a.when),d:[0,0,0,0,0,0,0],dt:dkey(a.when),n:0,c:{q:amanha?'amanha':'hoje',h:c.hora}})}));return sc}
+function consBanner(){const cs=consFut();if(!cs.length)return '';const c=cs[0],d=consAt(c),hj=new Date(),am=new Date();am.setDate(am.getDate()+1);
+  const q=dkey(d)===dkey(hj)?'hoje':dkey(d)===dkey(am)?'amanhã':'';if(!q)return '';
+  return `<button class="famalert consal tap" data-cons="${c.id}">🩺<span><b>Consulta ${q}, ${esc(c.hora)}</b><small>${esc([c.medico,c.area,c.local].filter(Boolean).join(' · '))}. Leve a guia, um documento e seus exames.</small></span></button>`}
 function vEquipeAntigo(){const ps=PROS.filter(p=>!(S.hiddenPros||[]).includes(p.id));
   return `<h2 style="margin:0">Profissionais cadastrados</h2>
   <div class="glass clist">${ps.map(p=>`<button class="crow tap" data-contact="${p.id}">${avatar(p.id,36)}
@@ -2099,6 +2179,7 @@ function edUnitUI(){const U=$('#ie-unit');if(!U)return;const u=U.value,g=u==='go
   const H=$('#ie-hint');if(!H)return;const ml=parseFloat(($('#ie-ml').value||'').replace(',','.')),n=parseFloat(($('#ie-n').value||'').replace(',','.')),id=$('[data-saveitem]').dataset.saveitem,x=(DB[id].horas.length||1);
   H.textContent=g&&ml>0?`Frasco de ${String(ml).replace('.',',')} ml ≈ ${Math.round(ml*GPM)} gotas`+(n>0?` · dura cerca de ${Math.floor(ml*GPM/(n*x))} dias`:'')+'.':''}
 document.addEventListener('input',e=>{if(e.target.id&&/^ie-(unit|ml|n)$/.test(e.target.id))edUnitUI()});
+document.addEventListener('input',e=>{if(!/^cs-(data|hora)$/.test(e.target.id||''))return;consReadForm();const c=CONSD;if(!c||!c.data||!c.hora)return;const av=consAvisos({...c,d1:true,h2:true});['d1','h2'].forEach(k=>{const el=$('#cs-t-'+k),a=av.find(x=>x.k===k);if(el)el.textContent=a?consAvisoTxt(a):'Já passou'})});
 document.addEventListener('change',e=>{if(e.target.id==='ie-unit')edUnitUI()});
 function sheetDel(id){const D=DB[id];return `<div style="display:flex;gap:14px;align-items:center">${pillic(id)}<div><h1>Tirar da lista?</h1><span class="sub">${esc(D.nome)} ${esc(D.dose)}</span></div></div>
   <p class="sub">O item sai da sua lista, dos alarmes e dos alertas. Isso não muda nenhuma receita: converse com quem receitou antes de parar um remédio.</p>
@@ -2212,6 +2293,7 @@ const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').ma
 var SWREG=null,PUSHON=false,PUSHCHK=false,pushT=null;if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>{SWREG=r;return r.pushManager&&r.pushManager.getSubscription()}).then(x=>{PUSHON=!!x;PUSHCHK=true;if(!PUSHON&&S.tab==='hoje')refresh()}).catch(()=>{});
 const b64u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function pushPlan(){const sc=[];S.list.forEach(id=>{if(!DB[id])return;DB[id].horas.forEach((h,i)=>{const k=id+'#'+i,A=alarm(k);if(A.on)sc.push({k,t:A.time,d:A.days.map(x=>x?1:0),n:A.insist?5:0})})});
+  try{sc.push(...consPlan())}catch(e){}
   const day=dkey(new Date());return {sc,tk:{day,keys:Object.keys(S.taken).filter(k=>S.taken[k])}}}
 async function pushSync(force){try{if(S.wiping||!PUSHOK||Notification.permission!=='granted')return;const reg=SWREG||await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});PUSHON=true;
@@ -2320,6 +2402,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&camStream)
 let photoTarget=null;
 ['#file','#filegal'].forEach(sel=>$(sel).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>gotPhoto(r.result);r.readAsDataURL(f)}));
 function gotPhoto(url){
+  if(photoTarget==='cons')return readGuia(url);
   if(photoTarget==='new')return readPhotoNew(url);
   else if(photoTarget){photos[photoTarget]=url;openSheet(sheetItem(photoTarget),{item:photoTarget});render();toast('Foto anexada ao '+DB[photoTarget].nome+'.')}
 }
@@ -2488,6 +2571,17 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.partnerok!==undefined){closeSheet();return toast('Recebemos seu interesse. A equipe do WePill entra em contato.')}
   if(ds.report!==undefined){loadPdf().catch(()=>{});return openSheet(sheetPdf())}
   if(ds.contact)return openSheet(sheetContact(ds.contact));
+  if(ds.consfoto!==undefined){if(!canAddCons())return openSheet(sheetConsLimit());photoTarget='cons';return $('#filegal').click()}
+  if(ds.consnova!==undefined){if(!canAddCons())return openSheet(sheetConsLimit());CONSD={};return openSheet(sheetConsForm(),{cons:1})}
+  if(ds.cons){const c=(S.consultas||[]).find(x=>x.id===ds.cons);if(!c)return;CONSD={...c};return openSheet(sheetConsForm(),{cons:1})}
+  if(ds.consset){consReadForm();const k=ds.consset;CONSD[k]=CONSD[k]===false;t.classList.toggle('on',CONSD[k]!==false);t.setAttribute('aria-checked',CONSD[k]!==false);return}
+  if(ds.conssave!==undefined){consReadForm();const c=CONSD||{};if(!c.data)return toast('Escolha a data da consulta.');if(!/^\d{2}:\d{2}$/.test(c.hora||''))return toast('Escolha a hora da consulta.');
+    if(consAt(c).getTime()<Date.now())return toast('Essa data e hora já passaram. Confira a consulta.');
+    if(!c.id&&!canAddCons())return openSheet(sheetConsLimit());
+    const o={id:c.id||'k'+Date.now(),medico:c.medico||'',area:c.area||'',local:c.local||'',data:c.data,hora:c.hora,d1:c.d1!==false,h2:c.h2!==false,pro:c.pro||''};
+    S.consultas=(S.consultas||[]).filter(x=>x.id!==o.id&&consAt(x).getTime()>Date.now()-7*864e5);S.consultas.push(o);trk(c.id?'consulta_edit':'consulta_nova');save();CONSD=null;closeSheet();refresh();
+    const a=consAvisos(o);return toast(a.length?'Consulta salva. Aviso '+consAvisoTxt(a[0])+'.':'Consulta salva.')}
+  if(ds.consdel){S.consultas=(S.consultas||[]).filter(x=>x.id!==ds.consdel);save();CONSD=null;closeSheet();refresh();return toast('Consulta apagada.')}
   if(ds.newcontact!==undefined){openSheet(sheetNewContact());setTimeout(()=>{const i=$('#nc-nome');if(i)i.focus()},350);return}
   if(ds.editcontact){const id=ds.editcontact;openSheet(sheetNewContact(id));return}
   if(ds.savecontact!==undefined){const v=k=>clean(($('#nc-'+k)||{}).value||'').trim(),nome=v('nome');if(!nome)return toast('Escreva o nome do profissional.');
