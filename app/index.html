@@ -291,6 +291,38 @@ nav.dock{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area
 .ring-alarm .row{display:flex;gap:10px;width:100%;max-width:320px}
 .ring-alarm .row .btn{flex:1}
 
+/* v145: alarme novo (opção B aprovada em 04/12/2026): vidro sobre a foto, logo original no topo, deslizar para Tomei */
+.ring-alarm{display:block;padding:0;gap:0;background:var(--bg);overflow:hidden}
+.ring-alarm::before{content:"";position:absolute;inset:0;background:#DBCBB6 url(fundo.jpg) 50% 50%/cover no-repeat}
+.ring-alarm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(245,255,250,.35),rgba(220,242,233,.55))}
+.al-in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 26px);text-align:center;color:var(--ink)}
+.al-logo img{width:124px;height:auto;display:block;animation:alIn .6s var(--ease) both}.al-logo .lg-e{display:none}
+.al-clock{font-family:var(--font-display);font-size:clamp(64px,22vw,92px);font-weight:200;letter-spacing:-.045em;line-height:1;margin-top:6px}
+.al-date{font-weight:600;font-size:17px;color:var(--ink-2);margin-top:6px}
+.al-card{width:100%;max-width:380px;margin:auto 0;border-radius:36px;padding:22px 22px 20px;background:rgba(255,255,255,.42);border:1.5px solid rgba(255,255,255,.8);box-shadow:0 20px 50px rgba(6,40,30,.18),inset 0 1px 0 rgba(255,255,255,.5)}
+.al-ring{position:relative;width:120px;height:120px;margin:0 auto}.al-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.al-r0,.al-r1{fill:none;stroke-width:8}.al-r0{stroke:rgba(95,211,182,.25)}.al-r1{stroke:#1F9A78;stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.al-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.al-ring b{font-family:var(--font-display);font-size:32px;font-weight:700}.al-ring span{font-size:11px;font-weight:700;color:var(--ink-2)}
+.al-lbl{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#17775C;margin-top:14px}
+.al-name{font-family:var(--font-display);font-size:clamp(22px,7.4vw,30px);font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.15}
+.al-sub{font-size:16px;font-weight:600;color:var(--ink-2);margin-top:4px}.al-next{font-size:13px;font-weight:700;color:var(--ink-2);margin-top:14px}
+.al-bottom{width:100%;max-width:380px}
+.al-slide{--p:0;position:relative;height:76px;border-radius:38px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.42);border:1.5px solid rgba(255,255,255,.8);box-shadow:0 20px 50px rgba(6,40,30,.18);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.al-slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(47,182,143,.35),rgba(26,138,107,.25));opacity:var(--p)}
+.al-knob{position:absolute;left:8px;top:8px;width:60px;height:60px;border-radius:30px;background:linear-gradient(135deg,#2fb68f,#1a8a6b);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(31,154,120,.5);cursor:grab;z-index:2;transition:transform .35s var(--ease);touch-action:none}
+.al-knob svg{width:28px;height:28px}.al-slide.drag .al-knob{transition:none;cursor:grabbing}
+.al-knob::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(95,211,182,.7);animation:alPulse 1.8s ease-out infinite}
+.al-txt{position:relative;font-weight:800;font-size:17px;padding-left:56px;opacity:calc(.85 - var(--p));white-space:nowrap}.al-txt i{font-style:normal;display:inline-block;animation:alArr 1.4s ease-in-out infinite}
+.al-go{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);border:0;padding:0}
+.al-slide.hint .al-knob{animation:alNudge .7s var(--ease)}
+.al-snz{display:block;margin:16px auto 0;padding:10px 18px;font-weight:800;font-size:16px;color:var(--ink);background:none;border:0}
+@keyframes alPulse{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+@keyframes alArr{50%{transform:translateX(5px)}}
+@keyframes alNudge{30%{transform:translateX(42px)}60%{transform:translateX(-4px)}}
+@keyframes alIn{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.al-knob::after,.al-txt i,.al-logo img{animation:none}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ring-alarm::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}:root:not([data-theme="light"]) .ring-alarm::after{background:linear-gradient(180deg,rgba(4,30,22,.62),rgba(3,22,16,.8))}:root:not([data-theme="light"]) .al-logo .lg-c{display:none}:root:not([data-theme="light"]) .al-logo .lg-e{display:block}:root:not([data-theme="light"]) .al-card,:root:not([data-theme="light"]) .al-slide{background:rgba(12,40,32,.45);border-color:rgba(255,255,255,.16)}:root:not([data-theme="light"]) .al-lbl{color:#5FD3B6}}
+:root[data-theme="dark"] .ring-alarm::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}:root[data-theme="dark"] .ring-alarm::after{background:linear-gradient(180deg,rgba(4,30,22,.62),rgba(3,22,16,.8))}:root[data-theme="dark"] .al-logo .lg-c{display:none}:root[data-theme="dark"] .al-logo .lg-e{display:block}:root[data-theme="dark"] .al-card,:root[data-theme="dark"] .al-slide{background:rgba(12,40,32,.45);border-color:rgba(255,255,255,.16)}:root[data-theme="dark"] .al-lbl{color:#5FD3B6}
 .toast{position:absolute;left:16px;right:16px;top:14px;border-radius:18px;padding:12px 16px;font-size:14px;z-index:40;transform:translateY(-200%);opacity:0;transition:transform .5s var(--ease),opacity .3s;display:flex;gap:10px;align-items:center;font-weight:500}
 .toast.on{transform:none;opacity:1}
 .toast svg{width:18px;height:18px;color:var(--accent);flex:none}
@@ -588,12 +620,13 @@ main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spIris{from{opacity:.2;clip-path:circle(0% at 50% 34%)}to{opacity:1;clip-path:circle(75% at 50% 34%)}}
 @media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}
-.brand{display:flex;align-items:center;gap:10px}.brand img.bt{background:none;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px -6px rgba(10,63,51,.5)}.brand .bt{width:40px;height:40px;border-radius:12px;background:#22A07F;display:flex;align-items:center;justify-content:center}
+.brand{display:flex;align-items:center;gap:10px}.brand img.bt{background:none;border-radius:0;object-fit:contain}.brand .bt{width:40px;height:40px;border-radius:12px;background:#22A07F;display:flex;align-items:center;justify-content:center}
 .brand .bw{display:flex;flex-direction:column;line-height:1.05}.brand b{font-family:'Sora',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.035em;color:var(--ink)}.brand b i{font-style:normal;color:#17805F}.brand small{font-size:11px;color:var(--ink-2);margin-top:3px}
 .onb .skip{align-self:flex-end;font-weight:700;color:var(--ink-2);padding:6px 10px}
 .slides{flex:1;position:relative;overflow:hidden}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;transition:transform .55s var(--ease),opacity .45s var(--ease)}
-.onb .art .onb-logo{width:168px;height:168px;border-radius:50%;box-shadow:0 18px 40px -18px rgba(10,63,51,.45);animation:onbf 3.2s ease-in-out infinite}@keyframes onbf{50%{transform:translateY(-6px)}}
+.onb .art:has(>.onb-logo){background:none;border:0;box-shadow:none}.onb .art:has(>.onb-logo)::before,.onb .art:has(>.onb-logo)::after{display:none}
+.onb .art .onb-logo{width:200px;max-width:none;height:auto;animation:onbf 3.2s ease-in-out infinite}@keyframes onbf{50%{transform:translateY(-6px)}}
 .onb .art svg.combo{width:168px;height:168px;stroke:none;overflow:visible}
 .onb .art svg.combo .scan{transform-origin:70px 66px;animation:scan 9s linear infinite}@keyframes scan{to{transform:rotate(360deg)}}
 .onb .art svg.combo .capA{animation:capA 3.2s var(--ease) infinite}.onb .art svg.combo .capB{animation:capB 3.2s var(--ease) infinite}
@@ -990,13 +1023,13 @@ a.btn{text-decoration:none}
 .famalert.hot b{font-size:15px;color:#fff}.famalert.hot small{color:rgba(255,255,255,.88)}
 .famalert.hot .hb{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .famalert.hot .hb svg{color:#fff;width:22px;height:22px;margin:0;transform-origin:50% 15%;animation:bellring 1.8s ease-in-out infinite}
-.vcban{margin:0 0 12px}.vcban .vcx{position:absolute;top:6px;left:auto;right:84px;z-index:2;background:rgba(255,255,255,.16);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.vcban{margin:0 0 12px}.vcban .vcx{position:absolute;top:8px;left:auto;right:98px;z-index:2;background:rgba(255,255,255,.16);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .btn[data-voucher]{background:#E8770F!important;color:#fff!important;border:0!important;box-shadow:0 8px 18px -8px rgba(240,138,36,.6)!important;text-shadow:0 1px 2px rgba(120,50,0,.3)}
 .famalert.hot .go{flex:none;margin-left:auto;background:#E8770F;color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
 @keyframes hotpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,160,127,.55),0 12px 26px -12px rgba(14,122,95,.75)}60%{box-shadow:0 0 0 12px rgba(34,160,127,0),0 12px 26px -12px rgba(14,122,95,.75)}}
 @keyframes bellring{0%,55%,100%{transform:rotate(0)}8%{transform:rotate(16deg)}16%{transform:rotate(-14deg)}24%{transform:rotate(10deg)}32%{transform:rotate(-8deg)}40%{transform:rotate(4deg)}}
 .plancard{position:relative;display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:18px 18px 16px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#22A07F 0%,#0E7A5F 45%,#0A3F33 100%);box-shadow:0 18px 36px -18px rgba(10,63,51,.7);overflow:hidden}
-.plancard .pc-logo{position:absolute;top:-14px;right:-14px;width:96px;height:96px;border-radius:50%;opacity:.95;box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.plancard .pc-logo{position:absolute;top:4px;right:6px;width:86px;height:86px;object-fit:contain} /* v145: cápsula original, sem disco branco */
 .plancard .pc-tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.01em;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px;max-width:calc(100% - 90px)}
 .plancard .pc-t{font-family:var(--font-display);font-size:21px;font-weight:700;line-height:1.2;margin-top:4px;max-width:calc(100% - 80px)}
 .plancard .pc-s{font-size:13px;color:rgba(255,255,255,.85)}
@@ -1005,7 +1038,7 @@ a.btn{text-decoration:none}
 .plancard .pc-li li{display:flex;gap:8px;align-items:center}.plancard .pc-li svg{width:16px;height:16px;color:#8CEBCF;flex:none}
 .plancard .btn{margin-top:8px;min-height:50px;font-size:16px}
 .plancard.pc-mini{gap:4px;padding:14px 16px 14px;border-radius:22px}
-.plancard.pc-mini .pc-logo{width:72px;height:72px;top:-12px;right:-12px}
+.plancard.pc-mini .pc-logo{width:66px;height:66px;top:4px;right:6px}
 .plancard.pc-mini .pc-tag{font-size:11.5px;padding:3px 9px;max-width:calc(100% - 66px)}
 .plancard.pc-mini .pc-t{font-size:18px;margin-top:2px;max-width:calc(100% - 62px)}
 .plancard.pc-mini .btn{margin-top:6px;min-height:42px;font-size:15px}
@@ -1072,7 +1105,7 @@ nav.dock{background:var(--glass-2)}
   <section class="reader" id="reader" role="dialog" aria-label="Mensagem ampliada"></section>
   <section class="cam" id="cam" role="dialog" aria-label="Ler código de barras"></section>
   <section class="sos off" id="sos" role="dialog" aria-label="Ficha médica de emergência"></section>
-  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><img class="bt" src="icon-192.png?v=3" alt=""><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
+  <div class="onb" id="onb" role="dialog" aria-label="Boas-vindas ao WePill"><div class="onbtop"><div class="brand"><img class="bt" src="capsula.webp" alt=""><span class="bw"><b>We<i>Pill</i></b><small>Remédio certo, na hora certa</small></span></div><button class="skip" data-onbskip>Pular</button></div><div class="slides" id="slides"></div><div class="dots" id="dots"></div><button class="btn primary block tap" id="onbnext" data-onbnext>Continuar</button></div>
   <div class="toast glass" id="toast" role="status"></div>
   <input type="file" id="file" accept="image/*" capture="environment" hidden><input type="file" id="filegal" accept="image/*" hidden>
 </div>
@@ -1514,7 +1547,7 @@ function vHoje(){
   const giftWarn=isToday&&S.plan==='gratis'&&giftOn()&&giftDays()<=7&&S.list.length>FREE_MAX;
   const trI=isToday?trialInfo():null;
   const vcBan=isToday&&!trI&&!isPrem()&&!S.trial&&!S.vcHide&&S.registered;
-  return `${isToday?consBanner():''}${vcBan?`<div class="plancard vcban"><img class="pc-logo" src="icon-192.png?v=3" alt=""><button class="vcx tap" data-vchide aria-label="Fechar aviso do voucher">×</button><span class="pc-tag">🎟️ Voucher de teste</span><b class="pc-t">Parabéns, você ganhou um voucher!</b><span class="pc-s">Ative e use o WePill completo grátis por 30 dias: itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-voucher>Ativar voucher</button></div>`:''}${trI?`<button class="famalert hot tap" data-goplanos style="text-align:left">${trI.st==='end'?'⏰':'⏳'}<span><b>${trialTxt(trI)}</b><small>${trI.st==='end'?'Escolha um plano para continuar usando o WePill completo.':'Escolha um plano para continuar com tudo liberado.'}</small></span></button>`:''}${giftWarn?`<div class="famalert">🎁<span><b>Seu Premium de presente acaba em ${giftDays()===1?'1 dia':giftDays()+' dias'}</b><small>Nada será apagado. Depois de 31/12 o plano Grátis cobre ${FREE_MAX} itens: os que você já tem continuam com alarme, só não dá para adicionar novos.</small></span></div>`:''}${askN?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ativar os avisos de remédio</b><small>Para o WePill avisar na hora, mesmo com o app fechado</small></span><span class="go">Ativar</span></button>`:''}${pushAsk?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ligar o alarme com o app fechado</b><small>Toque uma vez para o WePill avisar mesmo com o celular bloqueado</small></span><span class="go">Ligar</span></button>`:''}${iosAdd?`<button class="famalert tap" data-igopen>${IC.bell}<span><b>Instale o WePill no iPhone</b><small>Para o alarme tocar com o celular bloqueado. Toque aqui e veja o passo a passo.</small></span></button>`:''}${isToday?'':`<div class="dayview">${past?'Histórico de':'Planejado para'} ${dname}<button data-wday="${dow}">Voltar para hoje</button></div>`}
+  return `${isToday?consBanner():''}${vcBan?`<div class="plancard vcban"><img class="pc-logo" src="capsula.webp" alt=""><button class="vcx tap" data-vchide aria-label="Fechar aviso do voucher">×</button><span class="pc-tag">🎟️ Voucher de teste</span><b class="pc-t">Parabéns, você ganhou um voucher!</b><span class="pc-s">Ative e use o WePill completo grátis por 30 dias: itens sem limite, relatório em PDF e alarme que insiste.</span><button class="btn block tap" data-voucher>Ativar voucher</button></div>`:''}${trI?`<button class="famalert hot tap" data-goplanos style="text-align:left">${trI.st==='end'?'⏰':'⏳'}<span><b>${trialTxt(trI)}</b><small>${trI.st==='end'?'Escolha um plano para continuar usando o WePill completo.':'Escolha um plano para continuar com tudo liberado.'}</small></span></button>`:''}${giftWarn?`<div class="famalert">🎁<span><b>Seu Premium de presente acaba em ${giftDays()===1?'1 dia':giftDays()+' dias'}</b><small>Nada será apagado. Depois de 31/12 o plano Grátis cobre ${FREE_MAX} itens: os que você já tem continuam com alarme, só não dá para adicionar novos.</small></span></div>`:''}${askN?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ativar os avisos de remédio</b><small>Para o WePill avisar na hora, mesmo com o app fechado</small></span><span class="go">Ativar</span></button>`:''}${pushAsk?`<button class="famalert hot tap" data-notif><span class="hb">${IC.bell}</span><span><b>Ligar o alarme com o app fechado</b><small>Toque uma vez para o WePill avisar mesmo com o celular bloqueado</small></span><span class="go">Ligar</span></button>`:''}${iosAdd?`<button class="famalert tap" data-igopen>${IC.bell}<span><b>Instale o WePill no iPhone</b><small>Para o alarme tocar com o celular bloqueado. Toque aqui e veja o passo a passo.</small></span></button>`:''}${isToday?'':`<div class="dayview">${past?'Histórico de':'Planejado para'} ${dname}<button data-wday="${dow}">Voltar para hoje</button></div>`}
   ${idCard()}
   <div class="hero glass">
     <div class="ringwrap"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/><circle class="bar" id="ringbar" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg>
@@ -1889,10 +1922,10 @@ const money=v=>brl(v).replace(',00','');
 function planCard(){const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const li=a=>`<ul class="pc-li">${a.map(t=>`<li>${ck}${t}</li>`).join('')}</ul>`;
   if(isPrem()){const a=S.srv&&S.srv.ate||'',ate=a&&a<'2090'?a.split('-').reverse().join('/'):'',fam=srvPlan()==='familia';
-    return `<div class="plancard pc-mini${fam?' pc-fam':''}" id="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${fam?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">${fam?'Sua família no WePill 💚':'Tudo liberado 💚'}</b>${fam?pcFam():'<span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span>'}</div>
+    return `<div class="plancard pc-mini${fam?' pc-fam':''}" id="plancard"><img class="pc-logo" src="capsula.webp" alt=""><span class="pc-tag">${fam?'Plano Família':'Premium'} ativo${ate?' · até '+ate:''}</span><b class="pc-t">${fam?'Sua família no WePill 💚':'Tudo liberado 💚'}</b>${fam?pcFam():'<span class="pc-s">Itens sem limite, relatório em PDF e alarme que insiste.</span>'}</div>
     <div class="pc-row glass"><span class="pt"><b>Planos e assinatura</b><span>${fam?'Compare os planos ou veja o seu':'Compare os planos ou mude para o Família'}</span></span><button class="btn sm tap" data-goplanos>Ver planos</button></div>`}
   const n=S.list.length,pct=Math.min(100,Math.round(n/FREE_MAX*100));
-  return `<div class="plancard"><img class="pc-logo" src="icon-192.png?v=3" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
+  return `<div class="plancard"><img class="pc-logo" src="capsula.webp" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
     ${giftOn()?`<span class="pc-s">Depois de 31/12 o Grátis cobre ${FREE_MAX} itens. Nada do que você cadastrou será apagado.</span>`:`<div class="pc-bar"><i style="width:${pct}%"></i></div><span class="pc-s">${n} de ${FREE_MAX} itens usados</span>`}
     ${li(['Itens sem limite','Relatório em PDF para a consulta','Alarme que insiste até você confirmar'])}
     <button class="btn block tap" data-goplanos>Ver planos</button></div>`}
@@ -2275,10 +2308,25 @@ function audioUnlock(){try{actx=actx||new (window.AudioContext||window.webkitAud
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 function beep(seq){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume().catch(()=>{});seq.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;const t=actx.currentTime+i*.18;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
 function ring(key){const [id]=key.split('#'),A=alarm(key),D=DB[id];closeSheet();
-  $('#alarm').innerHTML=`<div class="pulse"><div class="core">${IC.capsule}</div></div><div class="clock num">${A.time}</div>
-   <div><div style="font-family:var(--font-display);font-size:20px;font-weight:600">Hora de tomar: ${D.nome}</div><div class="sub">${D.qtd} de ${D.dose} · ${esc(D.como)}</div></div>
-   <div class="row"><button class="btn ghost tap" data-snz="${key}">Adiar ${A.snooze} min</button><button class="btn primary tap" data-took="${key}">${IC.check} Tomei</button></div>`;
-  $('#alarm').classList.add('on');beep(SOUNDS[A.sound]);clearInterval(loop);loop=setInterval(()=>beep(SOUNDS[A.sound]),1800)}
+  const all=doses(),tk=all.filter(x=>S.taken[x.key]).length,tot=Math.max(all.length,1),nx=all.find(x=>x.key!==key&&!S.taken[x.key]&&x.h>A.time),C=2*Math.PI*54;
+  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('#alarm').innerHTML=`<div class="al-in">
+   <div class="al-logo"><img class="lg-c" src="logo-claro.webp" alt="WePill · Cuidado diário"><img class="lg-e" src="logo-escuro.webp" alt=""></div>
+   <div class="al-clock num">${A.time}</div><div class="al-date">${dt}</div>
+   <div class="al-card glass"><div class="al-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="al-r0"/><circle cx="60" cy="60" r="54" class="al-r1" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-tk/tot)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${tk}/${all.length}</b><span>doses hoje</span></div></div>
+    <div class="al-lbl">Hora de tomar</div><div class="al-name">${esc(D.nome)}${D.dose?' '+esc(D.dose):''}</div><div class="al-sub">${esc(D.qtd)}${D.como?' · '+esc(D.como):''}</div>${nx?`<div class="al-next">Próxima dose ${nx.h}</div>`:''}</div>
+   <div class="al-bottom"><div class="al-slide glass" id="alSlide"><div class="al-knob" id="alKnob" role="slider" aria-label="Deslize para marcar Tomei" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">${IC.check}</div><span class="al-txt">Deslize para marcar Tomei <i>›››</i></span><button class="al-go" data-took="${key}" tabindex="-1" aria-hidden="true">Tomei</button></div>
+    <button class="al-snz tap" data-snz="${key}">Adiar ${A.snooze} min</button></div></div>`;
+  slideInit();$('#alarm').classList.add('on');beep(SOUNDS[A.sound]);clearInterval(loop);loop=setInterval(()=>beep(SOUNDS[A.sound]),1800)}
+/* v145: deslizar para marcar Tomei (evita marcar sem querer). Toque só dá a dica; Enter/espaço no teclado também confirmam. */
+function slideInit(){const tr=$('#alSlide'),kb=$('#alKnob');if(!tr||!kb)return;let x0=null,dx=0,max=0;
+  const set=v=>{dx=Math.max(0,Math.min(max,v));kb.style.transform=`translateX(${dx}px)`;tr.style.setProperty('--p',max?dx/max:0);kb.setAttribute('aria-valuenow',Math.round(max?dx/max*100:0))};
+  const done=()=>{tr.classList.add('ok');set(max);setTimeout(()=>tr.querySelector('.al-go').click(),180)};
+  kb.addEventListener('pointerdown',e=>{max=tr.clientWidth-kb.offsetWidth-16;x0=e.clientX-dx;kb.setPointerCapture(e.pointerId);tr.classList.add('drag');e.preventDefault()});
+  kb.addEventListener('pointermove',e=>{if(x0===null)return;set(e.clientX-x0)});
+  const up=()=>{if(x0===null)return;x0=null;tr.classList.remove('drag');if(max&&dx>=max*.82)return done();if(dx<6){tr.classList.remove('hint');void tr.offsetWidth;tr.classList.add('hint')}set(0)};
+  kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
+  kb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();max=tr.clientWidth-kb.offsetWidth-16;done()}})}
 function stopRing(){$('#alarm').classList.remove('on');clearInterval(loop)}
 /* v76: verifica os horários sozinho. Toca na hora com o app aberto; em segundo plano, manda notificação. */
 function rungGet(k){const r=S.rung;return r&&r.day===dkey(new Date())?r.next[k]:undefined}
@@ -2664,7 +2712,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 
 (()=>{const s=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#today').textContent=s.charAt(0).toUpperCase()+s.slice(1)})();
 const ONB=[
-  {t:'Tudo o que você toma, em um só lugar',art:`<img class="onb-logo" src="icon-512.png?v=3" alt="" width="168" height="168">`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
+  {t:'Tudo o que você toma, em um só lugar',art:`<img class="onb-logo" src="capsula.webp" alt="" width="168" height="165">`,p:'Remédios, suplementos e vitaminas. Fotografe a caixa ou a receita e o WePill preenche para você.',ic:'<path d="M5 8h3l2-2.5h4L16 8h3v11H5z"/><circle cx="12" cy="13" r="3.5"/>'},
   {t:'O WePill cuida das combinações',art:`<svg class="combo" viewBox="0 0 140 140" width="150" height="150" aria-hidden="true"><defs><linearGradient id="cgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A08BFF"/><stop offset="1" stop-color="#5B3DF5"/></linearGradient><linearGradient id="cgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient><linearGradient id="cgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9F7A"/><stop offset="1" stop-color="#FF5E8A"/></linearGradient><linearGradient id="cgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE1D6"/></linearGradient><radialGradient id="cgG"><stop offset="0" stop-color="#5FF0C8" stop-opacity=".85"/><stop offset="1" stop-color="#5FF0C8" stop-opacity="0"/></radialGradient><radialGradient id="cgBg"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".7" stop-color="#C9F7E9" stop-opacity=".6"/><stop offset="1" stop-color="#C9F7E9" stop-opacity="0"/></radialGradient></defs>
 <circle cx="70" cy="66" r="58" fill="url(#cgBg)"/><circle class="scan" cx="70" cy="66" r="50" fill="none" stroke="#22C79A" stroke-width="2.5" stroke-dasharray="6 9" stroke-linecap="round"/>
 <g class="capA"><g transform="rotate(-32 52 58)"><rect x="16" y="43" width="72" height="30" rx="15" fill="url(#cgA2)"/><path d="M52 43h21a15 15 0 0 1 0 30H52z" fill="url(#cgA)"/><rect x="22" y="48" width="26" height="6" rx="3" fill="#FFFFFF" opacity=".9"/><rect x="16" y="43" width="72" height="30" rx="15" fill="none" stroke="#5B3DF5" stroke-opacity=".25" stroke-width="1.5"/></g></g>

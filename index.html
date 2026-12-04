@@ -54,7 +54,7 @@ header{position:fixed;left:0;right:0;top:36px;z-index:30;transition:top .3s,back
 header.sc{top:0;background:rgba(244,246,245,.72);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .nav{display:flex;align-items:center;gap:28px;height:64px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.02em}
-.brand img{width:30px;height:30px;border-radius:9px}
+.brand img{width:32px;height:32px;object-fit:contain}
 .nav-l{display:none;gap:26px}
 .nav-l a{text-decoration:none;font-size:15px;font-weight:600;color:#27322E}
 .nav-l a:hover{color:var(--g)}
@@ -200,7 +200,7 @@ header.sc{top:0;background:rgba(244,246,245,.72);backdrop-filter:saturate(1.6) b
 .final{position:relative;margin:0 10px;border-radius:32px;overflow:hidden;min-height:440px;display:flex;align-items:center;justify-content:center;padding:40px 16px}
 .final .bg{position:absolute;inset:-10% 0;background:url(img/hero.jpg) center/cover;will-change:transform}
 .final .card{position:relative;max-width:520px;text-align:center;padding:30px 24px}
-.final img{width:56px;height:56px;border-radius:16px;margin:0 auto 14px}
+.final img{width:84px;height:auto;margin:0 auto 10px}
 .final h2{font-size:clamp(28px,4vw,40px)}
 .final p{color:#16201C;font-weight:500;margin:10px 0 20px}
 .final .card{background:rgba(240,243,242,.78)}
@@ -263,7 +263,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
 
 <header id="hd">
   <div class="wrap nav">
-    <a class="brand" href="#inicio" aria-label="WePill, início"><img src="icon-192.png?v=3" alt="">WePill</a>
+    <a class="brand" href="#inicio" aria-label="WePill, início"><img src="img/capsula.webp" alt="">WePill</a>
     <nav class="nav-l">
       <a href="#recursos">Recursos</a>
       <a href="#planos">Planos</a>
@@ -407,7 +407,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
 <section class="final" aria-labelledby="fh">
   <div class="bg" id="fbg" aria-hidden="true"></div>
   <div class="card glass rv">
-    <img src="icon-192.png?v=3" alt="">
+    <img src="img/capsula.webp" alt="">
     <h2 id="fh">Mais tranquilidade para quem você ama</h2>
     <p>Comece agora, de graça, e veja como é simples cuidar da saúde da família em um só lugar.</p>
     <div class="h-ctas"><a class="btn btn-p" href="app/">Começar grátis</a><a class="btn btn-or" href="#planos">Ver planos</a></div>
@@ -418,7 +418,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
 <footer>
   <div class="wrap">
     <div class="row2">
-      <a class="brand" href="#inicio"><img src="icon-192.png?v=3" alt="" style="width:28px;height:28px;border-radius:8px">WePill</a>
+      <a class="brand" href="#inicio"><img src="img/capsula.webp" alt="" style="width:28px;height:28px;object-fit:contain">WePill</a>
       <span>© 2026 WePill · Remédio certo, na hora certa</span>
       <span><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de Uso</a></span>
     </div>
