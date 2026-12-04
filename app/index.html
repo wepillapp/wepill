@@ -323,6 +323,33 @@ nav.dock{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area
 @media (prefers-reduced-motion:reduce){.al-knob::after,.al-txt i,.al-logo img{animation:none}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ring-alarm::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}:root:not([data-theme="light"]) .ring-alarm::after{background:linear-gradient(180deg,rgba(4,30,22,.62),rgba(3,22,16,.8))}:root:not([data-theme="light"]) .al-logo .lg-c{display:none}:root:not([data-theme="light"]) .al-logo .lg-e{display:block}:root:not([data-theme="light"]) .al-card,:root:not([data-theme="light"]) .al-slide{background:rgba(12,40,32,.45);border-color:rgba(255,255,255,.16)}:root:not([data-theme="light"]) .al-lbl{color:#5FD3B6}}
 :root[data-theme="dark"] .ring-alarm::before{background-color:#93897D;background-image:url(fundo-escuro.jpg)}:root[data-theme="dark"] .ring-alarm::after{background:linear-gradient(180deg,rgba(4,30,22,.62),rgba(3,22,16,.8))}:root[data-theme="dark"] .al-logo .lg-c{display:none}:root[data-theme="dark"] .al-logo .lg-e{display:block}:root[data-theme="dark"] .al-card,:root[data-theme="dark"] .al-slide{background:rgba(12,40,32,.45);border-color:rgba(255,255,255,.16)}:root[data-theme="dark"] .al-lbl{color:#5FD3B6}
+/* v146: Alertas em resumo */
+.alist{gap:8px}
+.alist .alert.cmp{padding:11px 40px 11px 14px;gap:4px;cursor:pointer}
+.alist .alert.cmp .sevpill{font-size:10.5px;padding:2px 8px}
+.alist .alert.cmp h3{font-size:15px;line-height:1.25}
+.alist .alert.cmp .asum{margin:0;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alist .alert.cmp .amore{display:none;flex-direction:column;gap:10px;margin-top:6px}
+.alist .alert.cmp.open{cursor:default;padding-right:14px}.alist .alert.cmp.open .amore{display:flex}.alist .alert.cmp.open .asum{display:none}
+.alist .alert.cmp .achev{position:absolute;right:12px;top:50%;width:22px;height:22px;margin-top:-11px;color:var(--ink-3);transition:transform .25s var(--ease)}
+.alist .alert.cmp .achev svg{width:100%;height:100%}
+.alist .alert.cmp.open .achev{top:14px;margin-top:0;transform:rotate(180deg)}
+.alist .alert.cmp:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* v146: alarme mais arejado (pedido do Jack 04/12): cartão do remédio menor (anel ao lado do texto), espaços fixos entre os blocos */
+.al-in{gap:clamp(14px,2.6vh,26px);justify-content:space-between}
+.al-top{display:flex;flex-direction:column;align-items:center}
+.al-logo img{width:104px}
+.al-clock{font-size:clamp(56px,18vw,80px);margin-top:4px}.al-date{font-size:16px;margin-top:4px}
+.al-card{margin:0;display:flex;align-items:center;gap:16px;text-align:left;padding:16px 18px;border-radius:28px}
+.al-ring{width:78px;height:78px;margin:0;flex:none}.al-ring b{font-size:21px}.al-ring span{font-size:9.5px}.al-r0,.al-r1{stroke-width:10}
+.al-info{min-width:0;flex:1}
+.al-lbl{margin-top:0;font-size:11px;letter-spacing:1.6px}
+.al-name{font-size:clamp(19px,5.6vw,23px);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.al-sub{font-size:14px;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.al-next{font-size:12.5px;margin-top:6px}
+.al-slide{height:68px;border-radius:34px}.al-knob{width:54px;height:54px;border-radius:27px;left:7px;top:7px}.al-txt{font-size:16px;padding-left:50px}
+.al-snz{margin-top:8px}
+@media (max-height:700px){.al-logo img{width:84px}.al-clock{font-size:56px}.al-date{font-size:14.5px}}
 .toast{position:absolute;left:16px;right:16px;top:14px;border-radius:18px;padding:12px 16px;font-size:14px;z-index:40;transform:translateY(-200%);opacity:0;transition:transform .5s var(--ease),opacity .3s;display:flex;gap:10px;align-items:center;font-weight:500}
 .toast.on{transform:none;opacity:1}
 .toast svg{width:18px;height:18px;color:var(--accent);flex:none}
@@ -1622,13 +1649,25 @@ function outCard(id){const D=DB[id],nx=D.horas.map((h,i)=>alarm(id+'#'+i).time).
   <p>A última dose da caixa já foi tomada e nenhuma caixa nova foi registrada. ${nx?`O próximo horário é <b style="color:var(--ink)">${nx}</b>.`:''} Compre o quanto antes ou fale com quem receitou.</p>
   <div class="meter low"><i style="width:0%"></i></div>
   <div class="acts"><button class="btn primary sm tap" data-newbox="${id}">${IC.box} Comprei outra caixa</button><button class="btn ghost sm tap" data-item="${id}">Ver item</button></div></div>`}
-function vAlertas(){const al=alerts(),ah=allergyHits(),rf=S.list.filter(needsAlert).sort((a,b)=>outOf(b)-outOf(a)),f=S.afilter;
+/* v146: Alertas em resumo (pedido do Jack 04/12): ordem acabou → acabando → outros; cartão curto, toque abre completo */
+function aSum(html,sum,key){const i=html.indexOf('</h3>')+5,j=html.lastIndexOf('</div>');
+  return html.slice(0,i).replace('class="alert ',`data-akey="${key}" tabindex="0" role="button" aria-expanded="${S.aopen===key}" class="alert cmp ${S.aopen===key?'open ':''}`)+`<p class="asum">${sum}</p><span class="achev" aria-hidden="true">${sv('<path d="M6 9l6 6 6-6"/>',2.4)}</span><div class="amore">`+html.slice(i,j)+'</div></div>'}
+function vAlertas(){const al=alerts(),ah=allergyHits(),low=S.list.filter(id=>needsAlert(id)&&!outOf(id)),out=S.list.filter(id=>needsAlert(id)&&outOf(id)),rf=[...out,...low],f=S.afilter;
   const chs=[];const nu=S.list.some(unkOf)?1:0;const F=[['todos','Todos',al.length+rf.length+nu],['interacao',al.length===1?'Combinação':'Combinações',al.length+nu],['repor','Reposição',rf.length]];
-  const cards=[...(f==='todos'||f==='interacao'?[unkCard()].filter(Boolean):[]),...(f==='todos'||f==='interacao'?al.map(a=>alertCard(a,S.fresh&&(a.a===S.fresh||a.b===S.fresh))):[]),...(f==='todos'||f==='repor'?rf.map(refillCard):[]),...(f==='todos'||f==='alterada'?chs.map(changeCard):[])];
-  return `<div><h1>Alertas</h1><p class="sub">Combinações e reposições da sua lista. Os alertas informam, não substituem a orientação de quem receitou.</p></div>
+  const nx=id=>DB[id].horas.map((h,i)=>alarm(id+'#'+i).time).sort()[0];
+  const R=f==='todos'||f==='repor',I=f==='todos'||f==='interacao',U=S.list.filter(unkOf);
+  const cards=[...(R?out.map(id=>aSum(outCard(id),`Acabou a caixa${nx(id)?' · próximo horário '+nx(id):''}`,'o'+id)):[]),
+    ...(R?low.map(id=>aSum(refillCard(id),`Restam ${stock(id)} de ${BOX[id]} · cerca de ${daysLeft(id)} dias`,'r'+id)):[]),
+    ...(I&&U.length?[aSum(unkCard(),U.map(id=>esc(DB[id].nome)).join(', ')+' · ainda sem checagem','unk')]:[]),
+    ...(I?al.map(a=>aSum(alertCard(a,S.fresh&&(a.a===S.fresh||a.b===S.fresh)),a.t,'a'+a.a+'-'+a.b)):[]),
+    ...(f==='todos'||f==='alterada'?chs.map(changeCard):[])];
+  return `<div><h1>Alertas</h1><p class="sub">Combinações e reposições da sua lista. Toque em um aviso para ver tudo.</p></div>
   <div class="afilter glass">${F.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-afilter="${k}"><b class="num">${n}</b>${l}${k==='repor'&&n?`<i class="ping" aria-hidden="true">${sv('<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',2.2)}</i>`:''}</button>`).join('')}</div>
-  <div class="list stagger">${cards.join('')||`<div class="glass" style="padding:20px;text-align:center">Nada por aqui. Tudo certo nesta categoria.</div>`}</div>
-  <p class="disclaimer">Nunca pare ou mude um remédio por conta própria. Leve o alerta para o profissional.</p>`}
+  <div class="list alist stagger">${cards.join('')||`<div class="glass" style="padding:20px;text-align:center">Nada por aqui. Tudo certo nesta categoria.</div>`}</div>
+  <p class="disclaimer">Os alertas informam, não substituem a orientação de quem receitou. Nunca pare ou mude um remédio por conta própria.</p>`}
+function aToggle(c){const k=c.dataset.akey,op=!c.classList.contains('open');document.querySelectorAll('.alist .alert.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});c.classList.toggle('open',op);c.setAttribute('aria-expanded',op);S.aopen=op?k:null;if(op)setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
+document.addEventListener('click',e=>{const c=e.target.closest('.alist .alert.cmp');if(!c||e.target.closest('button,a,input'))return;aToggle(c)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('.alist .alert.cmp');if(!c||e.target!==c)return;e.preventDefault();aToggle(c)});
 const proOf=id=>PROS.find(p=>p.id===id);
 function unreadCount(){return (S.threads||[]).filter(t=>t.unread).length}
 const CTXIC={alerta:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',item:'<g transform="rotate(-40 12 12)"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></g>',geral:'<path d="M4 5h16v11H9l-5 4z"/>'};
@@ -2310,11 +2349,11 @@ function beep(seq){try{actx=actx||new (window.AudioContext||window.webkitAudioCo
 function ring(key){const [id]=key.split('#'),A=alarm(key),D=DB[id];closeSheet();
   const all=doses(),tk=all.filter(x=>S.taken[x.key]).length,tot=Math.max(all.length,1),nx=all.find(x=>x.key!==key&&!S.taken[x.key]&&x.h>A.time),C=2*Math.PI*54;
   const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-  $('#alarm').innerHTML=`<div class="al-in">
+  $('#alarm').innerHTML=`<div class="al-in"><div class="al-top">
    <div class="al-logo"><img class="lg-c" src="logo-claro.webp" alt="WePill · Cuidado diário"><img class="lg-e" src="logo-escuro.webp" alt=""></div>
-   <div class="al-clock num">${A.time}</div><div class="al-date">${dt}</div>
+   <div class="al-clock num">${A.time}</div><div class="al-date">${dt}</div></div>
    <div class="al-card glass"><div class="al-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="al-r0"/><circle cx="60" cy="60" r="54" class="al-r1" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-tk/tot)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${tk}/${all.length}</b><span>doses hoje</span></div></div>
-    <div class="al-lbl">Hora de tomar</div><div class="al-name">${esc(D.nome)}${D.dose?' '+esc(D.dose):''}</div><div class="al-sub">${esc(D.qtd)}${D.como?' · '+esc(D.como):''}</div>${nx?`<div class="al-next">Próxima dose ${nx.h}</div>`:''}</div>
+    <div class="al-info"><div class="al-lbl">Hora de tomar</div><div class="al-name">${esc(D.nome)}${D.dose?' '+esc(D.dose):''}</div><div class="al-sub">${esc(D.qtd)}${D.como?' · '+esc(D.como):''}</div>${nx?`<div class="al-next">Próxima dose ${nx.h}</div>`:''}</div></div>
    <div class="al-bottom"><div class="al-slide glass" id="alSlide"><div class="al-knob" id="alKnob" role="slider" aria-label="Deslize para marcar Tomei" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">${IC.check}</div><span class="al-txt">Deslize para marcar Tomei <i>›››</i></span><button class="al-go" data-took="${key}" tabindex="-1" aria-hidden="true">Tomei</button></div>
     <button class="al-snz tap" data-snz="${key}">Adiar ${A.snooze} min</button></div></div>`;
   slideInit();$('#alarm').classList.add('on');beep(SOUNDS[A.sound]);clearInterval(loop);loop=setInterval(()=>beep(SOUNDS[A.sound]),1800)}
