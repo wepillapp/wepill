@@ -1493,7 +1493,7 @@ function allergyFor(id){const hay=(DB[id].nome+' '+(COMP[id]||'')).toLowerCase()
 function isAl(t){return (S.profile.alergias||'').toLowerCase().replace(/alergia a/g,',').split(/[,;]| e /).map(x=>x.trim()).includes(t)}
 const alW=t=>isAl(t)?'alergia':'intolerância';
 function allergyHits(list=S.list){return list.map(id=>({id,t:allergyFor(id)})).filter(x=>x.t)}
-function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[]}))}catch(e){}}
+function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{}}))}catch(e){}}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1513,14 +1513,15 @@ function pharmaText(){const L=S.list.map(id=>{const D=DB[id],sb=subOf(id);return
   return 'Olá! Pode olhar minha lista de remédios e me dizer se posso usar todos juntos?\n\n'+L.join('\n')+(S.list.some(unkOf)?'\n\n* o app WePill ainda não conseguiu checar as combinações destes.':'')+'\n\nObrigado!'}
 const pharmaHref=()=>'https://wa.me/?text='+encodeURIComponent(pharmaText());
 const IC_INFO=sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',2.2),IC_WA=sv('<path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>',1.8),IC_DOC=sv('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5"/>',2);
-function unkNote(id,mode){const sb=subOf(id),u=bulaUrl(id),nm=sb?esc(sb):'este item';
-  return `<div class="unk ${mode||''}"><div class="unk-h">${IC_INFO}<span><b>Combinações ainda não checadas</b><br> Nossa base revisada ainda não tem ${nm}. Antes de começar, peça ao farmacêutico para olhar junto com o resto da sua lista.</span></div>
-  <div class="unk-a">${u?`<a class="tap" href="${u}" target="_blank" rel="noopener">${IC_DOC} Ver bula</a>`:''}<a class="tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Enviar ao farmacêutico</a></div></div>`}
+function unkNote(id,mode){const u=bulaUrl(id);
+  return `<div class="unk ${mode||''}"><div class="unk-h">${IC_INFO}<span><b>Estamos verificando ${esc(DB[id].nome)} para você</b><br> Ele entra na checagem de combinações em breve. Avisamos você aqui.</span></div>
+  <div class="unk-a">${u?`<a class="tap" href="${u}" target="_blank" rel="noopener">${IC_DOC} Ver bula</a>`:''}<a class="tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Farmacêutico</a></div></div>`}
+function unkNames(u){const n=u.map(id=>esc(DB[id].nome));return n.length<3?n.join(' e '):n.slice(0,-1).join(', ')+' e '+n[n.length-1]}
 function unkCard(){const u=S.list.filter(unkOf);if(!u.length)return '';
-  return `<div class="alert glass sev-unk"><span class="sevpill">${IC_INFO} Para conferir</span><h3>${u.length===1?'1 item ainda sem checagem':u.length+' itens ainda sem checagem'} de combinações</h3>
-  <p>${u.map(id=>`<b style="color:var(--ink)">${esc(DB[id].nome)}</b>`).join(', ')} ${u.length===1?'ainda não está':'ainda não estão'} na nossa base revisada. Não quer dizer que haja risco: só que ninguém conferiu ainda.</p>
-  <div class="todo">${IC.ok}<span>Mande sua lista ao farmacêutico ou leve o relatório na próxima consulta. Leva 1 minuto.</span></div>
-  <div class="acts"><a class="btn primary sm tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Enviar ao farmacêutico</a><button class="btn ghost sm tap" data-report="1">${IC_DOC} Relatório</button></div></div>`}
+  return `<div class="alert glass sev-unk"><span class="sevpill">${IC_INFO} Em verificação</span><h3>Estamos verificando ${u.length===1?'o ':''}${unkNames(u)} para você</h3>
+  <p>${u.length===1?'Ele entra':'Eles entram'} na checagem de combinações em breve. Avisamos você aqui.</p>
+  <div class="todo">${IC.ok}<span>Enquanto isso, se quiser adiantar, veja a bula ou mande sua lista ao farmacêutico.</span></div>
+  <div class="acts"><a class="btn ghost sm tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Farmacêutico</a><button class="btn ghost sm tap" data-report="1">${IC_DOC} Relatório</button></div></div>`}
 function flagFor(id){if(allergyFor(id))return 'alergia';const a=alerts().filter(i=>i.a===id||i.b===id);return a.length?a[0].sev:null}
 function alarm(key){const [id,i]=key.split('#');if(!S.alarms[key])S.alarms[key]={on:true,time:DB[id].horas[+i],days:[1,1,1,1,1,1,1],sound:'suave',snooze:10,insist:true};return S.alarms[key]}
 function doses(){const d=[];S.list.forEach(id=>DB[id].horas.forEach((h,i)=>{const key=id+'#'+i;d.push({id,key,h:alarm(key).time})}));return d.sort((a,b)=>a.h.localeCompare(b.h))}
@@ -1631,7 +1632,7 @@ function vLista(){
   <div class="filters" id="filters">${F.map(([k,l])=>`<button class="filter ${S.filter===k?'on':''}" data-filter="${k}">${l}</button>`).join('')}</div>
   <div class="list ${SWIPE?'swin-'+SWIPE:'stagger'}" id="swlist">${items.map(id=>{const f=flagFor(id),D=DB[id];return `<button class="item glass tap ${S.fresh===id?'new':''}" data-item="${id}">${pillic(id)}
     <div class="info"><b>${D.nome} <span style="font-weight:500;color:var(--ink-2)">${D.dose}</span></b><span>${D.horas.map((h,i)=>alarm(id+'#'+i).time).join(' e ')} · ${outOf(id)?`<span style="color:var(--rose-ink);font-weight:700">em falta: acabou a caixa</span>`:needsRefill(id)?`<span style="color:var(--peach-ink);font-weight:700">repor: restam ${stock(id)}</span>`:`${stock(id)} de ${BOX[id]} na caixa`}</span><div class="mbar ${needsRefill(id)?'low':''}"><i style="width:${(1-used(id))*100}%"></i></div></div>
-    ${f&&f!=='leve'?`<span class="flag sev-${f}">${SEVLBL[f]}</span>`:unkOf(id)?`<span class="flag unkflag">Conferir</span>`:''}</button>`}).join('')||'<p class="sub">Nada nesta categoria ainda.</p>'}</div><div class="swdots">${F.map(([k])=>`<i class="${S.filter===k?'on':''}"></i>`).join('')}</div><p class="swhint">Deslize para trocar a categoria · segure um item para tirar da lista</p>`;
+    ${f&&f!=='leve'?`<span class="flag sev-${f}">${SEVLBL[f]}</span>`:unkOf(id)?`<span class="flag unkflag">Em verificação</span>`:''}</button>`}).join('')||'<p class="sub">Nada nesta categoria ainda.</p>'}</div><div class="swdots">${F.map(([k])=>`<i class="${S.filter===k?'on':''}"></i>`).join('')}</div><p class="swhint">Deslize para trocar a categoria · segure um item para tirar da lista</p>`;
 }
 function alertCard(a,isNew){return `<div class="alert glass sev-${a.sev} ${isNew?'new':''}"><span class="sevpill">${SEVLBL[a.sev]}</span>
   <h3>${DB[a.a].nome} + ${DB[a.b].nome}</h3><p><b style="font-weight:700;color:var(--ink)">${a.t}.</b> ${a.p}</p>
@@ -1653,14 +1654,14 @@ function outCard(id){const D=DB[id],nx=D.horas.map((h,i)=>alarm(id+'#'+i).time).
 function aSum(html,sum,key){const i=html.indexOf('</h3>')+5,j=html.lastIndexOf('</div>');
   return html.slice(0,i).replace('class="alert ',`data-akey="${key}" tabindex="0" role="button" aria-expanded="${S.aopen===key}" class="alert cmp ${S.aopen===key?'open ':''}`)+`<p class="asum">${sum}</p><span class="achev" aria-hidden="true">${sv('<path d="M6 9l6 6 6-6"/>',2.4)}</span><div class="amore">`+html.slice(i,j)+'</div></div>'}
 function vAlertas(){const al=alerts(),ah=allergyHits(),low=S.list.filter(id=>needsAlert(id)&&!outOf(id)),out=S.list.filter(id=>needsAlert(id)&&outOf(id)),rf=[...out,...low],f=S.afilter;
-  const chs=[];const nu=S.list.some(unkOf)?1:0;const F=[['todos','Todos',al.length+rf.length+nu],['interacao',al.length===1?'Combinação':'Combinações',al.length+nu],['repor','Reposição',rf.length]];
+  const chs=[];const F=[['todos','Todos',al.length+rf.length],['interacao',al.length===1?'Combinação':'Combinações',al.length],['repor','Reposição',rf.length]];
   const nx=id=>DB[id].horas.map((h,i)=>alarm(id+'#'+i).time).sort()[0];
   const R=f==='todos'||f==='repor',I=f==='todos'||f==='interacao',U=S.list.filter(unkOf);
   const cards=[...(R?out.map(id=>aSum(outCard(id),`Acabou a caixa${nx(id)?' · próximo horário '+nx(id):''}`,'o'+id)):[]),
     ...(R?low.map(id=>aSum(refillCard(id),`Restam ${stock(id)} de ${BOX[id]} · cerca de ${daysLeft(id)} dias`,'r'+id)):[]),
-    ...(I&&U.length?[aSum(unkCard(),U.map(id=>esc(DB[id].nome)).join(', ')+' · ainda sem checagem','unk')]:[]),
     ...(I?al.map(a=>aSum(alertCard(a,S.fresh&&(a.a===S.fresh||a.b===S.fresh)),a.t,'a'+a.a+'-'+a.b)):[]),
-    ...(f==='todos'||f==='alterada'?chs.map(changeCard):[])];
+    ...(f==='todos'||f==='alterada'?chs.map(changeCard):[]),
+    ...(I&&U.length?[aSum(unkCard(),'Entra na checagem de combinações em breve','unk')]:[])];
   return `<div><h1>Alertas</h1><p class="sub">Combinações e reposições da sua lista. Toque em um aviso para ver tudo.</p></div>
   <div class="afilter glass">${F.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-afilter="${k}"><b class="num">${n}</b>${l}${k==='repor'&&n?`<i class="ping" aria-hidden="true">${sv('<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',2.2)}</i>`:''}</button>`).join('')}</div>
   <div class="list alist stagger">${cards.join('')||`<div class="glass" style="padding:20px;text-align:center">Nada por aqui. Tudo certo nesta categoria.</div>`}</div>
@@ -2162,6 +2163,19 @@ function extraItem(r){const id='w'+(r.codigo||nrm(r.nome+r.dose).replace(/[^A-Z0
   const sub=(r.substancia||'').toLowerCase(),H=nrm(sub||r.nome),base=[...new Set(BASEMAP.filter(([re])=>re.test(H)).map(x=>x[1]))],B=base.length===1?DB[base[0]]:null;
   const db={nome:r.nome,dose:r.dose||'',cat:r.cat,qtd:B?B.qtd:'Conforme a receita',para:B?B.para:'Confira na bula ou com quem receitou.',como:B?B.como:'Siga a receita e a bula oficial.',evitar:B?B.evitar:'Veja a bula oficial no Bulário da Anvisa.',horas:B?[...B.horas]:['08:00'],por:'',src:'wepill',sub,ap:'',ean:r.codigo||'',base:base.length?base:null};
   const d={db,box:30,unit:'',comp:(sub||r.nome).toLowerCase()};CUST[id]=d;regCustom(id,d);return id}
+/* v147: item fora da base vai sozinho para a fila da equipe (só nome, dose e código; nada da pessoa). Quando passa a ser conferido, avisa uma vez. */
+function unkQueue(){S.unkSent=S.unkSent||{};let ch=false;
+  Object.keys(S.unkSent).forEach(id=>{if(!S.list.includes(id)){delete S.unkSent[id];ch=true}else if(DB[id]&&!unkOf(id)){const n=DB[id].nome;delete S.unkSent[id];ch=true;setTimeout(()=>toast(`Pronto! ${esc(n)} agora é conferido com seus outros remédios.`),2500)}});
+  S.list.filter(unkOf).forEach(id=>{if(S.unkSent[id])return;const D=DB[id];S.unkSent[id]=dkey(new Date());ch=true;
+    pedirRemedio({codigo:D.ean||null,nome:(D.nome+(D.dose?' '+D.dose:'')+(D.sub?' ('+D.sub+')':'')).slice(0,160)})});
+  if(ch)save()}
+/* item digitado: se a equipe já cadastrou com a substância, passa a ser conferido */
+function unkLearn(){const m=S.list.filter(id=>DB[id]&&DB[id].src==='manual');if(!m.length)return Promise.resolve();
+  return loadExtra().then(X=>{let ch=false;m.forEach(id=>{const D=DB[id],k=nrm(D.nome),r=X.find(x=>x.substancia&&(nrm(x.nome)===k||nrm(x.nome).startsWith(k+' ')));if(!r)return;
+    const H=nrm(r.substancia),base=[...new Set(BASEMAP.filter(([re])=>re.test(H)).map(x=>x[1]))];if(!base.length)return;
+    Object.assign(D,{src:'wepill',sub:r.substancia.toLowerCase(),base});if(S.custom[id]){S.custom[id].db=D;S.custom[id].comp=r.substancia.toLowerCase();COMP[id]=S.custom[id].comp}ch=true});
+    if(ch){save();refresh()}}).catch(()=>{})}
+setTimeout(()=>{if(!S.registered)return;unkLearn().then(unkQueue)},4000);
 function extraByCode(code){return loadExtra().then(x=>x.find(r=>r.codigo===code)||null)}
 /* o pedido leva só o código, o nome e uma foto pequena da caixa: nenhum dado da pessoa */
 async function pedirRemedio(o){try{const sb=await sbLoad();await R(sb.rpc('pedir_remedio',{p_codigo:o.codigo||null,p_nome:o.nome||null,p_foto:o.foto||null}))}catch(e){}}
@@ -2315,7 +2329,7 @@ function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a
   sec('Horários do dia');const byH={};doses().forEach(x=>{const D=DB[x.id];(byH[x.h]=byH[x.h]||[]).push(D.nome+(D.dose?' '+D.dose:''))});
   Object.keys(byH).sort().forEach(h=>{nl();doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);doc.text(h,M,y);txt(byH[h].join('  ·  '),{x:M+16})});
   const al=alerts();if(al.length){sec('Combinações que merecem atenção');al.forEach(a=>{y+=.5;txt(DB[a.a].nome+' + '+DB[a.b].nome+'  ('+SEVLBL[a.sev]+')',{bold:true});txt(a.t+'. '+a.o,{size:9.5,col:MUT})})}
-  const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('O app ainda não conseguiu checar as combinações destes itens com o resto da lista. Não quer dizer que haja risco: só que ninguém conferiu ainda.',{size:9.5,col:MUT});y+=1;
+  const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('Estes itens estão em verificação pelo WePill e ainda não entraram na checagem de combinações. Vale o profissional conferir junto com o resto da lista.',{size:9.5,col:MUT});y+=1;
     uk.forEach(id=>{const D=DB[id],sb=subOf(id);txt('• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':''),{bold:true})})}
   y+=6;txt('Relatório feito com o que o paciente informou no app. Não é receita nem orientação médica. Não pare nem mude nenhum remédio por conta própria: converse com quem receitou.',{size:8.5,col:MUT});
   txt('Produtos: lista CMED/Anvisa. Combinações: base de demonstração atualizada em '+BASEDATE+'.',{size:8.5,col:MUT});
@@ -2422,7 +2436,7 @@ function trk(ev){try{const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)
   const ua=navigator.userAgent,C=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();const origem=C==='ios'||C==='android'?C:((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true?'instalado':'navegador');
   fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:origem,p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id})}).catch(()=>{})}catch(e){}}
 function addItem(id){if(S.list.includes(id))return finishAdd(id);if(!canAdd())return openSheet(sheetLimit());openSheet(sheetSched(id))}
-function finishAdd(id){if(!S.list.includes(id)&&!canAdd())return openSheet(sheetLimit());if(CUST[id]&&!S.custom[id])S.custom[id]=CUST[id];const before=alerts().length;if(!S.list.includes(id)){S.list.push(id);pendHook(id);if(S.list.length===1)trk('remedio1')}S.fresh=id;save();closeSheet();const n=alerts().length-before;
+function finishAdd(id){if(!S.list.includes(id)&&!canAdd())return openSheet(sheetLimit());if(CUST[id]&&!S.custom[id])S.custom[id]=CUST[id];const before=alerts().length;if(!S.list.includes(id)){S.list.push(id);pendHook(id);setTimeout(unkQueue,1500);if(S.list.length===1)trk('remedio1')}S.fresh=id;save();closeSheet();const n=alerts().length-before;
   if(allergyFor(id)){go('hoje');toast(`Atenção: você informou ${alW(allergyFor(id))} a ${esc(allergyFor(id))}. Veja o destaque no painel.`)}else if(n>0){toast(`${DB[id].nome} adicionado. Encontrei ${n===1?'1 combinação':n+' combinações'} que merece${n===1?'':'m'} cuidado.`);go('alertas')}else if(unkOf(id)){toast(`${DB[id].nome} adicionado. As combinações dele ainda não foram checadas: veja como conferir em Alertas.`);go('lista')}else{toast(`${DB[id].nome} adicionado. Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.`);go('lista')}
   setTimeout(()=>{S.fresh=null},1200)}
 
