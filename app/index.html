@@ -1261,7 +1261,8 @@ const SUBS=[
  [/LORATADINA/,'loratadina'],[/FEXOFENADINA/,'fexofenadina'],[/CETIRIZINA/,'cetirizina'],[/DEXCLORFENIRAMINA/,'dexclorfeniramina'],
  [/ALENDRON/,'alendronato'],[/SILDENAFILA/,'sildenafila'],[/TADALAFILA/,'tadalafila'],[/ISOSSORBIDA/,'isossorbida'],[/TANSULOSINA/,'tansulosina'],
  [/AMIODARONA/,'amiodarona'],[/DIGOXINA/,'digoxina'],[/METOTREXATO/,'metotrexato'],[/ALOPURINOL/,'alopurinol'],
- [/COLECALCIFEROL/,'vitd'],[/^(?!.*CLORETO DE SODIO).*(?<!FOLINATO DE |PANTOTENATO DE )CALCIO/,'calcio'],[/FERROS|FERRIC|\bFERRO\b/,'ferro'],[/^(?!.*CLORETO DE SODIO).*MAGNESIO/,'magnesio'],[/OMEGA|EICOSAPENTAENOICO|DOCOSAEXAENOICO/,'omega3'],[/FITOMENADIONA|MENAQUINONA/,'k2'],[/^(?!.*CLORETO DE SODIO).*CLORETO DE POTASSIO/,'potassio'],[/CIANOCOBALAMINA/,'b12'],[/GINKGO/,'ginkgo'],[/HYPERICUM/,'saojoao']];
+ [/COLECALCIFEROL/,'vitd'],[/^(?!.*CLORETO DE SODIO).*(?<!FOLINATO DE |PANTOTENATO DE )CALCIO/,'calcio'],[/FERROS|FERRIC|\bFERRO\b/,'ferro'],[/^(?!.*CLORETO DE SODIO).*MAGNESIO/,'magnesio'],[/OMEGA|EICOSAPENTAENOICO|DOCOSAEXAENOICO/,'omega3'],[/FITOMENADIONA|MENAQUINONA/,'k2'],[/^(?!.*CLORETO DE SODIO).*CLORETO DE POTASSIO/,'potassio'],[/CIANOCOBALAMINA/,'b12'],[/GINKGO/,'ginkgo'],[/HYPERICUM/,'saojoao'],
+ [/SIMETICON|DIMETICON/,'simeticona'],[/\bSENE\b|SENNA|CASSIA/,'sene'],[/FLORA(L|IS)? DE BACH|\bBACH\b/,'floralbach']];
 const GRP={'@bra':'losartana valsartana olmesartana telmisartana irbesartana candesartana','@ieca':'enalapril captopril lisinopril ramipril perindopril',
  '@tiaz':'hidroclorotiazida clortalidona indapamida','@betabloq':'atenolol propranolol metoprolol carvedilol bisoprolol nebivolol','@estatina':'sinvastatina atorvastatina rosuvastatina pravastatina',
  '@anticoag':'varfarina rivaroxabana apixabana dabigatrana edoxabana','@antiplaq':'aas clopidogrel ticagrelor','@aine':'ibuprofeno diclofenaco nimesulida naproxeno cetoprofeno meloxicam celecoxibe piroxicam cetorolaco',
@@ -1278,6 +1279,13 @@ const KNOWN=new Set(SUBS.map(x=>x[1]));
 const R_=(a,b,sev,t,p,o,gen)=>({a,b,sev,t,p,o,gen:!!gen});
 const OK_MED='Converse com quem receitou antes de usar os dois juntos.',OK_SEP='Tomar em horários diferentes costuma resolver. Confirme o melhor horário com o farmacêutico.';
 const INTER=[
+ /* fila de verificação 05/12/2026: simeticona, sene, floral de Bach (fontes: Drugs.com, NHS, WebMD) */
+ R_('simeticona','levotiroxina','leve','Simeticona pode reduzir a absorção da levotiroxina','Há relatos de a simeticona diminuir o hormônio aproveitado quando os dois são tomados juntos.','Tomar a levotiroxina umas 4 horas antes ou depois da simeticona costuma resolver.'),
+ R_('sene','@tiaz','moderada','Sene com diurético pode baixar o potássio','O laxante e o diurético fazem o corpo perder potássio, o que pode trazer fraqueza e cãibras.','Use o sene só por poucos dias. Se precisar com frequência, fale com quem receitou o diurético.'),
+ R_('sene','furosemida','moderada','Sene com furosemida pode baixar o potássio','O laxante e o diurético fazem o corpo perder potássio, o que pode trazer fraqueza e cãibras.','Use o sene só por poucos dias. Se precisar com frequência, fale com quem receitou a furosemida.'),
+ R_('sene','@cortic','leve','Sene com corticoide pode baixar o potássio','Os dois fazem o corpo perder potássio, principalmente em uso longo.','Prefira usar o sene só por poucos dias.'),
+ R_('sene','digoxina','moderada','Sene pode deixar a digoxina mais forte','Com o potássio baixo por causa do laxante, a digoxina age mais e pode alterar o ritmo do coração.','Não use o sene por conta própria: fale antes com quem receitou a digoxina.'),
+ R_('floralbach','metronidazol','leve','O floral tem álcool, que não combina com metronidazol','O floral de Bach costuma ser feito com conhaque. Com metronidazol, o álcool pode dar enjoo, vermelhidão e dor de cabeça.','Evite o floral durante o tratamento e até 3 dias depois. Existem florais sem álcool.'),
  /* tireoide e minerais */
  R_('levotiroxina','calcio','moderada','O cálcio atrapalha a absorção da levotiroxina','Tomados perto um do outro, a tireoide pode ficar descontrolada mesmo com a dose certa.','A bula orienta separar os dois por cerca de 4 horas. Confirme o melhor horário com quem receitou ou com o farmacêutico.'),
  R_('levotiroxina','ferro','moderada','O ferro atrapalha a absorção da levotiroxina','O ferro se liga ao hormônio no estômago e reduz o efeito.','A bula orienta separar os dois por cerca de 4 horas. Confirme o melhor horário com quem receitou.'),
