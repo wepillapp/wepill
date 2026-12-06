@@ -2078,6 +2078,7 @@ function vcErr(e){const m=(e&&(e.message||e.error_description))||String(e||'');
   if(/VOUCHER_ESGOTADO/.test(m))return 'Esse voucher já foi usado por todas as pessoas que ele permitia.';
   if(/VOUCHER_USADO/.test(m))return 'Você já usou esse voucher com este e-mail.';
   if(/VOUCHER_FAMILIA/.test(m))return 'Você já tem o plano Família, que inclui tudo do Premium.';
+  if(/VOUCHER_ASSINANTE/.test(m))return 'Você já tem um plano pago ativo. O voucher é para quem ainda não assina o WePill.';
   if(/VOUCHER_EMAIL/.test(m))return 'Entre com o seu e-mail para usar o voucher.';
   return famErr(e)}
 async function voucherGo(code){code=vcFmt(code);openSheet(sheetVoucher({busy:1}));
