@@ -30,20 +30,19 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  A((await p.textContent('#famsheet')).includes('Código não encontrado'),'código errado avisa');A(await p.isVisible('#faminv'),'pode tentar de novo');
  // v133: voucher de 30 dias (entra com o e-mail na hora)
  p=await page(base);await reg(p,'Bia Lima');await p.evaluate(()=>go('planos'));await p.waitForTimeout(500);
- A(await p.isVisible('[data-voucher]'),'link "Tenho um voucher" nos planos');await p.click('[data-voucher]');await p.waitForTimeout(400);await p.screenshot({path:OUT+'/7-voucher.png'});
- await p.fill('#vcin','wepill30');await p.click('[data-vcgo]');await p.waitForTimeout(700);
+ A(!(await p.isVisible('[data-voucher]')),'v151: sem "Tenho um voucher" nos planos');A(!(await p.evaluate(()=>go('hoje')||document.querySelector('.vcban'))),'v151: sem banner de voucher no Início');
+ p=await page(base+'?voucher=wepill30');await reg(p,'Bia Lima');await p.waitForTimeout(1200);A(await p.inputValue('#vcin')==='WEPILL30','v151: link particular abre com o código preenchido');await p.screenshot({path:OUT+'/7-voucher.png'});await p.click('[data-vcgo]');await p.waitForTimeout(700);
  A((await p.textContent('#famsheet')).includes('Ativar voucher')&&!(await p.isVisible('#faminv')),'pede só o e-mail, sem coisas da família');await p.screenshot({path:OUT+'/8-voucher-email.png'});
  await p.fill('#famemail','bia@exemplo.com');await p.click('[data-famsend]');await p.waitForTimeout(400);await p.fill('#famotp','12345678');await p.click('[data-famverify]');await p.waitForTimeout(1500);
  const c4=await p.evaluate(()=>__calls);A(c4.some(c=>c.includes('resgatar_voucher')&&c.includes('WEPILL30')),'resgata o voucher após o e-mail');A(!c4.some(c=>c.includes('criar_familia')),'não cria família para quem veio do voucher');
  A((await p.textContent('#sheetBody')).includes('01/01/2027'),'mostra a data do fim');A(await p.evaluate(()=>isPrem()),'Premium ligado');await p.screenshot({path:OUT+'/9-voucher-ok.png'});
  await p.evaluate(()=>{S.srv={plano:'premium',ate:'2026-11-01'}});A(!(await p.evaluate(()=>isPrem())),'voucher vencido volta ao Grátis');
  // já logado + código errado
- await p.evaluate(()=>{S.srv={plano:'gratis'};closeSheet();go('planos')});await p.waitForTimeout(500);await p.click('[data-voucher]');await p.waitForTimeout(300);await p.fill('#vcin','ERRADO1');await p.click('[data-vcgo]');await p.waitForTimeout(700);
+ await p.evaluate(()=>{S.srv={plano:'gratis'};openSheet(sheetVoucher())});await p.waitForTimeout(300);await p.fill('#vcin','ERRADO1');await p.click('[data-vcgo]');await p.waitForTimeout(700);
  A((await p.textContent('#sheetBody')).includes('não encontrado'),'código errado avisa');await p.screenshot({path:OUT+'/10-voucher-erro.png'});
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  // voucher Família: o titular ativa e já pode convidar 2 pessoas
- p=await page(base);await reg(p,'Rita Melo');await p.evaluate(()=>go('planos'));await p.waitForTimeout(500);await p.click('[data-voucher]');await p.waitForTimeout(300);
- await p.fill('#vcin','familia30');await p.click('[data-vcgo]');await p.waitForTimeout(600);await p.fill('#famemail','rita@exemplo.com');await p.click('[data-famsend]');await p.waitForTimeout(400);await p.fill('#famotp','12345678');await p.click('[data-famverify]');await p.waitForTimeout(1600);
+ p=await page(base+'?voucher=familia30');await reg(p,'Rita Melo');await p.waitForTimeout(1200);await p.click('[data-vcgo]');await p.waitForTimeout(600);await p.fill('#famemail','rita@exemplo.com');await p.click('[data-famsend]');await p.waitForTimeout(400);await p.fill('#famotp','12345678');await p.click('[data-famverify]');await p.waitForTimeout(1600);
  A((await p.textContent('#sheetBody')).includes('Plano Família liberado'),'voucher Família liberado');A((await p.evaluate(()=>__calls)).some(c=>c.includes('criar_familia')),'família criada para o titular');await p.screenshot({path:OUT+'/11-voucher-familia.png'});
  await p.click('[data-vcfam]');await p.waitForTimeout(900);A(await p.isVisible('[data-faminvite]'),'botão convidar aparece');A((await p.textContent('[data-faminvite]')).includes('2 vagas'),'2 vagas: '+(await p.textContent('[data-faminvite]')));
  await p.click('[data-faminvite]');await p.waitForTimeout(500);A(await p.isVisible('.faminv a'),'enviar pelo WhatsApp');await p.screenshot({path:OUT+'/12-voucher-familia-convite.png'});
@@ -58,9 +57,6 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  // banner do voucher no Início (Grátis)
  p=await page(base);await reg(p,'Davi Reis');await p.evaluate(()=>{closeSheet();S.srv={plano:'gratis'};render()});await p.waitForTimeout(400);
- A(await p.isVisible('.vcban'),'banner do voucher no Início');await p.screenshot({path:OUT+'/15-banner-voucher.png'});
- await p.click('.vcban [data-voucher]');await p.waitForTimeout(400);A(await p.isVisible('#vcin'),'banner abre o voucher');await p.evaluate(()=>closeSheet());await p.waitForTimeout(300);
- await p.click('.vcban .vcx');await p.waitForTimeout(300);A(!(await p.isVisible('.vcban')),'dá para fechar o banner');
- await p.evaluate(()=>{S.vcHide=0;S.srv={plano:'premium',ate:'2099-01-01'};render()});await p.waitForTimeout(300);A(!(await p.isVisible('.vcban')),'assinante não vê o banner');
+ A(!(await p.isVisible('.vcban')),'v151: sem banner do voucher no Início (Grátis)');
  A(!p.errs.length,'sem erros: '+p.errs.join('|'));
  await b.close();srv.close();console.log(fails?fails+' falhas':'tudo ok')})();
