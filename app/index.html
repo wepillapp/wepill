@@ -2066,10 +2066,11 @@ function sheetVoucher(o={}){if(o.ok&&o.fam)return `<div style="text-align:center
   if(o.ok)return `<div style="text-align:center"><div style="font-size:46px;line-height:1">🎉</div><h1>Premium liberado!</h1><p class="sub">Tudo do WePill Premium até <b>${vcDate(o.ok)}</b>: itens sem limite, relatório em PDF e alarme que insiste.</p><p class="sub" style="font-size:13px">Depois dessa data o app volta para o plano Grátis, com os limites dele (até ${FREE_MAX} itens). Avisamos antes de terminar.</p></div><button class="btn primary block tap" data-close>Começar</button>`;
   if(o.busy)return `<h1>Ativando o voucher…</h1><p class="sub">Só um instante.</p>`;
   const logged=FAM.user&&!famIsAnon();
-  return `<h1>Tenho um voucher</h1><p class="sub" style="margin-top:-6px">Digite o código que você recebeu. Ele libera o WePill Premium (ou o plano Família) pelo tempo do voucher, sem pagar nada.</p>
+  const vcc=vcFmt(o.code||S.pendingVoucher||''),vfam=/^FAM/.test(vcc);
+  return `<div style="text-align:center"><div style="font-size:46px;line-height:1">🎁</div><h1 style="margin:10px 0 10px">Uau, você ganhou um voucher!</h1><p class="sub">Separamos um presente especial para você: ${vfam?'o <b>WePill Família</b>, para você e mais 2 pessoas que você ama':'o <b>WePill completo</b>, com tudo liberado'}, sem pagar nada.</p></div>
   <label class="fact" style="display:block;margin:10px 0"><small>Código do voucher</small><input id="vcin" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="SEU CÓDIGO" value="${esc(vcFmt(o.code||S.pendingVoucher||''))}" style="width:100%;min-width:0;box-sizing:border-box;border:0;background:transparent;font:inherit;font-size:20px;font-weight:700;color:var(--ink);outline:none;padding:4px 0;letter-spacing:.12em;text-transform:uppercase"></label>
   ${o.err?`<p class="famerr">${esc(o.err)}</p>`:''}
-  ${logged?`<p class="sub" style="font-size:13px">Vai ficar ligado ao e-mail <b>${esc(FAM.user.email)}</b>.</p>`:`<p class="sub" style="font-size:13px">Depois vamos pedir o seu e-mail (mandamos um código, sem senha). É por ele que o Premium fica liberado.</p>`}
+  ${logged?`<p class="sub" style="font-size:13px">Vai ficar ligado ao e-mail <b>${esc(FAM.user.email)}</b>.</p>`:`<p class="sub" style="font-size:13px">Depois vamos pedir o seu e-mail (mandamos um código, sem senha). É por ele que o seu presente fica liberado.</p>`}
   <button class="btn primary block tap" data-vcgo>${logged?'Ativar voucher':'Continuar'}</button><button class="btn ghost block tap" data-close>Agora não</button>`}
 function vcErr(e){const m=(e&&(e.message||e.error_description))||String(e||'');
   if(/Failed to fetch|NetworkError|network/i.test(m))return 'Sem conexão agora. Tente de novo.';
