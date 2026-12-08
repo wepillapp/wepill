@@ -18,31 +18,33 @@ function agoraLocal(tz, now) {
 }
 const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : -1; };
 // Decide o que mandar agora. Devolve {avisos:[{t, keys, rep}], sent}
-function decidir(sub, now) {
-  const L = agoraLocal(sub.tz || "America/Sao_Paulo", now);
-  const sent = sub.sent && sub.sent.day === L.day ? { day: L.day, keys: { ...(sub.sent.keys || {}) } } : { day: L.day, keys: {} };
-  const taken = sub.taken && sub.taken.day === L.day ? new Set(sub.taken.keys || []) : new Set();
-  const grupos = {};
-  for (const s of Array.isArray(sub.schedule) ? sub.schedule : []) {
-    if (!s || !s.k || taken.has(s.k)) continue;
-    // consulta: aviso num dia certo (dt); os dias da semana (d) vêm zerados, assim a versão antiga do servidor ignora
-    if (s.dt) { if (s.dt !== L.day) continue; } else if (!Array.isArray(s.d) || !s.d[L.dow]) continue;
-    const t0 = toMin(s.t); if (t0 < 0) continue;
-    const ms = L.min - t0; if (ms < 0) continue;
-    const n = sent.keys[s.k] || 0, gap = 5, MAX = 5;
-    const insiste = +s.n > 0;
-    // 1º aviso na hora (até 5 min de atraso); se "insistir" e não marcou como tomado, repete de 5 em 5 min até 5 avisos
-    let manda = false;
-    if (n === 0 && ms <= 5) manda = true;
-    else if (insiste && n >= 1 && n < MAX && ms >= n * gap && ms <= n * gap + 2) manda = true;
-    if (!manda) continue;
-    sent.keys[s.k] = n + 1;
-    const gk = s.c ? "c:" + s.k : s.t;
-    const g = grupos[gk] || (grupos[gk] = s.c ? { t: s.t, keys: [], rep: n > 0, c: { q: s.c.q === "amanha" ? "amanha" : "hoje", h: /^\d{2}:\d{2}$/.test(String(s.c.h)) ? String(s.c.h) : "" } } : { t: s.t, keys: [], rep: n > 0 });
-    g.keys.push(s.k); if (n === 0) g.rep = false;
-  }
-  return { avisos: Object.values(grupos), sent };
-}
+function decidir(sub,now){
+ const L=agoraLocal(sub.tz||"America/Sao_Paulo",now),agora=Math.floor(+now/6e4),GAP=5,MAX=5,ATRASO=60,FIM=90;
+ const[y,m,d]=L.day.split("-").map(Number),ontem=new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10);
+ // sent: {v:2, doses:{"chave|hora|dia":{n:avisos, u:minuto do ultimo}}}. O formato antigo {day,keys} ainda e lido.
+ const ant=sub.sent||{},doses={};
+ for(const[k,v]of Object.entries(ant.v===2?ant.doses||{}:{}))if(k.endsWith("|"+L.day)||k.endsWith("|"+ontem))doses[k]=v;
+ const tk=sub.taken||{};
+ // doses tomadas naquele dia; null = nao da para saber
+ const tomadas=dia=>tk.day===dia?new Set(tk.keys||[]):tk.prev&&tk.prev.day===dia?new Set(tk.prev.keys||[]):tk.day>dia?null:new Set();
+ const grupos={};
+ for(const s of Array.isArray(sub.schedule)?sub.schedule:[]){
+  if(!s||!s.k)continue;const t0=toMin(s.t);if(t0<0)continue;
+  for(const[dia,dow,atraso]of[[L.day,L.dow,L.min-t0],[ontem,(L.dow+6)%7,L.min+1440-t0]]){
+   if(atraso<0||atraso>FIM)continue;
+   if(s.dt){if(s.dt!==dia||dia!==L.day)continue}else if(!Array.isArray(s.d)||!s.d[dow])continue;
+   const tom=tomadas(dia);if(!tom||tom.has(s.k))continue;
+   const id=s.k+"|"+s.t+"|"+dia;let r=doses[id];
+   if(!r&&ant.v!==2&&ant.day===dia&&ant.keys&&ant.keys[s.k]){r=doses[id]={n:ant.keys[s.k],u:agora-atraso+(ant.keys[s.k]-1)*GAP}}
+   const n=r?r.n:0;
+   // 1o aviso: na hora ou ate 60 min depois (se o servidor parou). Dose de ontem so continua se ja tinha sido avisada antes da meia-noite.
+   const manda=n===0?dia===L.day&&atraso<=ATRASO:+s.n>0&&n<MAX&&agora-r.u>=GAP;
+   if(!manda)continue;
+   doses[id]={n:n+1,u:agora};const rep=n>0||atraso>GAP,gk=s.c?"c:"+s.k:s.t+dia;
+   const g=grupos[gk]||(grupos[gk]=s.c?{t:s.t,keys:[],rep,c:{q:s.c.q==="amanha"?"amanha":"hoje",h:/^\d{2}:\d{2}$/.test(String(s.c.h))?String(s.c.h):""}}:{t:s.t,keys:[],rep});
+   g.keys.push(s.k);if(!rep)g.rep=false;
+  }}
+ return{avisos:Object.values(grupos),sent:{v:2,doses}}}
 function mensagem(a) {
   if (a.c) return {
     title: `Consulta ${a.c.q === "amanha" ? "amanhã" : "hoje"}${a.c.h ? ", " + a.c.h : ""}`,
