@@ -1488,9 +1488,16 @@ if(!S.hist)S.hist={};if(!S.takenAt)S.takenAt={};
 const TODAY=new Date().toDateString();
 /* v76: versões antigas marcavam doses de exemplo como tomadas sozinhas; zera uma vez, sem inventar nada */
 if(S.seedV!==20){S.seedV=20;S.taken={};S.takenAt={};S.hist={};S.takenDay=TODAY}
-if(S.takenDay!==TODAY){if(S.takenDay){const od=new Date(S.takenDay);if(!isNaN(od))S.hist[dkey(od)]={doses:doses().map(x=>({id:x.id,key:x.key,h:x.h,nome:DB[x.id].nome,dose:DB[x.id].dose||''})),taken:{...S.taken}};
+/* virada do dia: ao abrir e também com o app já aberto (ver dayCheck) */
+function rollDay(){const hoje=new Date().toDateString();if(S.takenDay===hoje)return false;if(S.takenDay){const od=new Date(S.takenDay);if(!isNaN(od))S.hist[dkey(od)]={doses:doses().map(x=>({id:x.id,key:x.key,h:x.h,nome:DB[x.id].nome,dose:DB[x.id].dose||''})),taken:{...S.taken}};
   const lim=new Date();lim.setDate(lim.getDate()-60);Object.keys(S.hist).forEach(k=>{if(k<dkey(lim))delete S.hist[k]})}
-  S.taken={};S.takenAt={};S.takenDay=TODAY}
+  S.taken={};S.takenAt={};S.takenDay=hoje;return true}
+rollDay();
+/* se o dia mudou com o app aberto: guarda o histórico, zera as doses e redesenha. O alarme de ontem sai da tela para o "Tomei" dele não valer como dose de hoje. */
+function dayCheck(){if(!rollDay())return false;S.day=null;stopRing();save();renderDock();render();return true}
+document.addEventListener('visibilitychange',()=>dayCheck());window.addEventListener('pageshow',()=>dayCheck());
+/* toque numa tela que ainda mostrava ontem: atualiza e não registra nada */
+document.addEventListener('click',e=>{if(dayCheck()){e.preventDefault();e.stopImmediatePropagation();toast('Começou um novo dia. Atualizei suas doses.')}},true);
 const photos={};
 const PROFILE_DEF={nome:'Marta Souza',nasc:'1964-03-14',sexo:'Feminino',cpf:'123.456.789-00',tel:'(44) 99876-5432',email:'marta.souza@exemplo.com',end:'Rua das Palmeiras, 210',cidade:'Maringá - PR',cep:'87020-000',peso:'68',altura:'1,62',sangue:'O+',alergias:'Dipirona',obs:'Intolerância a lactose',condicoes:'Hipertensão, hipotireoidismo, diabetes tipo 2',plano:'Unimed Maringá',carteira:'0 123 456789 00-1',emerg:'Carlos Souza (filho)',emergtel:'(44) 99123-4567',cuidador:'Carlos Souza'};
 if(!S.profile)S.profile=Object.fromEntries(Object.keys(PROFILE_DEF).map(k=>[k,'']));
@@ -2384,7 +2391,12 @@ function audioUnlock(){try{actx=actx||new (window.AudioContext||window.webkitAud
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!actx||actx.state!=='running')audioUnlock()},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 function beep(seq){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume().catch(()=>{});seq.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;const t=actx.currentTime+i*.18;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
-function ring(key){const [id]=key.split('#'),A=alarm(key),D=DB[id];closeSheet();
+let RTEST=null;
+function ringTest(key){const v=$('#atime'),c=sheetCtx&&sheetCtx.alarm===key?sheetCtx:null,o={key,ctx:c,time:c&&v&&v.value||alarm(key).time};ring(key);RTEST=o;
+  $('#alarm .al-clock').textContent=o.time;$('#alarm .al-lbl').textContent='Teste do alarme';const g=$('#alarm .al-go');delete g.dataset.took;g.dataset.ringend='1';g.textContent='Encerrar teste';
+  $('#alarm .al-txt').textContent='Deslize para encerrar o teste';$('#alKnob').setAttribute('aria-label','Deslize para encerrar o teste');const z=$('#alarm .al-snz');delete z.dataset.snz;z.dataset.ringend='1';z.textContent='Encerrar teste'}
+function ringEnd(){const o=RTEST;stopRing();if(o&&o.ctx){openSheet(sheetAlarm(o.key),o.ctx);$('#atime').value=o.time}toast('Teste encerrado. Nenhuma dose foi marcada.')}
+function ring(key){RTEST=null;const [id]=key.split('#'),A=alarm(key),D=DB[id];closeSheet();
   const all=doses(),tk=all.filter(x=>S.taken[x.key]).length,tot=Math.max(all.length,1),nx=all.find(x=>x.key!==key&&!S.taken[x.key]&&x.h>A.time),C=2*Math.PI*54;
   const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   $('#alarm').innerHTML=`<div class="al-in"><div class="al-top">
@@ -2404,15 +2416,20 @@ function slideInit(){const tr=$('#alSlide'),kb=$('#alKnob');if(!tr||!kb)return;l
   const up=()=>{if(x0===null)return;x0=null;tr.classList.remove('drag');const fl=vx>.6&&dx>=max*.3;vx=0;lt=0;if(max&&(dx>=max*.82||fl))return done();if(dx<6){tr.classList.remove('hint');void tr.offsetWidth;tr.classList.add('hint')}set(0)};
   kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
   kb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();max=tr.clientWidth-kb.offsetWidth-16;done()}})}
-function stopRing(){$('#alarm').classList.remove('on');clearInterval(loop)}
+function stopRing(){RTEST=null;$('#alarm').classList.remove('on');clearInterval(loop)}
 /* v76: verifica os horários sozinho. Toca na hora com o app aberto; em segundo plano, manda notificação. */
 function rungGet(k){const r=S.rung;return r&&r.day===dkey(new Date())?r.next[k]:undefined}
 function rungSet(k,v){if(!S.rung||S.rung.day!==dkey(new Date()))S.rung={day:dkey(new Date()),next:{}};S.rung.next[k]=v;save()}
 function notify(key){try{if(PUSHON||!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;const [id]=key.split('#'),D=DB[id],A=alarm(key);
   navigator.serviceWorker.ready.then(r=>r.showNotification('Hora de tomar: '+D.nome,{body:`${A.time} · ${D.qtd}${D.dose?' de '+D.dose:''}`,tag:'wepill-'+key,renotify:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',data:{key}})).catch(()=>{})}catch(e){}}
-function alarmTick(){if(!S.registered||$('#alarm').classList.contains('on'))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes(),dw=now.getDay();
+function alarmTick(){dayCheck();if(!S.registered||($('#alarm').classList.contains('on')&&!RTEST))return;const now=new Date(),nm=now.getHours()*60+now.getMinutes(),dw=now.getDay();
   for(const x of doses()){const A=alarm(x.key);if(!A.on||!A.days[dw]||S.taken[x.key])continue;const t=mins(A.time);if(nm<t||nm-t>180)continue;
-    const nx=rungGet(x.key);if(nx===undefined||(nx!==null&&Date.now()>=nx)){rungSet(x.key,A.insist?Date.now()+A.snooze*6e4:null);if(document.hidden)notify(x.key);trk('alarme');ring(x.key);return}}}
+    const nx=rungGet(x.key);if(nx===undefined||(nx!==null&&Date.now()>=nx)){rungSet(x.key,A.insist?Date.now()+A.snooze*6e4:null);if(document.hidden)notify(x.key);trk('alarme');ring(x.key);return}}
+  /* depois da meia-noite: dose de ontem que ficou sem marcar, até 3 h depois do horário dela */
+  const yd=ontemK(),hy=S.hist[yd];if(hy&&nm<180)for(const x of hy.doses){if(hy.taken[x.key]||!S.list.includes(x.id)||!S.alarms[x.key])continue;const A=alarm(x.key);if(!A.on||A.time!==x.h||!A.days[(dw+6)%7]||nm+1440-mins(x.h)>180)continue;
+    const rk='y:'+x.key,nx=rungGet(rk);if(nx===undefined||(nx!==null&&Date.now()>=nx)){rungSet(rk,A.insist?Date.now()+A.snooze*6e4:null);if(document.hidden)notify(x.key);trk('alarme');ringY(x.key,yd);return}}}
+function ontemK(){const d=new Date();d.setDate(d.getDate()-1);return dkey(d)}
+function ringY(key,yd){ring(key);$('#alarm .al-lbl').textContent='Dose de ontem, '+alarm(key).time;const g=$('#alarm .al-go');delete g.dataset.took;g.dataset.tooky=key;g.dataset.yd=yd;const z=$('#alarm .al-snz');delete z.dataset.snz;z.dataset.snzy=key}
 setInterval(alarmTick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(alarmTick,800)});setTimeout(alarmTick,3000);
 /* v93: push. O servidor (Supabase, função "lembretes") manda o aviso na hora, mesmo com o app fechado.
    Vai para o servidor só: horários, dias, se insiste e quais doses de hoje já foram tomadas. Nenhum nome de remédio. */
@@ -2422,9 +2439,10 @@ const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 var SWREG=null,PUSHON=false,PUSHCHK=false,pushT=null;if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>{SWREG=r;return r.pushManager&&r.pushManager.getSubscription()}).then(x=>{PUSHON=!!x;PUSHCHK=true;if(!PUSHON&&S.tab==='hoje')refresh()}).catch(()=>{});
 const b64u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-function pushPlan(){const sc=[];S.list.forEach(id=>{if(!DB[id])return;DB[id].horas.forEach((h,i)=>{const k=id+'#'+i,A=alarm(k);if(A.on)sc.push({k,t:A.time,d:A.days.map(x=>x?1:0),n:A.insist?5:0})})});
+function pushPlan(){dayCheck();const sc=[];S.list.forEach(id=>{if(!DB[id])return;DB[id].horas.forEach((h,i)=>{const k=id+'#'+i,A=alarm(k);if(A.on)sc.push({k,t:A.time,d:A.days.map(x=>x?1:0),n:A.insist?5:0})})});
   try{sc.push(...consPlan())}catch(e){}
-  const day=dkey(new Date());return {sc,tk:{day,keys:Object.keys(S.taken).filter(k=>S.taken[k])}}}
+  const day=dkey(new Date());const yd=ontemK(),hy=S.hist[yd];
+  return {sc,tk:{day,keys:Object.keys(S.taken).filter(k=>S.taken[k]),...(hy?{prev:{day:yd,keys:Object.keys(hy.taken).filter(k=>hy.taken[k])}}:{})}}}
 async function pushSync(force){try{if(S.wiping||!PUSHOK||Notification.permission!=='granted')return;const reg=SWREG||await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});PUSHON=true;
   const j=sub.toJSON(),P=pushPlan(),tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Sao_Paulo';
@@ -2447,6 +2465,13 @@ const FREQ=[[1,'1x ao dia','todo dia'],[2,'2x ao dia','de 12 em 12 h'],[3,'3x ao
 const schTimes=()=>{const [h,m]=SCH.first.split(':').map(Number),st=24/SCH.n;return Array.from({length:SCH.n},(_,i)=>{const t=(h*60+m+i*st*60)%1440;const v=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');return (SCH.ov&&SCH.ov[i])||v})};
 /* v108: horários padrão, mas cada um pode ser trocado (ex.: 07:30 e 19:15) */
 function schPrev(){return schTimes().map((t,i)=>`<label class="stime">${IC.bell}<input type="time" data-sti="${i}" value="${t}" aria-label="Horário ${i+1}"></label>`).join('')}
+/* novos horários: o "Tomei" de hoje segue a dose, não a posição na lista. Mesma quantidade: na ordem. Quantidade diferente: cada dose antiga vai para o horário novo mais próximo. */
+function rungDel(k){if(S.rung&&S.rung.next)delete S.rung.next[k]}
+function schMove(id,T){const ks=Object.keys(S.alarms).filter(k=>k.split('#')[0]===id),old=ks.filter(k=>+k.split('#')[1]<DB[id].horas.length).map(k=>({m:mins(S.alarms[k].time),tk:S.taken[k],at:S.takenAt[k]})).sort((a,b)=>a.m-b.m);
+  ks.forEach(k=>{delete S.alarms[k];delete S.taken[k];delete S.takenAt[k];rungDel(k)});
+  const par=[];if(old.length===T.length)T.forEach((x,i)=>par.push([i,i]));
+  else{const c=[];old.forEach((o,a)=>T.forEach((x,b)=>c.push([Math.abs(o.m-mins(x)),a,b])));c.sort((x,y)=>x[0]-y[0]);const ua=new Set(),ub=new Set();c.forEach(([d,a,b])=>{if(ua.has(a)||ub.has(b))return;ua.add(a);ub.add(b);par.push([a,b])})}
+  par.forEach(([a,b])=>{if(old[a].tk){S.taken[id+'#'+b]=true;if(old[a].at)S.takenAt[id+'#'+b]=old[a].at}})}
 function sheetSched(id){const D=DB[id],n=D.horas.length;SCH={id,n:FREQ.some(f=>f[0]===n)?n:1,first:[...D.horas].sort()[0]||'08:00'};
   return `<h1>Quando tomar?</h1><p class="sub" style="margin:-6px 0 14px">${esc(D.nome)} ${esc(D.dose||'')}</p>
   <p class="slbl">Quantas vezes ao dia</p><div class="sfreq">${FREQ.map(f=>`<button class="sopt tap ${f[0]===SCH.n?'on':''}" data-sfreq="${f[0]}"><b>${f[1]}</b>${f[2]?`<small>${f[2]}</small>`:''}</button>`).join('')}</div>
@@ -2678,7 +2703,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.buycheck!==undefined){t.textContent='Conferindo…';return planSync().then(()=>{if(isPrem()){closeSheet();toast('Pronto! Seu plano está ativo.')}else{t.textContent='Já paguei, atualizar';toast('Ainda não apareceu. A liberação pode levar algumas horas.')}})}
   if(ds.sfreq){SCH.n=+ds.sfreq;SCH.ov={};document.querySelectorAll('[data-sfreq]').forEach(b=>b.classList.toggle('on',b===t));$('#sprev').innerHTML=schPrev();return}
   if(ds.sback){openSheet(sheetAdd());return}
-  if(ds.sok){const id=SCH.id,T=[...new Set(schTimes())].sort();Object.keys(S.alarms).forEach(k=>{if(k.split('#')[0]===id)delete S.alarms[k]});DB[id].horas=[...T];S.horasOv[id]=[...T];if(CUST[id])CUST[id].db.horas=[...T];T.forEach((x,i)=>alarm(id+'#'+i));SCH=null;return finishAdd(id)}
+  if(ds.sok){const id=SCH.id,T=[...new Set(schTimes())].sort();schMove(id,T);DB[id].horas=[...T];S.horasOv[id]=[...T];if(CUST[id])CUST[id].db.horas=[...T];T.forEach((x,i)=>alarm(id+'#'+i));SCH=null;return finishAdd(id)}
   if(ds.supl!==undefined)return addItem(suplItem(+ds.supl));
   if(ds.xadd!==undefined&&EXTRA&&EXTRA[+ds.xadd])return addItem(extraItem(EXTRA[+ds.xadd]));
   if(ds.pendphoto){closeCam();openSheet(sheetAdd());photoTarget='new';return $('#file').click()}
@@ -2731,11 +2756,14 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
     if(ds.day){A.days[+ds.day]=A.days[+ds.day]?0:1;t.classList.toggle('on');return}
     if(ds.sound){A.sound=ds.sound;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));beep(SOUNDS[A.sound]);return}
     if(ds.snooze){A.snooze=+ds.snooze;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
-    if(ds.asave!==undefined){const v=$('#atime').value;if(v)A.time=v;save();const back=sheetCtx.back;const [id]=sheetCtx.alarm.split('#');
+    if(ds.asave!==undefined){const v=$('#atime').value;if(v&&v!==A.time){A.time=v;rungDel(sheetCtx.alarm)}save();const back=sheetCtx.back;const [id]=sheetCtx.alarm.split('#');
       toast(A.on?`Alarme do ${DB[id].nome} às ${A.time}, ${daysLabel(A.days)}.`:`Alarme do ${DB[id].nome} desligado.`);
       if(back&&back.k==='item')openSheet(sheetItem(back.v),{item:back.v});else if(back&&back.k==='period')openSheet(sheetPeriod(back.v),{period:back.v});else closeSheet();refresh();return}
   }
-  if(ds.ring){const v=$('#atime');if(v&&sheetCtx&&sheetCtx.alarm===ds.ring&&v.value)alarm(ds.ring).time=v.value;return ring(ds.ring)}
+  if(ds.ring)return ringTest(ds.ring);
+  if(ds.ringend)return ringEnd();
+  if(ds.tooky){stopRing();const k=ds.tooky,hy=S.hist[ds.yd],iid=k.split('#')[0];if(hy&&!hy.taken[k]){trk('tomei');hy.taken[k]=true;(hy.late=hy.late||{})[k]=new Date().toISOString();if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();try{famSyncSoon()}catch(e){}renderDock();render();return toast('Dose de ontem registrada. Ótimo!')}
+  if(ds.snzy){stopRing();const A=alarm(ds.snzy);rungSet('y:'+ds.snzy,Date.now()+A.snooze*6e4);return toast(`Tudo bem. Vou lembrar de novo em ${A.snooze} minutos.`)}
   if(ds.took){stopRing();trk('tomei');const k=ds.took;if(!S.taken[k]){S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0];if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();renderDock();render();return toast('Dose registrada. Ótimo!')}
   if(ds.notif!==undefined){try{if(PUSHOK&&SWREG){SWREG.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)}).then(()=>{PUSHON=true;return pushSync(true)},e=>toast('Não deu para ligar o alarme: '+esc(String(e&&e.message||e)))).finally(()=>refresh())}else Notification.requestPermission().then(p=>{if(p==='granted')pushSync(true);refresh()})}catch(e){}return}
   if(ds.snz){stopRing();const A=alarm(ds.snz);rungSet(ds.snz,Date.now()+A.snooze*6e4);return toast(`Tudo bem. Vou lembrar de novo em ${A.snooze} minutos, com o WePill aberto ou em segundo plano.`)}
@@ -2937,12 +2965,14 @@ function famUnsub(){if(FAM.ch&&SB){SB.removeChannel(FAM.ch);FAM.ch=null}}
 function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();const pc=$('#plancard');if(pc&&S.tab==='perfil')pc.outerHTML=planCard();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
 /* envia minha lista e as doses de hoje (chamado depois de cada save) */
 let famT=null;function famSyncSoon(){if(!FAM.user)return;clearTimeout(famT);famT=setTimeout(famSync,1500)}
-async function famSync(){if(!FAM.user||!SB)return;if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
+async function famSync(){if(!FAM.user||!SB)return;dayCheck();if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
   try{const rows=S.list.filter(id=>DB[id]).map(id=>({user_id:uid,item_id:id,ativo:true,atualizado_em:new Date().toISOString(),dados:{nome:DB[id].nome,dose:DB[id].dose||'',cat:DB[id].cat||'',horas:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).time)}}));
     if(rows.length)await SB.from('itens').upsert(rows);
     const {data:mine}=await SB.from('itens').select('item_id').eq('user_id',uid).eq('ativo',true);const gone=(mine||[]).map(r=>r.item_id).filter(x=>!S.list.includes(x));if(gone.length)await SB.from('itens').update({ativo:false}).eq('user_id',uid).in('item_id',gone);
     const now=new Date(),day=new Date();day.setHours(0,0,0,0);
     const ds=doses().map(x=>{const [h,m]=x.h.split(':').map(Number),t=new Date(day);t.setHours(h,m,0,0);const tk=!!S.taken[x.key];return {user_id:uid,item_id:x.id,previsto_para:t.toISOString(),status:tk?'tomada':(t<new Date(now-30*6e4)?'esquecida':'pendente'),tomado_em:tk?(S.takenAt&&S.takenAt[x.key])||now.toISOString():null}});
+    /* dose de ontem marcada depois da meia-noite */
+    const hy=S.hist[ontemK()];if(hy&&hy.late)hy.doses.forEach(x=>{if(!hy.late[x.key])return;const [h,m]=x.h.split(':').map(Number),t=new Date(day);t.setDate(t.getDate()-1);t.setHours(h,m,0,0);ds.push({user_id:uid,item_id:x.id,previsto_para:t.toISOString(),status:'tomada',tomado_em:hy.late[x.key]})});
     if(ds.length)await SB.from('doses').upsert(ds,{onConflict:'user_id,item_id,previsto_para'});
     FAM.itens[uid]=rows.map(r=>({user_id:uid,item_id:r.item_id,dados:r.dados}));FAM.doses[uid]=ds}catch(e){}
   famPushLink()}
