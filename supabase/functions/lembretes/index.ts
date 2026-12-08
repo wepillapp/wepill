@@ -114,7 +114,7 @@ async function avisosFamilia(sql, now) {
     if (!schedule.length) {
       for (const it of itens.filter((i) => i.user_id === m.user_id)) {
         const d = J(it.dados) || {};
-        (Array.isArray(d.horas) ? d.horas : []).forEach((h, i) => schedule.push({ k: it.item_id + "#" + i, t: h }));
+        (Array.isArray(d.horas) ? d.horas : []).forEach((h, i) => schedule.push({ k: it.item_id + "#" + i, t: h, d: Array.isArray(d.dias) && Array.isArray(d.dias[i]) && d.dias[i].length === 7 ? d.dias[i] : undefined }));
       }
     }
     const takenDoses = doses.filter((d) => d.user_id === m.user_id).map((d) => ({ item_id: d.item_id, quando: new Date(d.previsto_para) }));

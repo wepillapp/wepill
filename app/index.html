@@ -1276,7 +1276,7 @@ const SUBS=[
  [/LORATADINA/,'loratadina'],[/FEXOFENADINA/,'fexofenadina'],[/CETIRIZINA/,'cetirizina'],[/DEXCLORFENIRAMINA/,'dexclorfeniramina'],
  [/ALENDRON/,'alendronato'],[/SILDENAFILA/,'sildenafila'],[/TADALAFILA/,'tadalafila'],[/ISOSSORBIDA/,'isossorbida'],[/TANSULOSINA/,'tansulosina'],
  [/AMIODARONA/,'amiodarona'],[/DIGOXINA/,'digoxina'],[/METOTREXATO/,'metotrexato'],[/ALOPURINOL/,'alopurinol'],
- [/COLECALCIFEROL/,'vitd'],[/^(?!.*CLORETO DE SODIO).*(?<!FOLINATO DE |PANTOTENATO DE )CALCIO/,'calcio'],[/FERROS|FERRIC|\bFERRO\b/,'ferro'],[/^(?!.*CLORETO DE SODIO).*MAGNESIO/,'magnesio'],[/OMEGA|EICOSAPENTAENOICO|DOCOSAEXAENOICO/,'omega3'],[/FITOMENADIONA|MENAQUINONA/,'k2'],[/^(?!.*CLORETO DE SODIO).*CLORETO DE POTASSIO/,'potassio'],[/CIANOCOBALAMINA/,'b12'],[/GINKGO/,'ginkgo'],[/HYPERICUM/,'saojoao'],
+ [/COLECALCIFEROL/,'vitd'],[/^(?!.*CLORETO DE SODIO).*(?<!FOLINATO DE |PANTOTENATO DE )CALCIO/,'calcio'],[/FERROS|FERRIC|\bFERRO\b/,'ferro'],[/^(?!.*CLORETO DE SODIO).*MAGNESIO/,'magnesio'],[/OMEGA|EICOSAPENTAENOICO|DOCOSAEXAENOICO/,'omega3'],[/FITOMENADIONA|MENAQUINONA/,'k2'],[/^(?!.*CLORETO DE SODIO).*CLORETO DE POTASSIO/,'potassio'],[/COBALAMINA|VITAMINA B12/,'b12'],[/GINKGO/,'ginkgo'],[/HYPERICUM/,'saojoao'],
  [/SIMETICON|DIMETICON/,'simeticona'],[/\bSENE\b|SENNA|CASSIA/,'sene'],[/FLORA(L|IS)? DE BACH|\bBACH\b/,'floralbach']];
 const GRP={'@bra':'losartana valsartana olmesartana telmisartana irbesartana candesartana','@ieca':'enalapril captopril lisinopril ramipril perindopril',
  '@tiaz':'hidroclorotiazida clortalidona indapamida','@betabloq':'atenolol propranolol metoprolol carvedilol bisoprolol nebivolol','@estatina':'sinvastatina atorvastatina rosuvastatina pravastatina',
@@ -1489,7 +1489,7 @@ const TODAY=new Date().toDateString();
 /* v76: versões antigas marcavam doses de exemplo como tomadas sozinhas; zera uma vez, sem inventar nada */
 if(S.seedV!==20){S.seedV=20;S.taken={};S.takenAt={};S.hist={};S.takenDay=TODAY}
 /* virada do dia: ao abrir e também com o app já aberto (ver dayCheck) */
-function rollDay(){const hoje=new Date().toDateString();if(S.takenDay===hoje)return false;if(S.takenDay){const od=new Date(S.takenDay);if(!isNaN(od))S.hist[dkey(od)]={doses:doses().map(x=>({id:x.id,key:x.key,h:x.h,nome:DB[x.id].nome,dose:DB[x.id].dose||''})),taken:{...S.taken}};
+function rollDay(){const hoje=new Date().toDateString();if(S.takenDay===hoje)return false;if(S.takenDay){const od=new Date(S.takenDay);if(!isNaN(od))S.hist[dkey(od)]={doses:doses(od.getDay(),true).map(x=>({id:x.id,key:x.key,h:x.h,nome:DB[x.id].nome,dose:DB[x.id].dose||''})),taken:{...S.taken}};
   const lim=new Date();lim.setDate(lim.getDate()-60);Object.keys(S.hist).forEach(k=>{if(k<dkey(lim))delete S.hist[k]})}
   S.taken={};S.takenAt={};S.takenDay=hoje;return true}
 rollDay();
@@ -1517,10 +1517,30 @@ const outOf=id=>stock(id)<=0;
 const needsAlert=id=>needsRefill(id)||outOf(id);
 function daysLeft(id){const per=(DB[id].horas.length||1)*PER(id);return Math.floor(stock(id)/per)}
 /* alergias: compara o que o paciente informou (alergias + observações) com nome e composição de cada item */
-function allergyTerms(){return (S.profile.alergias+','+(S.profile.obs||'')).toLowerCase().replace(/intoler[aâ]ncia( leve)? a|alergia a/g,',').split(/[,;]| e /).map(x=>x.trim()).filter(x=>x.length>2)}
-function allergyFor(id){const hay=(DB[id].nome+' '+(COMP[id]||'')).toLowerCase();const syn={'frutos do mar':['peixe'],'lactose':['lactose','leite'],'dipirona':['dipirona','metamizol']};
-  for(const t of allergyTerms()){const keys=[t,...(syn[t]||[])];const k=keys.find(k=>hay.includes(k));if(k)return t}return null}
-function isAl(t){return (S.profile.alergias||'').toLowerCase().replace(/alergia a/g,',').split(/[,;]| e /).map(x=>x.trim()).includes(t)}
+/* v153: sem acento, aceita frase ("alérgica a dipirona sódica"), marca, grupo (penicilina, sulfa, anti-inflamatório) e erro pequeno de digitação */
+const alN=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const ALSTOP=new Set('ALERGIA ALERGIAS ALERGICA ALERGICO INTOLERANCIA INTOLERANTE TENHO TEVE TIVE GRAVE LEVE FORTE SEVERA REACAO REACOES REMEDIO REMEDIOS MEDICAMENTO MEDICAMENTOS ANTIBIOTICO COMPRIMIDO POSSO PODE TOMAR USAR QUANDO COMO PARA NENHUMA NENHUM SODICA SODICO POTASSICA POTASSICO CALCICA ACIDO CLORIDRATO SULFATO MALEATO FOSFATO CLORETO MONOIDRATADA MONOIDRATADO ANIDRA VITAMINA EXTRATO OLEO SULFA SULFAS TIPO FRUTOS'.split(' '));
+const ALAINE=/IBUPROFENO|DICLOFENACO|NIMESULIDA|NAPROXENO|CETOPROFENO|MELOXICAM|TENOXICAM|CELECOXIBE|ETORICOXIBE|PIROXICAM|CETOROLACO|ACECLOFENACO|MEFENAMICO|ACETILSALICILICO|\bAAS\b/;
+/* [o que a pessoa escreveu, o que procurar no remédio] */
+const ALGRP=[[/PENICILI|AMOX|AMPICI|BENZETACIL|CLAVUL/,/CILINA/],[/CEFALO|\bCEFA/,/\bCEF[A-Z]/],[/\bSULFAS?\b|SULFAMETOX|SULFONAMID|BACTRIM/,/SULFAMETOX|SULFADIAZ|SULFASSAL|SULFADOX|SULFACET/],
+ [/\bAAS\b|ASPIRINA|SALICIL/,/ACETILSALICIL|\bAAS\b/],[/ANTI ?-?INFLAMAT|\bAINES?\b/,ALAINE],[/DIPIRONA|METAMIZOL|NOVALGINA|ANADOR|DORFLEX|NEOSALDINA/,/DIPIRONA|METAMIZOL/],[/TYLENOL|PARACETAMOL/,/PARACETAMOL/],
+ [/ADVIL|ALIVIUM/,/IBUPROFENO/],[/VOLTAREN|CATAFLAM/,/DICLOFENACO/],[/BUSCOPAN/,/ESCOPOLAMINA/],[/PLASIL/,/METOCLOPRAMIDA/],[/OPIOIDE|OPIACE/,/MORFINA|CODEINA|TRAMADOL|OXICODONA|METADONA|FENTANILA/],
+ [/QUINOLONA/,/FLOXACINO/],[/IODO/,/\bIOD|POVIDONA|AMIODARONA/],[/FRUTOS DO MAR|CAMARAO|CRUSTACEO/,/PEIXE|GLUCOSAMINA|GLICOSAMINA/],[/PEIXE/,/PEIXE/],[/LACTOSE|LEITE/,/LACTOSE|\bLEITE/]];
+let ALC={k:null,l:[]};
+function alergList(){const a=S.profile.alergias||'',o=S.profile.obs||'',k=a+'|'+o;if(ALC.k===k)return ALC.l;const l=[];
+  const add=(txt,isAlg)=>String(txt).split(/[,;\/+\n]|\s+(?:e|ou)\s+/i).forEach(seg=>{const al=isAlg||/al[eé]rg/i.test(seg),livre=isAlg||/al[eé]rg|intoler|n[aã]o (posso|pode|toler)|evit/i.test(seg);
+    const t=seg.toLowerCase().replace(/(tenho |sou |tem )?(al[eé]rgic[oa]s?|alergias?|intoler[aâ]ncias?|intolerantes?)( leve| grave| forte| severa)?(\s+(a|à|ao|aos|às|as|de|com|por)(?=\s|$))?/g,' ').replace(/\s+/g,' ').trim();
+    if(t.length<3||/^(nao|nada|sem|nega|nenhum|nenhuma)( (tenho|tem|ha|possui|sei|conhecida|conhecidas|informada))?$/.test(alN(t).toLowerCase()))return;if(!l.some(x=>x.t===t))l.push({t,al,livre})});
+  add(a,true);add(o,false);ALC={k,l};return l}
+function allergyTerms(){return alergList().map(x=>x.t)}
+function alHit(x,hay,words){const T=alN(x.t);if(T==='LACTOSE'&&/LACTASE/.test(hay))return false;
+  if(ALGRP.some(([q,h])=>q.test(T)&&h.test(hay)&&!(/LACTOSE|LEITE/.test(T)&&/LACTASE/.test(hay))))return true;
+  if(!x.livre)return T.length>3&&!/^SULFAS?$/.test(T)&&(' '+hay+' ').includes(' '+T+' ');
+  return T.split(/[^A-Z0-9]+/).some(w=>{if(w.length<3||ALSTOP.has(w))return false;
+    return words.some(h=>h===w||(w.length>4&&h.startsWith(w))||(w.length>5&&w.endsWith('S')&&h===w.slice(0,-1))||(w.length>5&&h.length>5&&lev(w,h,w.length>8?2:1)<=(w.length>8?2:1)))})}
+function allergyFor(id){const L=alergList();if(!L.length)return null;const D=DB[id],hay=alN([D.nome,COMP[id]||'',D.sub||'',...(D.base||[])].join(' ')).replace(/[^A-Z0-9]+/g,' ').trim(),words=hay.split(' ');
+  const x=L.find(x=>alHit(x,hay,words));return x?x.t:null}
+function isAl(t){const x=alergList().find(x=>x.t===t);return !!(x&&x.al)}
 const alW=t=>isAl(t)?'alergia':'intolerância';
 function allergyHits(list=S.list){return list.map(id=>({id,t:allergyFor(id)})).filter(x=>x.t)}
 function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{}}))}catch(e){}}
@@ -1528,15 +1548,22 @@ function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',J
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const basesOf=id=>{const ks=(DB[id]&&DB[id].base)||[id];return [...new Set(ks.flatMap(k=>[k,...(CLS[k]||[])]))]};
+/* v153: duas caixas com a mesma substância (ex.: duas marcas de paracetamol) */
+const SUBNM={aas:'ácido acetilsalicílico (AAS)',smx:'sulfametoxazol',vitd:'vitamina D',b12:'vitamina B12',k2:'vitamina K2',omega3:'ômega 3',calcio:'cálcio',magnesio:'magnésio',potassio:'potássio',saojoao:'erva de São João',floralbach:'floral de Bach',litio:'lítio',codeina:'codeína',fenitoina:'fenitoína'};
+const DUPLEVE=new Set('vitd b12 k2 omega3 calcio magnesio ferro simeticona floralbach'.split(' '));
+function subsOf(id){const D=DB[id];if(!D)return [];const k=(D.base||(D.src?[]:[id])).filter(x=>x!=='insulina');
+  return k.length||!D.sub?k:subOf(id).split('+').map(x=>x.trim().toLowerCase()).filter(x=>x.length>4&&!/nc\/ni|s[oó]dio|glicose|[aá]gua|insulina/.test(x))}
+function mesmaSub(x,y){const b=subsOf(y),k=subsOf(x).find(z=>b.includes(z));if(!k)return null;const n=SUBNM[k]||k;
+  return {a:x,b:y,dup:true,sev:DUPLEVE.has(k)?'leve':'moderada',t:'Os dois têm a mesma substância: '+n,p:'Se não foi combinado com quem receitou, você pode estar tomando dose a mais.',o:'Confirme com o médico ou o farmacêutico se é para usar os dois. Às vezes a receita pede duas caixas para completar a dose.'}}
 function alerts(list=S.list){const out=[],seen=new Set();
-  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const x=list[i],y=list[j];
-    basesOf(x).forEach(bx=>basesOf(y).forEach(by=>INTER.forEach(t=>{let o=null;if(t.a===bx&&t.b===by)o={...t,a:x,b:y};else if(t.a===by&&t.b===bx)o={...t,a:y,b:x};
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const x=list[i],y=list[j],dup=mesmaSub(x,y);if(dup)out.push(dup);
+    basesOf(x).forEach(bx=>basesOf(y).forEach(by=>INTER.forEach(t=>{let o=null;if(dup&&t.a===t.b)return;if(t.a===bx&&t.b===by)o={...t,a:x,b:y};else if(t.a===by&&t.b===bx)o={...t,a:y,b:x};
       if(o){const k=o.a+'|'+o.b+'|'+o.t;if(!seen.has(k)){seen.add(k);out.push(o)}}})))}
   /* regra geral (gen) só aparece quando não há outra mais específica para o mesmo par */
   const pk=o=>[o.a,o.b].sort().join('|'),spec=new Set(out.filter(o=>!o.gen).map(pk));
   return out.filter(o=>!o.gen||!spec.has(pk(o))).sort((x,y)=>SEVORD[x.sev]-SEVORD[y.sev])}
 function interWith(id){return alerts([...S.list.filter(x=>x!==id),id]).filter(a=>a.a===id||a.b===id)}
-const unkOf=id=>DB[id]&&(DB[id].src==='manual'||DB[id].src==='backup'||((DB[id].src==='cmed'||DB[id].src==='wepill')&&!DB[id].base));
+const unkOf=id=>DB[id]&&(DB[id].src==='manual'||DB[id].src==='backup'||((DB[id].src==='cmed'||DB[id].src==='wepill'||DB[id].src==='supl')&&!DB[id].base));
 /* itens fora da base revisada: dizer o que falta e dar caminhos (bula, farmacêutico) */
 const subOf=id=>{const D=DB[id];return D&&D.sub?D.sub.replace(/\b(fumarato|dipropionato|cloridrato|maleato|succinato|besilato|sódic[oa]|potássic[oa]|di-hidratad[oa]|mono-hidratad[oa]|de)\b/gi,' ').replace(/\s+/g,' ').replace(/ ?\+ ?/g,' + ').trim():''};
 function pharmaText(){const L=S.list.map(id=>{const D=DB[id],sb=subOf(id);return '• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':'')+(unkOf(id)?' *':'')});
@@ -1554,7 +1581,10 @@ function unkCard(){const u=S.list.filter(unkOf);if(!u.length)return '';
   <div class="acts"><a class="btn ghost sm tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Farmacêutico</a><button class="btn ghost sm tap" data-report="1">${IC_DOC} Relatório</button></div></div>`}
 function flagFor(id){if(allergyFor(id))return 'alergia';const a=alerts().filter(i=>i.a===id||i.b===id);return a.length?a[0].sev:null}
 function alarm(key){const [id,i]=key.split('#');if(!S.alarms[key])S.alarms[key]={on:true,time:DB[id].horas[+i],days:[1,1,1,1,1,1,1],sound:'suave',snooze:10,insist:true};return S.alarms[key]}
-function doses(){const d=[];S.list.forEach(id=>DB[id].horas.forEach((h,i)=>{const key=id+'#'+i;d.push({id,key,h:alarm(key).time})}));return d.sort((a,b)=>a.h.localeCompare(b.h))}
+/* v153: só as doses dos dias marcados no alarme (remédio semanal não aparece todo dia). Dose já marcada hoje continua visível. */
+function dosesAll(){const d=[];S.list.forEach(id=>DB[id].horas.forEach((h,i)=>{const key=id+'#'+i,A=alarm(key);d.push({id,key,h:A.time,days:A.days})}));return d.sort((a,b)=>a.h.localeCompare(b.h))}
+function doses(dow=new Date().getDay(),tk=dow===new Date().getDay()){return dosesAll().filter(x=>x.days[dow]||(tk&&S.taken[x.key]))}
+const diasTxt=x=>x.days.every(Boolean)?'':' ('+daysLabel(x.days)+')';
 const cls=id=>'c-'+DB[id].cat;
 function pillic(id){return `<div class="pillic ${cls(id)}">${IC[CAT[DB[id].cat].icon]}${photos[id]?`<img src="${photos[id]}" alt="">`:''}</div>`}
 const mins=h=>{const [a,b]=h.split(':').map(Number);return a*60+b};
@@ -1570,7 +1600,7 @@ function renderWeek(){const today=new Date(),dow=today.getDay(),L=['D','S','T','
     <small>${l}</small><b>${dt.getDate()}</b><i class="${st}"></i></button>`}).join('')}</div>`;
   $('#week').style.display=S.tab==='equipe'?'none':''; /* v52: sem semana na Equipe */
   $('#phone').classList.toggle('big',S.big===true||+S.big>0)}
-function alertCount(){return alerts().filter(a=>a.sev!=='leve').length+S.list.filter(needsAlert).sort((a,b)=>outOf(b)-outOf(a)).length}
+function alertCount(){return allergyHits().length+alerts().filter(a=>a.sev!=='leve').length+S.list.filter(needsAlert).sort((a,b)=>outOf(b)-outOf(a)).length}
 function renderDock(){renderWeek();
   const n=alertCount();
   $('#dock').innerHTML=TABS.map(t=>t.id==='add'?`<button class="fab" id="fab" aria-label="Adicionar remédio">${IC.plus}</button>`:
@@ -1594,7 +1624,7 @@ function vHoje(){
   const dt=new Date();dt.setDate(dt.getDate()-dow+sel);const dname=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'});
   const hd=past?S.hist[dkey(dt)]:null;
   const tk=k=>isToday?!!S.taken[k]:past?!!(hd&&hd.taken[k]):false;
-  const d=past?(hd?hd.doses:[]):doses(),done=d.filter(x=>tk(x.key)).length,pct=d.length?done/d.length:0,C=2*Math.PI*50;
+  const d=past?(hd?hd.doses:[]):doses(sel),done=d.filter(x=>tk(x.key)).length,pct=d.length?done/d.length:0,C=2*Math.PI*50;
   const nm=nowMin();const late=isToday?d.find(x=>!tk(x.key)&&mins(x.h)<=nm-15):null;const next=isToday?(late||d.find(x=>!tk(x.key)&&mins(x.h)>=nm)||d.find(x=>!tk(x.key))):null;
   const diff=next?((mins(next.h)-nm+1440)%1440):0,ago=late?nm-mins(late.h):0;
   const cd=late?`atrasada há ${ago<60?ago+' min':Math.floor(ago/60)+'h '+String(ago%60).padStart(2,'0')+'min'}`:next?(diff<60?`em ${diff} min`:`em ${Math.floor(diff/60)}h ${String(diff%60).padStart(2,'0')}min`):'';
@@ -1613,11 +1643,12 @@ function vHoje(){
     <div class="next">${next?`<span class="eyebrow"${late?' style="color:var(--rose-ink)"':''}>${late?'Dose atrasada':'Próxima dose'}</span><button class="nm nmlink tap" data-item="${next.id}" aria-label="Ver e editar ${esc(DB[next.id].nome)}">${DB[next.id].nome} <span style="font-weight:400;color:var(--ink-2)">${DB[next.id].dose}</span><span class="nmpen">${IC.pen}</span></button>
       <span class="countdown"${late?' style="color:var(--rose-ink)"':''}>${next.h} · ${cd}</span><div class="nextacts"><button class="btn primary sm tap" data-takenext="${next.key}">${IC.check} Tomar agora</button><button class="iconbtn tap" data-ring="${next.key}" aria-label="Testar o alarme desta dose">${IC.bell}</button></div>`
       :isToday&&!S.list.length?`<span class="eyebrow">Comece por aqui</span><span class="nm">Adicione seu primeiro remédio</span><div class="nextacts"><button class="btn primary sm tap" onclick="document.getElementById('fab').click()">${IC.plus} Adicionar</button></div>`
+      :isToday&&!d.length?`<span class="eyebrow">Dia livre</span><span class="nm">Nenhuma dose programada para hoje</span>`
       :isToday?`<span class="eyebrow">Tudo certo</span><span class="nm">Você tomou todas as doses de hoje</span>`
       :past?(!hd?`<span class="eyebrow">Resumo do dia</span><span class="nm">Sem registro neste dia</span><span class="sub" style="font-size:13px">O WePill guarda o histórico a partir do dia em que você começou a usar.</span>`
         :!d.length?`<span class="eyebrow">Resumo do dia</span><span class="nm">Nenhuma dose neste dia</span>`
         :`<span class="eyebrow">Resumo do dia</span><span class="nm">${done===d.length?'Todas as doses tomadas':(d.length-done)+(d.length-done>1?' doses sem marcar':' dose sem marcar')}</span>${done===d.length?'':`<span class="sub" style="font-size:13px">${esc(d.filter(x=>!tk(x.key)).map(x=>x.nome+' '+x.h).join(', '))}</span>`}`)
-      :`<span class="eyebrow">Dia planejado</span><span class="nm">${d.length} doses programadas</span><span class="sub" style="font-size:13px">Com os mesmos horários de hoje</span>`}</div>
+      :`<span class="eyebrow">Dia planejado</span><span class="nm">${d.length} doses programadas</span><span class="sub" style="font-size:13px">Pelos dias marcados em cada alarme</span>`}</div>
   </div>
   <h2>Seus turnos</h2>
   <div class="periods stagger">${PERIODS.map(P=>{const ds=d.filter(x=>mins(x.h)>=P.de&&mins(x.h)<P.ate),dn=ds.filter(x=>tk(x.key)).length,nx=ds.find(x=>!tk(x.key));const isNow=isToday&&nm>=P.de&&nm<P.ate;
@@ -1684,15 +1715,15 @@ function outCard(id){const D=DB[id],nx=D.horas.map((h,i)=>alarm(id+'#'+i).time).
 function aSum(html,sum,key){const i=html.indexOf('</h3>')+5,j=html.lastIndexOf('</div>');
   return html.slice(0,i).replace('class="alert ',`data-akey="${key}" tabindex="0" role="button" aria-expanded="${S.aopen===key}" class="alert cmp ${S.aopen===key?'open ':''}`)+`<p class="asum">${sum}</p><span class="achev" aria-hidden="true">${sv('<path d="M6 9l6 6 6-6"/>',2.4)}</span><div class="amore">`+html.slice(i,j)+'</div></div>'}
 function vAlertas(){const al=alerts(),ah=allergyHits(),low=S.list.filter(id=>needsAlert(id)&&!outOf(id)),out=S.list.filter(id=>needsAlert(id)&&outOf(id)),rf=[...out,...low],f=S.afilter;
-  const chs=[];const F=[['todos','Todos',al.length+rf.length],['interacao',al.length===1?'Combinação':'Combinações',al.length],['repor','Reposição',rf.length]];
+  const chs=[];const F=[['todos','Todos',ah.length+al.length+rf.length],['interacao',al.length===1?'Combinação':'Combinações',al.length],['repor','Reposição',rf.length]];
   const nx=id=>DB[id].horas.map((h,i)=>alarm(id+'#'+i).time).sort()[0];
   const R=f==='todos'||f==='repor',I=f==='todos'||f==='interacao',U=S.list.filter(unkOf);
-  const cards=[...(R?out.map(id=>aSum(outCard(id),`Acabou a caixa${nx(id)?' · próximo horário '+nx(id):''}`,'o'+id)):[]),
+  const cards=[...(f==='todos'?ah.map(h=>aSum(allergyCard(h),`Você informou ${alW(h.t)} a ${esc(h.t)}`,'g'+h.id)):[]),...(R?out.map(id=>aSum(outCard(id),`Acabou a caixa${nx(id)?' · próximo horário '+nx(id):''}`,'o'+id)):[]),
     ...(R?low.map(id=>aSum(refillCard(id),`Restam ${stock(id)} de ${BOX[id]} · cerca de ${daysLeft(id)} dias`,'r'+id)):[]),
     ...(I?al.map(a=>aSum(alertCard(a,S.fresh&&(a.a===S.fresh||a.b===S.fresh)),a.t,'a'+a.a+'-'+a.b)):[]),
     ...(f==='todos'||f==='alterada'?chs.map(changeCard):[]),
     ...(I&&U.length?[aSum(unkCard(),'Entra na checagem de combinações em breve','unk')]:[])];
-  return `<div><h1>Alertas</h1><p class="sub">Combinações e reposições da sua lista. Toque em um aviso para ver tudo.</p></div>
+  return `<div><h1>Alertas</h1><p class="sub">Alergias, combinações e reposições da sua lista. Toque em um aviso para ver tudo.</p></div>
   <div class="afilter glass">${F.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-afilter="${k}"><b class="num">${n}</b>${l}${k==='repor'&&n?`<i class="ping" aria-hidden="true">${sv('<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',2.2)}</i>`:''}</button>`).join('')}</div>
   <div class="list alist stagger">${cards.join('')||`<div class="glass" style="padding:20px;text-align:center">Nada por aqui. Tudo certo nesta categoria.</div>`}</div>
   <p class="disclaimer">Os alertas informam, não substituem a orientação de quem receitou. Nunca pare ou mude um remédio por conta própria.</p>`}
@@ -1958,7 +1989,7 @@ function sheetPeriod(pid){const P=PERIODS.find(x=>x.id===pid),dow=new Date().get
     return `<div class="phead p-${P.id}">${P.svg}<div><h1>${P.nome}</h1><span class="sub">${!hd?'Sem registro neste dia':hl.length?hl.filter(x=>hd.taken[x.key]).length+' de '+hl.length+' doses tomadas':'Nenhuma dose neste turno'}</span></div></div>
     <div class="list">${hl.map(x=>`<div class="dose glass ${hd.taken[x.key]?'done':''}"><div class="info"><b>${esc(x.nome)} ${esc(x.dose)}</b><div class="meta"><span>${x.h} · ${hd.taken[x.key]?'tomada':'sem marcar'}</span></div></div></div>`).join('')}</div>
     <button class="btn ghost block tap" data-close>Fechar</button>`}
-  const d=doses().filter(x=>mins(x.h)>=P.de&&mins(x.h)<P.ate),dn=d.filter(x=>S.taken[x.key]).length;
+  const d=doses(sel).filter(x=>mins(x.h)>=P.de&&mins(x.h)<P.ate),dn=d.filter(x=>S.taken[x.key]).length;
   return `<div class="phead p-${P.id}">${P.svg}<div><h1>${P.nome}</h1><span class="sub">${d.length?dn+' de '+d.length+' doses tomadas':'Nenhuma dose neste turno'}</span></div></div>
   <div class="list stagger">${d.map(doseRow).join('')||'<p class="sub">Aproveite: nada para tomar neste turno.</p>'}</div>
   <button class="btn ghost block tap" data-close>Fechar</button>`}
@@ -2143,8 +2174,16 @@ function sheetAdd(){return `<h1>Adicionar à lista</h1>
 let CMED=null,CMEDP=null,CMEDERR=false;
 const nrm=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
 const tc=x=>String(x).toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
+/* v153: a lista da Anvisa repete alguns códigos em remédios diferentes. d.ean = qual usar; d.amb = os que a pessoa precisa escolher. */
+const eanSub=s=>s.replace(/\([^)]*\)/g,' ').replace(/\b(CLORIDRATO|DICLORIDRATO|BESILATO|MALEATO|FUMARATO|HEMIFUMARATO|SUCCINATO|BISSULFATO|MESILATO|TARTARATO|ACETATO|FOSFATO|SULFATO|CLAVULANATO|SODIC[OA]|POTASSIC[OA]|CALCIC[OA]|SODIO|MAGNESIO|ANIDR[OA]|\w*-?H?IDRATAD[OA]|DE)\b/g,' ').split('+').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+function eanFix(d){d.amb={};Object.keys(d.ean).forEach(c=>{const L=d.ean[c];if(L.length===1){d.ean[c]=L[0];return}
+  const r=L.filter(([i])=>d.p[i].s!=='NC/NI'),U=r.length?r:L,m=new Map();U.forEach(x=>{const k=[...new Set(eanSub(d.p[x[0]].s))].sort().join('+');m.set(k,x)});
+  d.ean[c]=U[U.length-1];if(m.size>1)d.amb[c]=[...m.values()]})}
+const eanOpts=code=>(CMED&&CMED.amb[code])||[];
+const eanBtns=(code,at,cl)=>eanOpts(code).map(([i,j])=>{const p=CMED.p[i];return `<button class="btn ghost ${cl} tap" style="height:auto;white-space:normal" data-${at}="${i}:${j}">${esc(tc(p[0]))} · ${esc(p[1].toLowerCase())}</button>`}).join('');
+let CAMPICK=null;
 function loadCmed(){if(CMED)return Promise.resolve(CMED);if(CMEDP)return CMEDP;
-  CMEDP=fetch('cmed.json').then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(d=>{d.ean={};d.p.forEach((p,i)=>{p.k=nrm(p[0]);p.s=nrm(p[1]);p[2].forEach((a,j)=>{if(a[1])d.ean[a[1]]=[i,j]})});CMED=d;CMEDERR=false;return d})
+  CMEDP=fetch('cmed.json').then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(d=>{d.ean={};d.p.forEach((p,i)=>{p.k=nrm(p[0]);p.s=nrm(p[1]);p[2].forEach((a,j)=>{if(a[1])(d.ean[a[1]]=d.ean[a[1]]||[]).push([i,j])})});eanFix(d);CMED=d;CMEDERR=false;return d})
     .catch(e=>{CMEDP=null;CMEDERR=true;throw e});return CMEDP}
 const BASEMAP=SUBS;
 /* itens já guardados: recalcula as substâncias com a base nova */
@@ -2155,8 +2194,8 @@ function doseOf(ap){let s=ap.replace(/\((\d[\d.,]*(?:\s*\+\s*\d[\d.,]*)+)\)\s*/g
 function qtyOf(ap){const m=[...ap.matchAll(/(?:\bX|\bCOM|\bC\/)\s*(\d+)(?!\s*(?:MG|MCG|ML|G|UI|%|\d))/gi)];const n=m.length?+m[m.length-1][1]:0;return n>0&&n<=500?n:0}
 function unitOf(ap){const A=nrm(ap);if(/\bCAP|CAPS/.test(A))return 'cápsulas';if(/\bCOMP|\bCOM\b|\bDRG|COM REV|COM EFERV/.test(A))return '';if(/SOL|SUSP|XPE|GOT|\bML\b|FR\b|AMP/.test(A))return 'doses';return ''}
 function catOf(H){if(/VITAMINA|COLECALCIFEROL|CIANOCOBALAMINA|ASCORBICO|RETINOL|TIAMINA|PIRIDOXINA|FOLICO/.test(H))return 'vitamina';if(/EXTRATO|GINKGO|HYPERICUM|PASSIFLORA|VALERIANA|HEDERA|MIKANIA|AESCULUS|CIMICIFUGA/.test(H))return 'fito';return 'remedio'}
-function cmedItem(i,j){const p=CMED.p[i],a=p[2][j],id='x'+(a[1]||(i+'_'+j));if(DB[id])return id;
-  const sub=p[1]==='NC/NI'?'':p[1],H=nrm(sub||a[0]),base=[...new Set(BASEMAP.filter(([re])=>re.test(H)).map(x=>x[1]))],B=base.length===1?DB[base[0]]:null;
+function cmedItem(i,j){const p=CMED.p[i],a=p[2][j],id0='x'+(a[1]||(i+'_'+j)),sub=p[1]==='NC/NI'?'':p[1],id=CMED.amb[a[1]]&&DB[id0]&&(DB[id0].sub||'')!==sub.toLowerCase()?id0+'_'+i:id0;if(DB[id])return id;
+  const H=nrm(sub||a[0]),base=[...new Set(BASEMAP.filter(([re])=>re.test(H)).map(x=>x[1]))],B=base.length===1?DB[base[0]]:null;
   const db={nome:tc(p[0]),dose:doseOf(a[0]),cat:B?B.cat:catOf(H),qtd:B&&unitOf(a[0])!=='doses'?B.qtd:'Conforme a receita',para:B?B.para:'Confira na bula ou com quem receitou.',como:B?B.como:'Siga a receita e a bula oficial.',evitar:B?B.evitar:'Veja a bula oficial no Bulário da Anvisa.',horas:B?[...B.horas]:['08:00'],por:'',src:'cmed',sub:sub.toLowerCase(),ap:a[0],ean:a[1],base:base.length?base:null};
   const d={db,box:qtyOf(a[0])||30,unit:unitOf(a[0]),comp:(sub||a[0]).toLowerCase()};CUST[id]=d;regCustom(id,d);return id}
 /* v57: busca por palavras + dose, sinônimos, "você quis dizer", suplementos fora da CMED e item manual */
@@ -2220,8 +2259,12 @@ function didYouMean(q){const P=qParse(q);if(!CMED||!P.w.length)return [];
   if(!VOCAB){const m=new Map();const add=w=>{if(w.length>=4&&/^[A-Z]+$/.test(w))m.set(w,(m.get(w)||0)+1)};CMED.p.forEach(p=>{p.k.split(/[^A-Z]+/).forEach(add);p.s.split(/[^A-Z]+/).forEach(add)});SUPL.forEach(x=>x.k.split(' ').forEach(add));VOCAB=[...m]}
   const bad=P.w.find(t=>!CMED.p.some(p=>hasW(p.k+' '+p.s,t))&&!SUPL.some(x=>x.k.includes(t)))||P.w[0];if(bad.length<3)return [];
   const max=bad.length<=5?1:2;return VOCAB.map(([w,c])=>[w,lev(bad,w,max),c]).filter(x=>x[1]<=max).sort((a,b)=>a[1]-b[1]||b[2]-a[2]).slice(0,3).map(x=>P.w.map(t=>t===bad?x[0]:t).join(' ')+(P.n.length?' '+P.n.join(' '):''))}
-function suplItem(i){const x=SUPL[i],id='s'+nrm(x.nome).replace(/[^A-Z0-9]/g,'').toLowerCase();if(DB[id])return id;
-  const db={nome:x.nome,dose:x.dose,cat:x.cat,qtd:'Conforme a orientação ou a embalagem',para:'Confira com seu médico, farmacêutico ou nutricionista.',como:'Siga a orientação de quem indicou e a embalagem.',evitar:'Avise quem cuida de você que usa este produto.',horas:['08:00'],por:'',src:'supl',sub:x.sub,ap:'',ean:'',base:null};
+/* v153: suplementos também entram na checagem de combinações */
+function suplBase(x){const b=keysOf(nrm(x.nome+' '+x.sub));return b.length?b:null}
+const suplId=x=>'s'+nrm(x.nome).replace(/[^A-Z0-9]/g,'').toLowerCase();
+SUPL.forEach(x=>{const d=S.custom[suplId(x)];if(d&&d.db&&d.db.src==='supl')d.db.base=suplBase(x)});
+function suplItem(i){const x=SUPL[i],id=suplId(x);if(DB[id])return id;
+  const db={nome:x.nome,dose:x.dose,cat:x.cat,qtd:'Conforme a orientação ou a embalagem',para:'Confira com seu médico, farmacêutico ou nutricionista.',como:'Siga a orientação de quem indicou e a embalagem.',evitar:'Avise quem cuida de você que usa este produto.',horas:['08:00'],por:'',src:'supl',sub:x.sub,ap:'',ean:'',base:suplBase(x)};
   const d={db,box:30,unit:x.unit,comp:x.sub.toLowerCase()};CUST[id]=d;regCustom(id,d);return id}
 function manualItem(nome,cat){nome=clean(nome);const id='m'+Date.now().toString(36);const P=qParse(nome),dose=P.n.length?P.n[0]+' '+((nrm(nome).match(/\d\s*(MCG|MG|ML|UI|G)\b/)||[,'mg'])[1].toLowerCase()):'';
   const db={nome:tc(nome.replace(/\s*\d.*$/,'').trim()||nome.trim()),dose,cat,qtd:'Conforme a receita',para:'Item adicionado por você.',como:'Siga a orientação de quem receitou ou a embalagem.',evitar:'Confira a bula ou a embalagem.',horas:['08:00'],por:'',src:'manual',sub:'',ap:'',ean:'',base:null};
@@ -2272,7 +2315,7 @@ function sheetItem(id){const D=DB[id],al=alerts().filter(i=>i.a===id||i.b===id);
     <div class="fact"><small>Como costuma ser usado (bula)</small>${D.qtd}. ${D.como}</div>
     <div class="fact"><small>Pontos de atenção (bula)</small>${D.evitar}</div>
   </div>
-  ${al.length?`<h2>Com outros itens da sua lista</h2>${al.map(a=>alertCard(a)).join('')}`:unkOf(id)?unkNote(id):`<div class="todo">${IC.ok}<span>Sem conflitos com os outros itens da sua lista.</span></div>`}
+  ${al.length?`<h2>Com outros itens da sua lista</h2>${al.map(a=>alertCard(a)).join('')}`:unkOf(id)?unkNote(id):`<div class="todo">${IC.ok}<span>${S.list.some(x=>x!==id&&unkOf(x))?`Nenhuma combinação de risco encontrada com os itens já conferidos. Ainda falta checar: ${unkNames(S.list.filter(x=>x!==id&&unkOf(x)))}.`:'Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.'}</span></div>`}
   <p class="holdhint">Para tirar da lista, segure o item na tela Minha lista.</p>`}
 const BULANOME={omega3:'',calcio:'',ferro:'',magnesio:'',k2:'',b12:'',vitd:'',ginkgo:'ginkgo',saojoao:'hypericum',aas:'acido acetilsalicilico',potassio:'cloreto de potassio'};
 function bulaUrl(id){const D=DB[id];let n=D.src==='cmed'?D.nome:(id in BULANOME?BULANOME[id]:D.nome);if(!n)return '';n=n.normalize('NFD').replace(/[̀-ͯ]/g,'');return 'https://consultas.anvisa.gov.br/#/bulario/q/?nomeProduto='+encodeURIComponent(n.toUpperCase())}
@@ -2357,7 +2400,7 @@ function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a
   Object.keys(CAT).forEach(c=>{const ids=S.list.filter(id=>DB[id].cat===c);if(!ids.length)return;sec(CATPL[c]+' ('+ids.length+')');
     ids.forEach(id=>{const D=DB[id];y+=1;txt(D.nome+(D.dose?'  '+D.dose:''),{size:11,bold:true,w:W-2*M-40});const yy=y-(11*.42+.6);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);doc.text(timesOf(id).join(' · '),W-M,yy,{align:'right'});
       txt([D.qtd,D.como].filter(Boolean).join('. '),{size:9.5,col:MUT});if(D.sub)txt('Substância: '+D.sub,{size:9,col:MUT})})});
-  sec('Horários do dia');const byH={};doses().forEach(x=>{const D=DB[x.id];(byH[x.h]=byH[x.h]||[]).push(D.nome+(D.dose?' '+D.dose:''))});
+  sec('Horários do dia');const byH={};dosesAll().forEach(x=>{const D=DB[x.id];(byH[x.h]=byH[x.h]||[]).push(D.nome+(D.dose?' '+D.dose:'')+diasTxt(x))});
   Object.keys(byH).sort().forEach(h=>{nl();doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...G);doc.text(h,M,y);txt(byH[h].join('  ·  '),{x:M+16})});
   const al=alerts();if(al.length){sec('Combinações que merecem atenção');al.forEach(a=>{y+=.5;txt(DB[a.a].nome+' + '+DB[a.b].nome+'  ('+SEVLBL[a.sev]+')',{bold:true});txt(a.t+'. '+a.o,{size:9.5,col:MUT})})}
   const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('Estes itens estão em verificação pelo WePill e ainda não entraram na checagem de combinações. Vale o profissional conferir junto com o resto da lista.',{size:9.5,col:MUT});y+=1;
@@ -2376,7 +2419,7 @@ async function sharePdf(){try{await loadPdf()}catch(e){return toast('Não conseg
 function sheetReport(){const al=alerts();
   return `<h1>Resumo para a consulta</h1><p class="sub" style="margin-top:-6px">Mostre esta tela ou peça para o profissional ler o código.</p>
   <div class="qr">${qr()}</div>
-  <table class="rep bytime">${doses().map(x=>`<tr><td class="hr">${x.h}</td><td><b>${DB[x.id].nome}</b> ${DB[x.id].dose}<br><span class="sub" style="font-size:12px">${CAT[DB[x.id].cat].label}</span></td></tr>`).join('')}</table>
+  <table class="rep bytime">${dosesAll().map(x=>`<tr><td class="hr">${x.h}</td><td><b>${DB[x.id].nome}</b> ${DB[x.id].dose}<br><span class="sub" style="font-size:12px">${CAT[DB[x.id].cat].label}${diasTxt(x)}</span></td></tr>`).join('')}</table>
   ${al.length?`<p class="sub" style="font-size:13px">${al.length} ${al.length===1?'alerta registrado':'alertas registrados'}: ${al.map(a=>DB[a.a].nome+' + '+DB[a.b].nome).join('; ')}.</p>`:''}
   <button class="btn primary block tap" data-close>Pronto</button>`}
 function qr(){let s='',seed=S.list.join('').length*7+3;const n=13,c=8;
@@ -2474,6 +2517,7 @@ function schMove(id,T){const ks=Object.keys(S.alarms).filter(k=>k.split('#')[0]=
   par.forEach(([a,b])=>{if(old[a].tk){S.taken[id+'#'+b]=true;if(old[a].at)S.takenAt[id+'#'+b]=old[a].at}})}
 function sheetSched(id){const D=DB[id],n=D.horas.length;SCH={id,n:FREQ.some(f=>f[0]===n)?n:1,first:[...D.horas].sort()[0]||'08:00'};
   return `<h1>Quando tomar?</h1><p class="sub" style="margin:-6px 0 14px">${esc(D.nome)} ${esc(D.dose||'')}</p>
+  ${allergyFor(id)?allergyCard({id,t:allergyFor(id)}):''}${S.list.includes(id)?'':interWith(id).filter(a=>a.sev!=='leve').slice(0,3).map(a=>`<div class="todo">${IC.shield}<span><b>${SEVLBL[a.sev]} com ${esc(DB[a.a===id?a.b:a.a].nome)}:</b> ${esc(a.t)}.</span></div>`).join('')}
   <p class="slbl">Quantas vezes ao dia</p><div class="sfreq">${FREQ.map(f=>`<button class="sopt tap ${f[0]===SCH.n?'on':''}" data-sfreq="${f[0]}"><b>${f[1]}</b>${f[2]?`<small>${f[2]}</small>`:''}</button>`).join('')}</div>
   <p class="slbl">Primeiro horário</p><div class="timebox" style="padding:10px"><input type="time" id="sfirst" class="timebig" aria-label="Primeiro horário" value="${SCH.first}"></div>
   <p class="slbl">Seus horários</p><p class="sub" style="font-size:13px;margin:-4px 2px 8px">Toque num horário para mudar, se não for hora exata.</p><div class="sprev" id="sprev">${schPrev()}</div>
@@ -2528,7 +2572,8 @@ function gotCode(code){camDone=true;const photo=camFreeze();stopCam();$('#cam').
   $('#camhint').innerHTML='';const P=$('#campanel');P.innerHTML=camSteps(L,1);
   setTimeout(()=>{P.innerHTML=camSteps(L,2)},450);
   setTimeout(()=>{if(id){P.innerHTML=camSteps(L,3);return setTimeout(()=>camResult(id,`Base de demonstração · código ${code}`,photo),300)}
-    loadCmed().then(d=>{const h=d.ean[code];if(!h)return extraByCode(code).then(r=>{if(!r)return camNotFound(code,false,photo);P.innerHTML=camSteps(L,3);setTimeout(()=>camResult(extraItem(r),`Base WePill · código ${code}`,photo),300)});const cid=cmedItem(h[0],h[1]);P.innerHTML=camSteps(L,3);setTimeout(()=>camResult(cid,`Lista Anvisa (CMED) · código ${code}`,photo),300)},()=>camNotFound(code,true))},950)}
+    loadCmed().then(d=>{const h=d.ean[code];if(!h)return extraByCode(code).then(r=>{if(!r)return camNotFound(code,false,photo);P.innerHTML=camSteps(L,3);setTimeout(()=>camResult(extraItem(r),`Base WePill · código ${code}`,photo),300)});if(eanOpts(code).length)return camPick(code,photo);const cid=cmedItem(h[0],h[1]);P.innerHTML=camSteps(L,3);setTimeout(()=>camResult(cid,`Lista Anvisa (CMED) · código ${code}`,photo),300)},()=>camNotFound(code,true))},950)}
+function camPick(code,photo){CAMPICK={code,photo};$('#campanel').innerHTML=`<div class="who"><div class="pillic" style="--c:var(--lav);--ci:var(--lav-ink)">${IC.barcode}</div><div><b>Qual destes está na sua caixa?</b><span class="src">Este código aparece em mais de um remédio na lista da Anvisa</span></div></div><div style="display:grid;gap:8px;max-height:40vh;overflow:auto">${eanBtns(code,'campick','block')}</div><div class="row"><button class="btn ghost tap" data-camagain="1">Ler outro</button><button class="btn ghost tap" data-camtype="1">Nenhum destes</button></div>`}
 function camNotFound(code,off,photo){const br=/^789|^790/.test(code);
   if(off){$('#campanel').innerHTML=`<div class="who"><div class="pillic" style="--c:var(--lav);--ci:var(--lav-ink)">${IC.barcode}</div><div><b>Código lido</b><span class="src">${esc(code)}${br?' · produto brasileiro':''}</span></div></div>
   <div class="chk warn">${IC.shield}<span>Sem conexão com a lista da Anvisa agora. Tente de novo em instantes.</span></div>
@@ -2602,7 +2647,7 @@ async function readPhotoNew(url){const sc=$('#scan');if(!sc)return;const alive=(
   loadCmed().catch(()=>{});
   const code=await photoBarcode(c);
   if(PEND&&!PEND.front&&Date.now()-PEND.t<30*60e3)PEND.front=url;
-  if(code){let id=EAN[code];if(!id){try{const d=await loadCmed();const h=d.ean[code];if(h)id=cmedItem(h[0],h[1])}catch(e){}}
+  if(code){let id=EAN[code];if(!id){try{const d=await loadCmed();if(eanOpts(code).length&&alive()){end();set('Qual destes está na sua caixa?','O código '+code+' aparece em mais de um remédio');if(ACTS)ACTS.innerHTML=eanBtns(code,'cma','sm');return}const h=d.ean[code];if(h)id=cmedItem(h[0],h[1])}catch(e){}}
     if(!id){const r=await extraByCode(code).catch(()=>null);if(r)id=extraItem(r);else if(!PEND||PEND.code!==code){PEND={code,t:Date.now(),front:url};pedirRemedio({codigo:code})}}
     if(id&&alive()){photos[id]=url;end();set('Encontrei: '+DB[id].nome+(DB[id].dose?' '+DB[id].dose:''),'Pelo código de barras '+code);
       if(ACTS)ACTS.innerHTML=`<button class="btn primary sm tap" data-confirm="${id}">Adicionar</button>`;return}}
@@ -2626,6 +2671,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.camdemo){if(camDone)return;stopCam();const pick=['potassio','ibuprofeno','ginkgo','vitd'].find(x=>!S.list.includes(x))||'vitd';return gotCode(EANOF(pick))}
   if(ds.camsnap)return camSnap();
   if(ds.camtorch)return camTorchToggle();
+  if(ds.campick){const [i,j]=ds.campick.split(':').map(Number),c=CAMPICK||{};return camResult(cmedItem(i,j),`Lista Anvisa (CMED) · código ${c.code||''}`,c.photo)}
   if(ds.camadd){closeCam();return addItem(ds.camadd)}
   if(ds.camtype){closeCam();openSheet(sheetAdd());setTimeout(()=>{const q=$('#q');if(q)q.focus()},350);return}
   if(t.id==='scrim'||ds.close!==undefined)return closeSheet();
@@ -2713,7 +2759,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.confirm)return addItem(ds.confirm);
   if(ds.gal){if($('#cam').classList.contains('on')){closeCam();openSheet(sheetAdd())}photoTarget=ds.gal;return $('#filegal').click()}
   if(ds.photo){if($('#cam').classList.contains('on')){closeCam();openSheet(sheetAdd())}photoTarget=ds.photo;return $('#file').click()}
-  if(ds.remove){const id=ds.remove;S.list=S.list.filter(x=>x!==id);if(S.custom[id])delete S.custom[id];save();closeSheet();renderDock();render();return toast(`${DB[id].nome} saiu da sua lista.`)}
+  if(ds.remove){const id=ds.remove;S.list=S.list.filter(x=>x!==id);if(S.custom[id]){CUST[id]=S.custom[id];delete S.custom[id]}save();closeSheet();renderDock();render();return toast(`${DB[id].nome} saiu da sua lista.`)}
   if(ds.parea){S.parea=ds.parea;return $('#perto').classList.contains('on')?refreshPerto():refresh()}
   if(ds.perto!==undefined)return openPerto();
   if(ds.locask!==undefined)return askLoc();
@@ -2950,11 +2996,15 @@ async function famLoad(){if(!FAM.user)return;const sb=SB;planSync();
 function famRestore(mine){FAM.restoreChecked=true;if(S.list.length||!mine.length)return;let n=0;
   mine.forEach(r=>{const dd=r.dados||{},id=String(r.item_id).replace(/[^\w-]/g,'').slice(0,64);if(!id)return;const horas=(Array.isArray(dd.horas)?dd.horas:[]).filter(h=>/^\d{2}:\d{2}$/.test(h));
     if(!DB[id]){const nome=clean(dd.nome)||'Item';const d={db:{nome,dose:clean(dd.dose),cat:CAT[dd.cat]?dd.cat:'remedio',qtd:'Conforme a receita',para:'Item restaurado da sua cópia de segurança.',como:'Siga a orientação de quem receitou.',evitar:'Confira a bula ou a embalagem.',horas:horas.length?horas:['08:00'],por:'',src:'backup',sub:'',ap:'',ean:'',base:null},box:30,unit:'',comp:nome.toLowerCase()};S.custom[id]=d;regCustom(id,d)}
-    if(horas.length){DB[id].horas=[...horas];S.horasOv[id]=[...horas]}if(!S.list.includes(id)){S.list.push(id);n++}});
+    if(horas.length){DB[id].horas=[...horas];S.horasOv[id]=[...horas];if(Array.isArray(dd.dias)&&horas.length===dd.horas.length)horas.forEach((h,i)=>{if(diasOk(dd.dias[i])){const A=alarm(id+'#'+i);A.time=h;A.days=dd.dias[i].map(x=>x?1:0)}})}if(!S.list.includes(id)){S.list.push(id);n++}});
   if(n){save();renderDock();render();toast(`Sua lista foi restaurada da cópia de segurança: ${n} ${n>1?'itens':'item'}.`)}}
 /* doses esperadas pelos horários da lista, mesmo se a pessoa ainda não abriu o app hoje */
-function famExpand(uid){const L=FAM.doses[uid]=FAM.doses[uid]||[],day=new Date();day.setHours(0,0,0,0);
-  (FAM.itens[uid]||[]).forEach(it=>((it.dados&&it.dados.horas)||[]).forEach(h=>{const [a,b]=String(h).split(':').map(Number);if(isNaN(a))return;const t=new Date(day);t.setHours(a,b||0,0,0);
+const diasOk=x=>Array.isArray(x)&&x.length===7;
+function famExpand(uid){const day=new Date();day.setHours(0,0,0,0);const dw=day.getDay();
+  /* v153: dose de um dia desligado no alarme não é cobrada (inclusive as que versões antigas enviaram) */
+  const off=(it,h)=>{const i=((it.dados&&it.dados.horas)||[]).map((x,k)=>x===h?k:-1).filter(k=>k>=0),D=(it.dados&&it.dados.dias)||[];return i.length>0&&i.every(k=>diasOk(D[k])&&!D[k][dw])};
+  const L=FAM.doses[uid]=(FAM.doses[uid]||[]).filter(d=>{if(d.status==='tomada')return true;const it=(FAM.itens[uid]||[]).find(x=>x.item_id===d.item_id);return !it||!off(it,new Date(d.previsto_para).toTimeString().slice(0,5))});
+  (FAM.itens[uid]||[]).forEach(it=>((it.dados&&it.dados.horas)||[]).forEach(h=>{const [a,b]=String(h).split(':').map(Number);if(isNaN(a)||off(it,h))return;const t=new Date(day);t.setHours(a,b||0,0,0);
     if(!L.some(d=>d.item_id===it.item_id&&+new Date(d.previsto_para)===+t))L.push({user_id:uid,item_id:it.item_id,previsto_para:t.toISOString(),status:'pendente',virtual:true})}));
   L.sort((x,y)=>new Date(x.previsto_para)-new Date(y.previsto_para))}
 function famSub(){if(FAM.ch||!FAM.fid)return;FAM.ch=SB.channel('fam-'+FAM.fid).on('postgres_changes',{event:'*',schema:'public',table:'doses'},p=>{const r=p.new||{};if(!FAM.membros.some(m=>m.user_id===r.user_id))return;
@@ -2966,7 +3016,7 @@ function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();
 /* envia minha lista e as doses de hoje (chamado depois de cada save) */
 let famT=null;function famSyncSoon(){if(!FAM.user)return;clearTimeout(famT);famT=setTimeout(famSync,1500)}
 async function famSync(){if(!FAM.user||!SB)return;dayCheck();if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
-  try{const rows=S.list.filter(id=>DB[id]).map(id=>({user_id:uid,item_id:id,ativo:true,atualizado_em:new Date().toISOString(),dados:{nome:DB[id].nome,dose:DB[id].dose||'',cat:DB[id].cat||'',horas:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).time)}}));
+  try{const rows=S.list.filter(id=>DB[id]).map(id=>({user_id:uid,item_id:id,ativo:true,atualizado_em:new Date().toISOString(),dados:{nome:DB[id].nome,dose:DB[id].dose||'',cat:DB[id].cat||'',horas:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).time),dias:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).days.map(x=>x?1:0))}}));
     if(rows.length)await SB.from('itens').upsert(rows);
     const {data:mine}=await SB.from('itens').select('item_id').eq('user_id',uid).eq('ativo',true);const gone=(mine||[]).map(r=>r.item_id).filter(x=>!S.list.includes(x));if(gone.length)await SB.from('itens').update({ativo:false}).eq('user_id',uid).in('item_id',gone);
     const now=new Date(),day=new Date();day.setHours(0,0,0,0);
