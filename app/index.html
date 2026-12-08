@@ -1097,7 +1097,7 @@ nav.dock{background:var(--glass-2)}
 .vc-link{display:block;margin:6px auto 0;background:none;border:0;color:var(--accent-ink,var(--accent));font:inherit;font-weight:700;font-size:15px;padding:10px 14px;cursor:pointer}
 /* v140: consultas */
 .csec{display:block;margin:12px 4px 6px}
-.crow.cons{align-items:center}.cdate{width:46px;flex:none;border-radius:14px;background:var(--mint);color:var(--mint-ink);text-align:center;padding:5px 0;line-height:1.05}.cdate small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em}.cdate b{font-family:var(--font-display);font-size:19px}
+.cpast{margin-top:2px}.cpast summary{list-style:none;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink-2);padding:8px 2px}.cpast summary::-webkit-details-marker{display:none}.cpast .crow{opacity:.75}.crow.cons{align-items:center}.cdate{width:46px;flex:none;border-radius:14px;background:var(--mint);color:var(--mint-ink);text-align:center;padding:5px 0;line-height:1.05}.cdate small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em}.cdate b{font-family:var(--font-display);font-size:19px}
 .cesp{font-style:normal;font-weight:600;color:var(--ink-2)}
 .cbell{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-style:normal;font-size:12px;font-weight:700;color:var(--mint-ink);background:var(--mint);padding:1px 8px 1px 6px;border-radius:99px}.cbell svg{width:12px;height:12px}
 .cbtns{display:flex;gap:8px;padding:10px 0 8px}.clist+h2{margin-top:6px!important}.cbtns .btn{flex:1;justify-content:center}.cbtns .btn svg{width:17px;height:17px}
@@ -1765,9 +1765,14 @@ function canAddCons(){return isPrem()||consFut().length<CONS_FREE}
 function consRow(c){const d=consAt(c),av=consAvisos(c);
   return `<button class="crow cons tap" data-cons="${c.id}"><span class="cdate"><small>${CONS_MES[d.getMonth()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></span>
   <div class="info"><b>${esc(c.medico||'Consulta')}${c.area?`<i class="cesp"> | ${esc(c.area)}</i>`:''}</b><span>${CONS_SEM[d.getDay()]} · ${esc(c.hora)}${c.local?' · '+esc(c.local):''}</span>${av.length?`<em class="cbell">${IC.bell}Aviso ${c.d1!==false?'1 dia antes':'2 h antes'}</em>`:''}</div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`}
+/* v152: consultas que já passaram continuam visíveis por 7 dias (antes sumiam 3 h depois do horário, mesmo se a pessoa quisesse remarcar) */
+const consPast=()=>(S.consultas||[]).filter(c=>c&&c.data&&!consFut().includes(c)&&consAt(c).getTime()>Date.now()-7*864e5).sort((a,b)=>consAt(b)-consAt(a));
+function consPastBlock(){const ps=consPast();if(!ps.length)return '';
+  return `<details class="cpast"><summary class="tap">Já passaram (${ps.length}) · toque para remarcar</summary>${ps.map(consRow).join('')}</details>`}
 function vConsultas(){const cs=consFut();
   return `<h2 style="margin:0">Próximas consultas</h2>
   <div class="glass clist">${cs.map(consRow).join('')||'<p class="sub" style="padding:12px 2px 4px;margin:0">Tire uma foto da guia: o WePill preenche a data e a hora e avisa 1 dia antes.</p>'}
+  ${consPastBlock()}
   <div class="cbtns"><button class="btn primary sm tap" data-consfoto>${IC.cam} Foto da guia</button><button class="btn ghost sm tap" data-consnova>${IC.pen} Digitar</button></div></div>`}
 function sheetConsLimit(){trk('limite');return `<h1>Lembrete de consultas</h1><p class="sub">No plano Grátis você agenda ${CONS_FREE} consulta por vez, com aviso 1 dia antes e 2 horas antes.</p><p class="sub">Com o <b>WePill Premium</b> ou o <b>Família</b>, as consultas não têm limite, junto com remédios sem limite e o relatório em PDF.</p><button class="btn primary block tap" data-goplanos>Ver os planos</button><button class="btn ghost block tap" data-close>Agora não</button>`}
 let CONSD=null; /* rascunho da consulta (lida da foto ou digitada) */
