@@ -1558,7 +1558,7 @@ function allergyFor(id){const L=alergList();if(!L.length)return null;const D=DB[
 function isAl(t){const x=alergList().find(x=>x.t===t);return !!(x&&x.al)}
 const alW=t=>isAl(t)?'alergia':'intolerância';
 function allergyHits(list=S.list){return list.map(id=>({id,t:allergyFor(id)})).filter(x=>x.t)}
-function save(){try{pushSoon()}catch(e){}try{fotoSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,deb:S.deb,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{}}))}catch(e){}}
+function save(){try{pushSoon()}catch(e){}try{fotoSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,deb:S.deb,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{},famOwner:S.famOwner||null}))}catch(e){}}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2723,7 +2723,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.igstep){IG.step=Math.max(0,Math.min(IG_STEPS.length-1,IG.step+(+ds.igstep)));$('#sheetBody').innerHTML=sheetInstalarIOS();$('#sheetBody').scrollTop=0;igArrow(IG.step===0);return}
   if(ds.copyinv){const c=ds.copyinv;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{t.textContent='Código copiado ✓'},()=>{t.textContent='Anote o código: '+famFmt(c)});return}
   if(ds.pasteinv!==undefined){navigator.clipboard.readText().then(x=>{const c=String(x||'').replace(/[^0-9]/g,'').slice(0,6);const i=$('#faminv');if(i&&c.length===6){i.value=famFmt(c);toast('Código colado.')}else toast('Não achei um código de 6 números copiado.')}).catch(()=>toast('Não deu para colar. Digite o código.'));return}
-  if(ds.wipe!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para apagar tudo';return}S.wiping=1;Promise.allSettled([pushOff(),fotoLimpa()]).finally(()=>{try{localStorage.removeItem('medlist-v2');localStorage.removeItem('wepill-push-h')}catch(e){}location.reload()});return}
+  if(ds.wipe!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para apagar tudo';return}S.wiping=1;clearTimeout(famT);/* v155: sai da conta também (convidado sem e-mail: a conta é apagada, não haveria como voltar a ela) */const conta=(async()=>{if(FAM.user&&famIsAnon())await R(SB.rpc('apagar_minha_conta'))})();Promise.allSettled([pushOff(),fotoLimpa(),conta]).finally(()=>{try{localStorage.removeItem('medlist-v2');localStorage.removeItem('wepill-auth-br');localStorage.removeItem('wepill-push-h')}catch(e){}location.reload()});return}
   if(ds.sos!==undefined)return showSos();
   if(ds.lock!==undefined){S.lockOn=!S.lockOn;t.classList.toggle('on');t.setAttribute('aria-checked',S.lockOn);save();return}
   if(ds.onbnext!==undefined){return onbI<ONB.length-1?moveOnb(onbI+1):endOnb()}
@@ -3004,21 +3004,30 @@ function famErr(e){const m=(e&&(e.message||e.error_description))||String(e||'');
   if(/Email not confirmed/i.test(m))return 'Falta confirmar o e-mail. Abra o link que enviamos (veja também o spam) e tente de novo.';
   if(/Password should|weak.?password|characters/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.';
   const c=e&&e.code?` (código ${e.code})`:'';return (m.replace(/^.*?:\s*/,'')||'Algo deu errado. Tente de novo.')+c}
-async function famBoot(){try{const sb=await sbLoad();const {data}=await R(sb.auth.getSession());FAM.user=data.session&&data.session.user||null;if(FAM.user)await famLoad()}catch(e){}}
-async function famLoad(){if(!FAM.user)return;const sb=SB;planSync();
-  try{await R(sb.from('perfis').upsert({id:FAM.user.id,nome:((S.profile&&S.profile.nome)||(FAM.user.email||'').split('@')[0]||'Convidado').slice(0,80)}))}catch(e){console.warn('perfil',e)}
+async function famBoot(){try{const sb=await sbLoad();const {data}=await R(sb.auth.getSession());FAM.user=data.session&&data.session.user||null;if(FAM.user){await famLoad();if(FAM.hold)openFam()}}catch(e){}}
+/* v155: de qual conta é a lista deste celular. 1ª vez nesta conta: junta a cópia do servidor com a lista daqui (nada se perde). Lista de outra conta: pergunta antes de misturar, e nada sobe até a resposta. */
+async function famOwn(){const u=FAM.user,o=S.famOwner;FAM.hold=false;
+  if(S.list.length&&o&&o.id===u.id)return;
+  if(S.list.length&&o&&!o.anon){FAM.hold=true;return}
+  const {data}=await R(SB.from('itens').select('item_id,dados').eq('user_id',u.id).eq('ativo',true));if(FAM.user!==u)return;
+  if(!o||o.id!==u.id){S.famOwner={id:u.id,anon:famIsAnon()};save()}
+  famRestore(data||[],!o||o.id!==u.id)}
+async function famLoad(){if(!FAM.user)return;const sb=SB;planSync();await famOwn();if(!FAM.user)return;
+  if(!FAM.hold)try{await R(sb.from('perfis').upsert({id:FAM.user.id,nome:((S.profile&&S.profile.nome)||(FAM.user.email||'').split('@')[0]||'Convidado').slice(0,80)}))}catch(e){console.warn('perfil',e)}
   const {data:f}=await R(sb.rpc('minha_familia'));FAM.fid=f||null;FAM.loaded=true;
   if(!FAM.fid){FAM.membros=[];famUnsub();return}
   const {data:ms}=await R(sb.from('membros').select('user_id,papel,apelido').eq('familia_id',FAM.fid));FAM.membros=ms||[];
   const me=FAM.membros.find(m=>m.user_id===FAM.user.id);FAM.papel=me?me.papel:null;
+  /* v155: convite já usado ou vencido sai da tela */if(FAM.code){const c=FAM.code,{data:cv}=await R(sb.from('convites').select('usado_por,expira_em').eq('codigo',c)),x=(cv||[])[0];if(FAM.code===c&&(!x||x.usado_por||+new Date(x.expira_em)<Date.now()))FAM.code=''}
   const ids=FAM.membros.map(m=>m.user_id);
   const {data:ps}=await R(sb.from('perfis').select('id,nome').in('id',ids));const nm={};(ps||[]).forEach(p=>nm[p.id]=p.nome);FAM.membros.forEach(m=>m.nome=m.apelido||nm[m.user_id]||'Sem nome');
   const d0=new Date();d0.setHours(0,0,0,0);const d1=new Date(d0.getTime()+864e5);
-  const {data:it}=await R(sb.from('itens').select('user_id,item_id,dados').in('user_id',ids).eq('ativo',true));FAM.itens={};(it||[]).forEach(r=>{if(r.dados){r.dados.nome=clean(r.dados.nome);r.dados.dose=clean(r.dados.dose)}});famRestore((it||[]).filter(r=>r.user_id===FAM.user.id));(it||[]).forEach(r=>(FAM.itens[r.user_id]=FAM.itens[r.user_id]||[]).push(r));
+  const {data:it}=await R(sb.from('itens').select('user_id,item_id,dados').in('user_id',ids).eq('ativo',true));FAM.itens={};(it||[]).forEach(r=>{if(r.dados){r.dados.nome=clean(r.dados.nome);r.dados.dose=clean(r.dados.dose)}});(it||[]).forEach(r=>(FAM.itens[r.user_id]=FAM.itens[r.user_id]||[]).push(r));
   const {data:ds}=await R(sb.from('doses').select('user_id,item_id,previsto_para,status,tomado_em').in('user_id',ids).gte('previsto_para',d0.toISOString()).lt('previsto_para',d1.toISOString()).order('previsto_para'));FAM.doses={};(ds||[]).forEach(r=>(FAM.doses[r.user_id]=FAM.doses[r.user_id]||[]).push(r));
   FAM.membros.forEach(m=>famExpand(m.user_id));famSub();famPushLink()}
 /* v76: cópia de segurança. Celular novo (lista vazia) recebe a lista salva na conta. */
-function famRestore(mine){FAM.restoreChecked=true;if(S.list.length||!mine.length)return;let n=0;
+function famRestore(mine,juntar){FAM.restoreChecked=true;if((S.list.length&&!juntar)||!mine.length)return;let n=0;
+  const igual=x=>nrm(clean(x.nome)+'|'+clean(x.dose)),tem=new Set(S.list.filter(i=>DB[i]).map(i=>igual(DB[i])));mine=mine.filter(r=>!S.list.includes(r.item_id)&&!tem.has(igual(r.dados||{})));
   mine.forEach(r=>{const dd=r.dados||{},id=String(r.item_id).replace(/[^\w-]/g,'').slice(0,64);if(!id)return;const horas=(Array.isArray(dd.horas)?dd.horas:[]).filter(h=>/^\d{2}:\d{2}$/.test(h));
     if(!DB[id]){const nome=clean(dd.nome)||'Item';const d={db:{nome,dose:clean(dd.dose),cat:CAT[dd.cat]?dd.cat:'remedio',qtd:'Conforme a receita',para:'Item restaurado da sua cópia de segurança.',como:'Siga a orientação de quem receitou.',evitar:'Confira a bula ou a embalagem.',horas:horas.length?horas:['08:00'],por:'',src:'backup',sub:'',ap:'',ean:'',base:null},box:30,unit:'',comp:nome.toLowerCase()};S.custom[id]=d;regCustom(id,d)}
     if(horas.length){DB[id].horas=[...horas];S.horasOv[id]=[...horas];if(Array.isArray(dd.dias)&&horas.length===dd.horas.length)horas.forEach((h,i)=>{if(diasOk(dd.dias[i])){const A=alarm(id+'#'+i);A.time=h;A.days=dd.dias[i].map(x=>x?1:0)}})}if(!S.list.includes(id)){S.list.push(id);n++}});
@@ -3028,19 +3037,19 @@ const diasOk=x=>Array.isArray(x)&&x.length===7;
 function famExpand(uid){const day=new Date();day.setHours(0,0,0,0);const dw=day.getDay();
   /* v153: dose de um dia desligado no alarme não é cobrada (inclusive as que versões antigas enviaram) */
   const off=(it,h)=>{const i=((it.dados&&it.dados.horas)||[]).map((x,k)=>x===h?k:-1).filter(k=>k>=0),D=(it.dados&&it.dados.dias)||[];return i.length>0&&i.every(k=>diasOk(D[k])&&!D[k][dw])};
-  const L=FAM.doses[uid]=(FAM.doses[uid]||[]).filter(d=>{if(d.status==='tomada')return true;const it=(FAM.itens[uid]||[]).find(x=>x.item_id===d.item_id);return !it||!off(it,new Date(d.previsto_para).toTimeString().slice(0,5))});
+  const L=FAM.doses[uid]=(FAM.doses[uid]||[]).filter(d=>{if(d.status==='tomada')return true;const it=(FAM.itens[uid]||[]).find(x=>x.item_id===d.item_id);const h=new Date(d.previsto_para).toTimeString().slice(0,5);/* v155: remédio tirado ou horário mudado */return !!it&&((it.dados&&it.dados.horas)||[]).includes(h)&&!off(it,h)});
   (FAM.itens[uid]||[]).forEach(it=>((it.dados&&it.dados.horas)||[]).forEach(h=>{const [a,b]=String(h).split(':').map(Number);if(isNaN(a)||off(it,h))return;const t=new Date(day);t.setHours(a,b||0,0,0);
     if(!L.some(d=>d.item_id===it.item_id&&+new Date(d.previsto_para)===+t))L.push({user_id:uid,item_id:it.item_id,previsto_para:t.toISOString(),status:'pendente',virtual:true})}));
   L.sort((x,y)=>new Date(x.previsto_para)-new Date(y.previsto_para))}
 function famSub(){if(FAM.ch||!FAM.fid)return;FAM.ch=SB.channel('fam-'+FAM.fid).on('postgres_changes',{event:'*',schema:'public',table:'doses'},p=>{const r=p.new||{};if(!FAM.membros.some(m=>m.user_id===r.user_id))return;
     const L=FAM.doses[r.user_id]=FAM.doses[r.user_id]||[];const i=L.findIndex(x=>x.item_id===r.item_id&&+new Date(x.previsto_para)===+new Date(r.previsto_para));if(i>=0)L[i]=r;else L.push(r);
     if(r.user_id!==FAM.user.id&&r.status==='tomada'&&p.old&&p.old.status!=='tomada'){const m=FAM.membros.find(x=>x.user_id===r.user_id),it=(FAM.itens[r.user_id]||[]).find(x=>x.item_id===r.item_id);toast(esc(`${m?m.nome.split(' ')[0]:'Alguém'} tomou ${it?it.dados.nome:'um remédio'}.`))}
-    famRefresh()}).subscribe()}
+    famRefresh();/* v155: o outro mexeu na lista: busca de novo */if(r.user_id!==FAM.user.id){clearTimeout(famRT);famRT=setTimeout(()=>{if(FAM.fid&&!document.hidden)famLoad().then(famRefresh,()=>{})},2500)}}).subscribe()}let famRT=null;
 function famUnsub(){if(FAM.ch&&SB){SB.removeChannel(FAM.ch);FAM.ch=null}}
 function famRefresh(){const sh=$('#famsheet');if(sh)sh.outerHTML=famSheetBody();const pc=$('#plancard');if(pc&&S.tab==='perfil')pc.outerHTML=planCard();if(S.tab==='hoje'||S.tab==='equipe')refresh()}
 /* envia minha lista e as doses de hoje (chamado depois de cada save) */
 let famT=null;function famSyncSoon(){if(!FAM.user)return;clearTimeout(famT);famT=setTimeout(famSync,1500)}
-async function famSync(){if(!FAM.user||!SB)return;dayCheck();if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
+async function famSync(){if(!FAM.user||!SB||S.wiping||FAM.hold||!S.famOwner||S.famOwner.id!==FAM.user.id)return;dayCheck();if(!S.list.length&&!FAM.restoreChecked)return;const uid=FAM.user.id;
   try{const rows=S.list.filter(id=>DB[id]).map(id=>({user_id:uid,item_id:id,ativo:true,atualizado_em:new Date().toISOString(),dados:{nome:DB[id].nome,dose:DB[id].dose||'',cat:DB[id].cat||'',horas:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).time),dias:(DB[id].horas||[]).map((h,i)=>alarm(id+'#'+i).days.map(x=>x?1:0))}}));
     if(rows.length)await SB.from('itens').upsert(rows);
     const {data:mine}=await SB.from('itens').select('item_id').eq('user_id',uid).eq('ativo',true);const gone=(mine||[]).map(r=>r.item_id).filter(x=>!S.list.includes(x));if(gone.length)await SB.from('itens').update({ativo:false}).eq('user_id',uid).in('item_id',gone);
@@ -3077,6 +3086,7 @@ function famSheetBody(){const E=FAM.err?`<p class="famerr">${esc(FAM.err)}</p>`:
   else if(!FAM.user){const conv=!!S.pendingInvite;
     const dono=`<div class="fact"${conv?'':' style="border-color:var(--accent)"'}><b>Vou cuidar da família</b><p class="sub" style="margin:4px 0 0">Digite seu e-mail. Mandamos um código para você entrar, sem precisar de senha.</p>${famInput('famemail','Seu e-mail','email',FAM.email)}<button class="btn ${conv?'ghost':'primary'} block tap" data-famsend${B}>${FAM.busy&&!conv?'Aguarde…':'Receber código por e-mail'}</button></div>`;
     h=`<p class="sub">Veja quem já tomou os remédios hoje. Até 3 pessoas: você e mais 2.</p>${conv?famJoinBox(1)+'<div style="height:10px"></div>'+dono:dono+'<div style="height:10px"></div>'+famJoinBox(0)}${E}${FAM.info?`<p class="sub" style="margin-top:10px">${esc(FAM.info)}</p>`:''}`}
+  else if(FAM.hold)h=`<div class="fact" style="border-color:var(--accent)"><b>Os remédios deste celular são de outra conta</b><p class="sub" style="margin:4px 0 10px">Você entrou ${FAM.user.email?`como <b>${esc(FAM.user.email)}</b>`:'com outra conta'}. O que fazer com a lista que está aqui?</p><button class="btn primary block tap" data-famlist="trocar"${B}>Usar só a lista desta conta</button><p class="sub" style="font-size:13px;margin:6px 0 12px">A lista, o histórico e o estoque que estão aqui saem deste celular. A lista continua guardada na outra conta.</p><button class="btn ghost block tap" data-famlist="juntar"${B}>São meus, juntar as duas listas</button></div>${E}<button class="btn ghost sm tap" data-famout style="margin-top:12px">Sair da conta</button>`;
   else if(!FAM.loaded)h=FAM.err?`${E}<button class="btn primary block tap" data-famreload>Tentar de novo</button><button class="btn ghost sm tap" data-famout style="margin-top:12px">Sair da conta</button>`:`<div class="spin"></div><p class="sub" style="text-align:center">Carregando sua família…</p>`;
   else if(!FAM.fid&&famIsAnon()){h=`${famJoinBox(1)}${E}<button class="btn ghost sm tap" data-famout style="margin-top:12px">Voltar</button>`}
   else if(!FAM.fid){h=`<p class="sub">Conectado como <b>${esc(FAM.user.email)}</b>.</p>
@@ -3094,7 +3104,7 @@ function famSheetBody(){const E=FAM.err?`<p class="famerr">${esc(FAM.err)}</p>`:
   return `<div id="famsheet"><h1>Família conectada <span class="sim">beta</span></h1>${h}<p class="disclaimer">Cada pessoa vê só a lista e as doses da própria família. Seus dados ficam guardados com segurança no servidor do WePill.</p></div>`}
 function famDelBtn(){return `<button class="linkbtn tap" data-famdel style="display:block;margin:14px auto 0;color:var(--rose-ink)">Apagar minha conta e meus dados do servidor</button>`}
 function avatarTxt(n){const p=(n||'?').trim().split(/\s+/),t=((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase();return `<span class="famav">${esc(t)}</span>`}
-async function openFam(){FAM.err='';if(!FAM.email&&S.profile&&S.profile.email)FAM.email=String(S.profile.email).trim().toLowerCase();openSheet(famSheetBody());try{await sbLoad();if(FAM.user&&!FAM.loaded)await famLoad()}catch(e){FAM.err=famErr(e)}famRefresh()}
+async function openFam(){FAM.err='';if(!FAM.email&&S.profile&&S.profile.email)FAM.email=String(S.profile.email).trim().toLowerCase();openSheet(famSheetBody());try{await sbLoad();if(FAM.user&&(!FAM.loaded||FAM.code))await famLoad()}catch(e){FAM.err=famErr(e)}famRefresh()}
 async function famDo(fn,btn){if(FAM.busy)return;FAM.busy=true;FAM.err='';if(btn){btn.disabled=true;btn.textContent='Aguarde…'}try{await fn()}catch(e){FAM.err=famErr(e)}FAM.busy=false;famRefresh();if(FAM.err){const x=$('.famerr');if(x)x.scrollIntoView({block:'center'})}}
 function famCode(){return ((($('#faminv')||{}).value)||'').replace(/[^0-9a-z]/gi,'').replace(/^wp/i,'').toUpperCase()}
 /* convidado: entra sem cadastro (conta anônima do servidor) e já aceita o convite */
@@ -3102,8 +3112,11 @@ async function famAnonJoin(c){const sb=await sbLoad();
   for(let i=0;i<2;i++){if(!FAM.user){const r=await R(sb.auth.signInAnonymously());FAM.user=r.data.user}
     try{const {data}=await R(sb.rpc('aceitar_convite',{p_codigo:c}));return data}
     catch(e){/* conta anônima antiga que foi removida da família: começa uma nova */if(i||!famIsAnon()||!/foreign key|violates|not.?found|jwt|sub claim|faça login/i.test((e&&e.message)||''))throw e;try{await sb.auth.signOut({scope:'local'})}catch(_){}FAM.user=null}}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-fam],[data-famsend],[data-famverify],[data-famback],[data-famcreate],[data-famjoin],[data-faminvite],[data-famshare],[data-famrm],[data-famleave],[data-famout],[data-famreload],[data-famdel],[data-famnewpw]');if(!t)return;const ds=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fam],[data-famsend],[data-famverify],[data-famback],[data-famcreate],[data-famjoin],[data-faminvite],[data-famshare],[data-famrm],[data-famleave],[data-famout],[data-famreload],[data-famdel],[data-famnewpw],[data-famlist]');if(!t)return;const ds=t.dataset;
   if(ds.fam!==undefined){if(S.pendingVoucher){S.pendingVoucher='';save()}return openFam()}
+  if(ds.famlist==='trocar'){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para trocar a lista';return}
+    clearTimeout(famT);Object.assign(S,{list:[],taken:{},takenAt:{},hist:{},alarms:{},horasOv:{},stock:{},deb:{},itemEd:{},custom:{},refillOff:{},rung:{},famOwner:{id:FAM.user.id,anon:famIsAnon()}});save();clearTimeout(famT);return Promise.allSettled([fotoLimpa(),pushSync(false)]).finally(()=>location.reload())}
+  if(ds.famlist==='juntar')return famDo(async()=>{S.famOwner=null;await famLoad();await famSync();toast('Pronto, as listas foram juntadas.')},t);
   if(ds.famback!==undefined){FAM.step='inicio';FAM.err='';FAM.info='';return famRefresh()}
   if(ds.famsend!==undefined){const inp=$('#famemail');if(inp)FAM.email=(inp.value||'').trim().toLowerCase();FAM.info='';
     if(!/^\S+@\S+\.\S+$/.test(FAM.email)){FAM.err='Digite um e-mail válido.';return famRefresh()}
@@ -3126,11 +3139,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fam],[data
   if(ds.famnewpw!==undefined){const pw=($('#famnewpw')||{}).value||'';if(pw.length<8||!(/[a-zA-Z]/.test(pw)&&/\d/.test(pw))){FAM.err='A senha precisa ter pelo menos 8 caracteres, com letras e números.';return famRefresh()}
     return famDo(async()=>{const sb=await sbLoad();const rc=FAM.recovery;if(rc.code)await R(sb.auth.exchangeCodeForSession(rc.code));else if(rc.a)await R(sb.auth.setSession({access_token:rc.a,refresh_token:rc.r}));await R(sb.auth.updateUser({password:pw}));FAM.recovery=null;const {data}=await R(sb.auth.getSession());FAM.user=data.session&&data.session.user||null;if(FAM.user){await famLoad();famSync()}toast('Senha nova salva.')},t)}
   if(ds.famdel!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Tem certeza? Toque de novo para apagar a conta para sempre';return}
-    return famDo(async()=>{await R(SB.rpc('apagar_minha_conta'));famUnsub();try{await SB.auth.signOut({scope:'local'})}catch(e){}FAM.user=null;FAM.fid=null;FAM.loaded=false;FAM.membros=[];FAM.code='';toast('Sua conta e seus dados no servidor foram apagados.')},t)}
+    return famDo(async()=>{await R(SB.rpc('apagar_minha_conta'));S.famOwner=null;save();famUnsub();try{await SB.auth.signOut({scope:'local'})}catch(e){}FAM.user=null;FAM.fid=null;FAM.loaded=false;FAM.membros=[];FAM.code='';toast('Sua conta e seus dados no servidor foram apagados.')},t)}
   if(ds.famreload!==undefined)return famDo(async()=>{if(FAM.loaded)await famSync();famUnsub();await famLoad()},t);
   if(ds.famleave!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para confirmar';return}
     /* convidado sem e-mail: sair da família apaga a conta anônima (sem ela não dá para voltar a entrar) */
-    if(famIsAnon())return famDo(async()=>{await R(SB.rpc('apagar_minha_conta'));famUnsub();try{await SB.auth.signOut({scope:'local'})}catch(e){}FAM.user=null;FAM.fid=null;FAM.loaded=false;FAM.membros=[];toast('Você saiu da família.')},t);
+    if(famIsAnon())return famDo(async()=>{await R(SB.rpc('apagar_minha_conta'));S.famOwner=null;save();famUnsub();try{await SB.auth.signOut({scope:'local'})}catch(e){}FAM.user=null;FAM.fid=null;FAM.loaded=false;FAM.membros=[];toast('Você saiu da família.')},t);
     return famDo(async()=>{await R(SB.rpc('sair_da_familia'));FAM.code='';famUnsub();await famLoad()},t)}
   if(ds.famout!==undefined)return famDo(async()=>{famUnsub();try{await R(SB.auth.signOut({scope:'local'}))}catch(e){}FAM.user=null;FAM.fid=null;FAM.loaded=false;FAM.membros=[];FAM.code='';FAM.step='inicio'},t)
 },true);

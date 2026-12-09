@@ -61,22 +61,30 @@ function mensagem(a) {
   };
 }
 // Família: doses de uma pessoa que passaram 10 min sem "Tomei" (até 2 h depois).
-// m = {tz, schedule:[{k,t,d}], takenKeys:Set (de hoje), takenDoses:[{item_id, quando: Date}]}
+// m = {tz, schedule:[{k,t,d}], takenKeys:Set (de hoje), takenDoses:[{item_id, quando: Date}], ontem}
+// ontem = {keys:Set (tomadas ontem), avisadas:Set "chave|hora|dia" | null}: doses de antes da meia-noite. Sem ontem, só o dia de hoje.
+// avisadas = doses que o celular da pessoa lembrou ontem (evita cobrar remédio cadastrado depois da meia-noite); null = sem celular com avisos.
 function atrasadas(m, now, LIM = 10, JAN = 120) {
   const L = agoraLocal(m.tz || "America/Sao_Paulo", now), out = [];
   const tomadas = new Set();
   for (const d of m.takenDoses || []) {
     const D = agoraLocal(m.tz || "America/Sao_Paulo", d.quando);
-    if (D.day === L.day) tomadas.add(d.item_id + "@" + D.min);
+    tomadas.add(D.day + "|" + d.item_id + "@" + D.min);
   }
+  const [y, mo, d0] = L.day.split("-").map(Number), diaOntem = new Date(Date.UTC(y, mo - 1, d0 - 1)).toISOString().slice(0, 10);
+  const dias = [{ day: L.day, dow: L.dow, min: L.min, keys: m.takenKeys }];
+  if (m.ontem) dias.push({ day: diaOntem, dow: (L.dow + 6) % 7, min: L.min + 1440, keys: m.ontem.keys, av: m.ontem.avisadas });
   for (const s of Array.isArray(m.schedule) ? m.schedule : []) {
     if (!s || !s.k) continue;
-    if (Array.isArray(s.d) && !s.d[L.dow]) continue;
     const t0 = toMin(s.t); if (t0 < 0) continue;
-    const atraso = L.min - t0; if (atraso < LIM || atraso > JAN) continue;
-    if (m.takenKeys && m.takenKeys.has(s.k)) continue;
-    if (tomadas.has(String(s.k).split("#")[0] + "@" + t0)) continue;
-    out.push({ k: s.k, t: s.t, day: L.day });
+    for (const x of dias) {
+      if (Array.isArray(s.d) && !s.d[x.dow]) continue;
+      const atraso = x.min - t0; if (atraso < LIM || atraso > JAN) continue;
+      if (x.keys && x.keys.has(s.k)) continue;
+      if (x.av && !x.av.has(s.k + "|" + s.t + "|" + x.day)) continue;
+      if (tomadas.has(x.day + "|" + String(s.k).split("#")[0] + "@" + t0)) continue;
+      out.push({ k: s.k, t: s.t, day: x.day });
+    }
   }
   return out;
 }
@@ -91,7 +99,7 @@ async function avisosFamilia(sql, now) {
   const membros = await sql`select m.familia_id, m.user_id, coalesce(nullif(m.apelido,''), p.nome, '') as nome
     from public.membros m left join public.perfis p on p.id = m.user_id`;
   if (!membros.length) return 0;
-  const subs = await sql`select endpoint, p256dh, auth, user_id, tz, schedule, taken from public.push_subs where user_id is not null`;
+  const subs = await sql`select endpoint, p256dh, auth, user_id, tz, schedule, taken, sent from public.push_subs where user_id is not null`;
   const ids = membros.map((m) => m.user_id);
   const itens = await sql`select user_id, item_id, dados from public.itens where ativo and user_id in ${sql(ids)}`;
   const doses = await sql`select user_id, item_id, tomado_em, previsto_para from public.doses
@@ -105,20 +113,30 @@ async function avisosFamilia(sql, now) {
     // horários: do celular da pessoa (com dias e liga/desliga); se ela não ligou os avisos, da lista salva na Família
     let schedule = [], tz = "America/Sao_Paulo";
     const takenKeys = new Set();
+    let ontem = { keys: new Set(), avisadas: new Set() };
     for (const x of meus) {
       tz = x.tz || tz;
       for (const s of J(x.schedule) || []) if (s && s.k && !schedule.some((y) => y.k === s.k)) schedule.push(s);
       const tk = J(x.taken) || {};
-      if (tk.day === agoraLocal(tz, now).day) for (const k of tk.keys || []) takenKeys.add(k);
+      const hoje = agoraLocal(tz, now).day;
+      if (tk.day === hoje) for (const k of tk.keys || []) takenKeys.add(k);
+      // ontem: o celular ainda não virou o dia (keys) ou já virou (prev). Virou e não disse como foi ontem: não dá para saber, não cobra.
+      const diaO = new Date(Date.parse(hoje + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+      const ko = tk.day === diaO ? tk.keys : tk.prev && tk.prev.day === diaO ? tk.prev.keys : tk.day === hoje ? null : [];
+      if (!ko) ontem = null;
+      else if (ontem) for (const k of ko) ontem.keys.add(k);
+      const st = J(x.sent) || {};
+      if (ontem && st.v === 2) for (const id of Object.keys(st.doses || {})) ontem.avisadas.add(id);
     }
     if (!schedule.length) {
+      if (ontem) ontem.avisadas = null;
       for (const it of itens.filter((i) => i.user_id === m.user_id)) {
         const d = J(it.dados) || {};
         (Array.isArray(d.horas) ? d.horas : []).forEach((h, i) => schedule.push({ k: it.item_id + "#" + i, t: h, d: Array.isArray(d.dias) && Array.isArray(d.dias[i]) && d.dias[i].length === 7 ? d.dias[i] : undefined }));
       }
     }
     const takenDoses = doses.filter((d) => d.user_id === m.user_id).map((d) => ({ item_id: d.item_id, quando: new Date(d.previsto_para) }));
-    const late = atrasadas({ tz, schedule, takenKeys, takenDoses }, now);
+    const late = atrasadas({ tz, schedule, takenKeys, takenDoses, ontem }, now);
     const porHora = {};
     for (const a of late) {
       const novo = await sql`insert into public.fam_avisos (user_id, k, dia) values (${m.user_id}, ${a.k}, ${a.day})
