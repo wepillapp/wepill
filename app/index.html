@@ -1480,7 +1480,7 @@ if(!S.itemEd)S.itemEd={};
 const UNITS={comprimidos:'comprimido','cápsulas':'cápsula',gotas:'gota',ml:'ml','sachês':'sachê','aplicações':'aplicação',unidades:'unidade'};
 const uName=(u,n)=>n==1?(UNITS[u]||u):u;
 const PER=id=>(S.itemEd[id]&&+S.itemEd[id].n)||1;
-function applyEd(id){const e=S.itemEd[id],D=DB[id];if(!e||!D)return;['nome','dose','como'].forEach(k=>{if(e[k])D[k]=e[k]});if(CAT[e.cat])D.cat=e.cat;if(e.unit)UNIT[id]=e.unit;if(e.box)BOX[id]=e.box;if(e.n)D.qtd=String(e.n).replace('.',',')+' '+uName(UNIT[id]||'comprimidos',e.n)+' por dose'}
+function applyEd(id){const e=S.itemEd[id],D=DB[id];if(!e||!D)return;if(e.nome)D.nome=e.nome;if(e.dose!==undefined)D.dose=e.dose;if(e.como)D.como=e.como;if(CAT[e.cat])D.cat=e.cat;if(e.unit)UNIT[id]=e.unit;if(e.box)BOX[id]=e.box;if(e.n)D.qtd=String(e.n).replace('.',',')+' '+uName(UNIT[id]||'comprimidos',e.n)+' por dose'}
 Object.keys(S.itemEd).forEach(applyEd);
 S.list=S.list.filter(id=>DB[id]);
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1491,7 +1491,7 @@ if(S.seedV!==20){S.seedV=20;S.taken={};S.takenAt={};S.hist={};S.takenDay=TODAY}
 /* virada do dia: ao abrir e também com o app já aberto (ver dayCheck) */
 function rollDay(){const hoje=new Date().toDateString();if(S.takenDay===hoje)return false;if(S.takenDay){const od=new Date(S.takenDay);if(!isNaN(od))S.hist[dkey(od)]={doses:doses(od.getDay(),true).map(x=>({id:x.id,key:x.key,h:x.h,nome:DB[x.id].nome,dose:DB[x.id].dose||''})),taken:{...S.taken}};
   const lim=new Date();lim.setDate(lim.getDate()-60);Object.keys(S.hist).forEach(k=>{if(k<dkey(lim))delete S.hist[k]})}
-  S.taken={};S.takenAt={};S.takenDay=hoje;return true}
+  S.taken={};S.takenAt={};S.deb={};S.takenDay=hoje;return true}
 rollDay();
 /* se o dia mudou com o app aberto: guarda o histórico, zera as doses e redesenha. O alarme de ontem sai da tela para o "Tomei" dele não valer como dose de hoje. */
 function dayCheck(){if(!rollDay())return false;S.day=null;stopRing();save();renderDock();render();return true}
@@ -1499,6 +1499,16 @@ document.addEventListener('visibilitychange',()=>dayCheck());window.addEventList
 /* toque numa tela que ainda mostrava ontem: atualiza e não registra nada */
 document.addEventListener('click',e=>{if(dayCheck()){e.preventDefault();e.stopImmediatePropagation();toast('Começou um novo dia. Atualizei suas doses.')}},true);
 const photos={};
+/* v154: as fotos dos remédios ficam guardadas só neste celular (IndexedDB), em tamanho reduzido */
+const FOTO={db:null,ok:false,g:{},t:null};
+const fotoTx=(m,f)=>new Promise((ok,no)=>{const x=FOTO.db.transaction('f',m),r=f(x.objectStore('f'));x.oncomplete=()=>ok(r&&r.result);x.onerror=x.onabort=()=>no(x.error)});
+function fotoIni(){return new Promise((ok,no)=>{const r=indexedDB.open('wepill-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+  .then(async d=>{FOTO.db=d;const ks=await fotoTx('readonly',o=>o.getAllKeys()),vs=await fotoTx('readonly',o=>o.getAll());ks.forEach((k,i)=>{if(!photos[k])photos[k]=vs[i];FOTO.g[k]=photos[k]===vs[i]?vs[i]:null});FOTO.ok=true;if(ks.length&&!$('#sheet').classList.contains('on'))refresh();fotoSoon()}).catch(()=>{})}
+function fotoSoon(){if(!FOTO.ok||S.wiping)return;clearTimeout(FOTO.t);FOTO.t=setTimeout(fotoSync,200)}
+async function fotoSync(){try{for(const id of S.list){const u=photos[id];if(!u||FOTO.g[id]===u)continue;FOTO.g[id]=u;const m=await imgCanvas(u,900).then(c=>c.toDataURL('image/jpeg',.75)).catch(()=>u);if(S.wiping)return;await fotoTx('readwrite',o=>o.put(m,id))}
+  for(const id of Object.keys(FOTO.g))if(!S.list.includes(id)){delete FOTO.g[id];delete photos[id];await fotoTx('readwrite',o=>o.delete(id))}}catch(e){}}
+function fotoLimpa(){return new Promise(ok=>{clearTimeout(FOTO.t);try{if(FOTO.db)FOTO.db.close();const r=indexedDB.deleteDatabase('wepill-fotos');r.onsuccess=r.onerror=r.onblocked=()=>ok()}catch(e){ok()}setTimeout(ok,1500)})}
+setTimeout(fotoIni,0);
 const PROFILE_DEF={nome:'Marta Souza',nasc:'1964-03-14',sexo:'Feminino',cpf:'123.456.789-00',tel:'(44) 99876-5432',email:'marta.souza@exemplo.com',end:'Rua das Palmeiras, 210',cidade:'Maringá - PR',cep:'87020-000',peso:'68',altura:'1,62',sangue:'O+',alergias:'Dipirona',obs:'Intolerância a lactose',condicoes:'Hipertensão, hipotireoidismo, diabetes tipo 2',plano:'Unimed Maringá',carteira:'0 123 456789 00-1',emerg:'Carlos Souza (filho)',emergtel:'(44) 99123-4567',cuidador:'Carlos Souza'};
 if(!S.profile)S.profile=Object.fromEntries(Object.keys(PROFILE_DEF).map(k=>[k,'']));
 /* v78: quem usou versões de teste ainda tinha os dados de exemplo (Marta, 6 remédios, ficha ao abrir). Limpa só o que é exemplo, uma vez. */
@@ -1509,13 +1519,18 @@ if(!S.demoClean){S.demoClean=1;Object.keys(PROFILE_DEF).forEach(k=>{if(S.profile
 if(!S.changes)S.changes=[];
 (S.extraPros||[]).forEach(p=>{if(!PROS.find(x=>x.id===p.id))PROS.push(p)});
 if(S.profile.obs===undefined)S.profile.obs='';
-const START={losartana:18,levotiroxina:5,metformina:40,omega3:52,calcio:9,b12:45};
-const stock=id=>S.stock[id]??(START[id]??BOX[id]);
+const stock=id=>S.stock[id]??BOX[id]; /* v154: sem estoque de exemplo; remédio novo começa com a caixa cheia */
+const r2=x=>Math.round(x*100)/100;
+/* v154: guarda quanto saiu da caixa em cada dose, para o "desmarcar" devolver só isso */
+if(!S.deb)S.deb={};
+function baixa(k){const id=k.split('#')[0],q=Math.min(stock(id),PER(id));S.stock[id]=r2(stock(id)-q);S.deb[k]=q}
+function devolve(k){const id=k.split('#')[0];S.stock[id]=r2(stock(id)+(S.deb[k]??PER(id)));delete S.deb[k]}
 const used=id=>Math.min(1,Math.max(0,1-stock(id)/BOX[id]));
 const needsRefill=id=>used(id)>=.8&&!S.refillOff[id];
 const outOf=id=>stock(id)<=0;
 const needsAlert=id=>needsRefill(id)||outOf(id);
-function daysLeft(id){const per=(DB[id].horas.length||1)*PER(id);return Math.floor(stock(id)/per)}
+/* v154: conta os dias marcados nos alarmes (3 vezes por semana dura mais que todo dia) */
+function daysLeft(id){const sem=DB[id].horas.reduce((n,h,i)=>n+alarm(id+'#'+i).days.filter(Boolean).length,0)||7;return Math.floor(r2(stock(id)*7/(sem*PER(id))))}
 /* alergias: compara o que o paciente informou (alergias + observações) com nome e composição de cada item */
 /* v153: sem acento, aceita frase ("alérgica a dipirona sódica"), marca, grupo (penicilina, sulfa, anti-inflamatório) e erro pequeno de digitação */
 const alN=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
@@ -1543,7 +1558,7 @@ function allergyFor(id){const L=alergList();if(!L.length)return null;const D=DB[
 function isAl(t){const x=alergList().find(x=>x.t===t);return !!(x&&x.al)}
 const alW=t=>isAl(t)?'alergia':'intolerância';
 function allergyHits(list=S.list){return list.map(id=>({id,t:allergyFor(id)})).filter(x=>x.t)}
-function save(){try{pushSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{}}))}catch(e){}}
+function save(){try{pushSoon()}catch(e){}try{fotoSoon()}catch(e){}try{localStorage.setItem('medlist-v2',JSON.stringify({list:S.list,taken:S.taken,takenDay:S.takenDay,seedV:S.seedV,pros:S.pros,alarms:S.alarms,theme:S.theme,plan:S.plan,trialStart:S.trialStart,locOk:S.locOk,praio:S.praio,planTab:S.planTab,bill:S.bill,profile:S.profile,stock:S.stock,deb:S.deb,refillOff:S.refillOff,big:S.big,onboarded:S.onboarded,hist:S.hist,takenAt:S.takenAt,rung:S.rung,notifAsk:S.notifAsk,consent:S.consent,lockOn:S.lockOn,threads:S.threads,extraPros:S.extraPros,hiddenPros:S.hiddenPros,changes:S.changes,custom:S.custom,horasOv:S.horasOv,registered:S.registered,hadAccount:S.hadAccount,pendingInvite:S.pendingInvite||"",pendingVoucher:S.pendingVoucher||"",vcHide:S.vcHide||0,trial:S.trial||null,trialDay:S.trialDay||"",trialEnd:S.trialEnd||"",demoClean:S.demoClean,itemEd:S.itemEd,srv:S.srv||null,consultas:S.consultas||[],unkSent:S.unkSent||{}}))}catch(e){}}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1566,13 +1581,19 @@ function interWith(id){return alerts([...S.list.filter(x=>x!==id),id]).filter(a=
 const unkOf=id=>DB[id]&&(DB[id].src==='manual'||DB[id].src==='backup'||((DB[id].src==='cmed'||DB[id].src==='wepill'||DB[id].src==='supl')&&!DB[id].base));
 /* itens fora da base revisada: dizer o que falta e dar caminhos (bula, farmacêutico) */
 const subOf=id=>{const D=DB[id];return D&&D.sub?D.sub.replace(/\b(fumarato|dipropionato|cloridrato|maleato|succinato|besilato|sódic[oa]|potássic[oa]|di-hidratad[oa]|mono-hidratad[oa]|de)\b/gi,' ').replace(/\s+/g,' ').replace(/ ?\+ ?/g,' + ').trim():''};
-function pharmaText(){const L=S.list.map(id=>{const D=DB[id],sb=subOf(id);return '• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':'')+(unkOf(id)?' *':'')});
-  return 'Olá! Pode olhar minha lista de remédios e me dizer se posso usar todos juntos?\n\n'+L.join('\n')+(S.list.some(unkOf)?'\n\n* o app WePill ainda não conseguiu checar as combinações destes.':'')+'\n\nObrigado!'}
+function pharmaText(){const L=S.list.map(id=>{const D=DB[id],sb=subOf(id);return '• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':'')+(unkOf(id)||unkParts(id).length?' *':'')});
+  return 'Olá! Pode olhar minha lista de remédios e me dizer se posso usar todos juntos?\n\n'+L.join('\n')+(S.list.some(x=>unkOf(x)||unkParts(x).length)?'\n\n* o app WePill ainda não conseguiu checar todas as combinações destes.':'')+'\n\nObrigado!'}
 const pharmaHref=()=>'https://wa.me/?text='+encodeURIComponent(pharmaText());
 const IC_INFO=sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',2.2),IC_WA=sv('<path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>',1.8),IC_DOC=sv('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5"/>',2);
 function unkNote(id,mode){const u=bulaUrl(id);
   return `<div class="unk ${mode||''}"><div class="unk-h">${IC_INFO}<span><b>Estamos verificando ${esc(DB[id].nome)} para você</b><br> Ele entra na checagem de combinações em breve. Avisamos você aqui.</span></div>
   <div class="unk-a">${u?`<a class="tap" href="${u}" target="_blank" rel="noopener">${IC_DOC} Ver bula</a>`:''}<a class="tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Farmacêutico</a></div></div>`}
+/* v154: produto com várias substâncias em que só parte está na base revisada */
+function unkParts(id){const D=DB[id];if(!D||!D.base||!['cmed','wepill','supl'].includes(D.src)||!/\+/.test(D.sub||''))return [];
+  return [...new Set(D.sub.split('+').map(x=>x.trim()).filter(x=>x&&!/^(cloreto de s[oó]dio|glicose|[aá]gua.*)$/i.test(x)&&!keysOf(nrm(x)).length).map(x=>/^nc\/ni$/i.test(x)?'substância não informada':x))]}
+function partTxt(id){const p=unkParts(id);return p.length?`${esc(DB[id].nome)}: ainda não conferimos ${esc(p.slice(0,4).join(', '))}${p.length>4?' e mais '+(p.length-4):''}.`:''}
+function partNote(id){const t=partTxt(id);return t?`<div class="unk"><div class="unk-h">${IC_INFO}<span><b>Conferido em parte.</b> ${t} Mostre ao farmacêutico.</span></div></div>`:''}
+function partCard(u){return `<div class="alert glass sev-unk"><span class="sevpill">${IC_INFO} Conferido em parte</span><h3>${unkNames(u)}</h3>${u.map(id=>`<p>${partTxt(id)}</p>`).join('')}<div class="todo">${IC.ok}<span>As outras substâncias já entram na checagem de combinações. Na dúvida, mostre sua lista ao farmacêutico.</span></div><div class="acts"><a class="btn ghost sm tap" href="${pharmaHref()}" target="_blank" rel="noopener">${IC_WA} Farmacêutico</a></div></div>`}
 function unkNames(u){const n=u.map(id=>esc(DB[id].nome));return n.length<3?n.join(' e '):n.slice(0,-1).join(', ')+' e '+n[n.length-1]}
 function unkCard(){const u=S.list.filter(unkOf);if(!u.length)return '';
   return `<div class="alert glass sev-unk"><span class="sevpill">${IC_INFO} Em verificação</span><h3>Estamos verificando ${u.length===1?'o ':''}${unkNames(u)} para você</h3>
@@ -1722,7 +1743,7 @@ function vAlertas(){const al=alerts(),ah=allergyHits(),low=S.list.filter(id=>nee
     ...(R?low.map(id=>aSum(refillCard(id),`Restam ${stock(id)} de ${BOX[id]} · cerca de ${daysLeft(id)} dias`,'r'+id)):[]),
     ...(I?al.map(a=>aSum(alertCard(a,S.fresh&&(a.a===S.fresh||a.b===S.fresh)),a.t,'a'+a.a+'-'+a.b)):[]),
     ...(f==='todos'||f==='alterada'?chs.map(changeCard):[]),
-    ...(I&&U.length?[aSum(unkCard(),'Entra na checagem de combinações em breve','unk')]:[])];
+    ...(I&&S.list.some(x=>unkParts(x).length)?[aSum(partCard(S.list.filter(x=>unkParts(x).length)),'Parte das substâncias ainda não foi conferida','part')]:[]),...(I&&U.length?[aSum(unkCard(),'Entra na checagem de combinações em breve','unk')]:[])];
   return `<div><h1>Alertas</h1><p class="sub">Alergias, combinações e reposições da sua lista. Toque em um aviso para ver tudo.</p></div>
   <div class="afilter glass">${F.map(([k,l,n])=>`<button class="${f===k?'on':''}" data-afilter="${k}"><b class="num">${n}</b>${l}${k==='repor'&&n?`<i class="ping" aria-hidden="true">${sv('<path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',2.2)}</i>`:''}</button>`).join('')}</div>
   <div class="list alist stagger">${cards.join('')||`<div class="glass" style="padding:20px;text-align:center">Nada por aqui. Tudo certo nesta categoria.</div>`}</div>
@@ -2163,7 +2184,7 @@ function closeSheet(){const wasIg=sheetCtx&&sheetCtx.ig;try{igArrow(false)}catch
   /* v115: fechou o guia de instalação no navegador: segue para as boas-vindas */
   if(wasIg&&!$('#onb').classList.contains('on')&&!$('#reg').classList.contains('on')){if(!S.onboarded)showOnb(0);else if(!S.registered)showReg()}}
 
-function filterDB(q){const ql=q.trim().toLowerCase();return Object.keys(DB).filter(id=>!ql||DB[id].nome.toLowerCase().includes(ql)||CAT[DB[id].cat].label.toLowerCase().includes(ql))}
+function filterDB(q){const ql=nrm(q.trim());return Object.keys(DB).filter(id=>!ql||nrm(DB[id].nome).includes(ql)||nrm(CAT[DB[id].cat].label).includes(ql))}
 function sheetAdd(){return `<h1>Adicionar à lista</h1>
   <button class="scan live tap" data-scan="1"><span class="ic">${IC.barcode}</span><span style="flex:1;min-width:0"><b style="display:block">Escanear a caixa</b><span class="sub" style="font-size:13px">Abre a câmera e lê o código de barras</span></span><span class="go">${IC.cam}</span></button>
   <div class="scan photo2" id="scan"><span style="flex:1;min-width:0;padding-left:4px"><b style="display:block">Foto da receita ou bula</b><span class="sub" style="font-size:13px">Tire na hora ou importe</span></span><span class="acts"><button class="go tap" data-photo="new" aria-label="Tirar foto">${IC.cam}<small>Câmera</small></button><button class="go tap" data-gal="new" aria-label="Importar da galeria">${IC.gal}<small>Galeria</small></button></span></div>
@@ -2291,7 +2312,7 @@ function resultsHtml(res){return res.map(id=>{const has=S.list.includes(id);
   const would=has?[]:interWith(id);
   return `<button class="result tap" data-add="${id}" ${has?'disabled':''}>${pillic(id)}<div class="info"><b>${DB[id].nome} ${DB[id].dose}</b><br><span>${CAT[DB[id].cat].label}${allergyFor(id)?` · <span style="color:var(--rose-ink);font-weight:700">você informou ${alW(allergyFor(id))} a ${esc(allergyFor(id))}</span>`:''}${would.length?` · <span style="color:var(--peach-ink);font-weight:600">${would.length===1?'1 alerta com sua lista':would.length+' alertas com sua lista'}</span>`:''}</span></div>${has?'<span class="src">Na lista</span>':''}</button>`}).join('')||'<p class="sub">Não encontrei. Tente outro nome, escaneie a caixa ou anexe uma foto.</p>'}
 
-function boxHead(id){const u=UNIT[id]||'comprimidos',e=S.itemEd[id]||{};if(u==='gotas'&&e.ml){const r=stock(id)/GPM;return `Frasco de ${String(e.ml).replace('.',',')} ml · restam ${r>=10?Math.round(r):String(Math.round(r*10)/10).replace('.',',')} ml`}return `${stock(id)} de ${BOX[id]} ${u}`}
+function boxHead(id){const u=UNIT[id]||'comprimidos',e=S.itemEd[id]||{};if(u==='gotas'&&e.ml){const r=stock(id)/GPM;return `Frasco de ${String(e.ml).replace('.',',')} ml · restam ${r>=10?Math.round(r):String(Math.round(r*10)/10).replace('.',',')} ml`}const q=String(stock(id)).replace('.',',');return stock(id)>BOX[id]?`${q} ${u}`:`${q} de ${BOX[id]} ${u}`}
 function boxSum(id){const u=UNIT[id]||'comprimidos',n=PER(id),x=DB[id].horas.length||1;return `${String(n).replace('.',',')} ${uName(u,n)} por vez${x>1?', '+x+'x ao dia':''} · dura cerca de ${daysLeft(id)} dia${daysLeft(id)===1?'':'s'}. Avisamos ao usar 80%.`}
 function sheetItem(id){const D=DB[id],al=alerts().filter(i=>i.a===id||i.b===id);
   return `<div style="display:flex;gap:14px;align-items:center">${pillic(id)}<div style="flex:1;min-width:0"><h1>${D.nome}</h1><span class="chip ${cls(id)}">${CAT[D.cat].label}${D.dose?' · '+D.dose:''}</span></div><button class="btn ghost sm tap" data-editem="${id}" aria-label="Editar ${esc(D.nome)}">${IC.pen} Editar</button></div>
@@ -2315,7 +2336,7 @@ function sheetItem(id){const D=DB[id],al=alerts().filter(i=>i.a===id||i.b===id);
     <div class="fact"><small>Como costuma ser usado (bula)</small>${D.qtd}. ${D.como}</div>
     <div class="fact"><small>Pontos de atenção (bula)</small>${D.evitar}</div>
   </div>
-  ${al.length?`<h2>Com outros itens da sua lista</h2>${al.map(a=>alertCard(a)).join('')}`:unkOf(id)?unkNote(id):`<div class="todo">${IC.ok}<span>${S.list.some(x=>x!==id&&unkOf(x))?`Nenhuma combinação de risco encontrada com os itens já conferidos. Ainda falta checar: ${unkNames(S.list.filter(x=>x!==id&&unkOf(x)))}.`:'Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.'}</span></div>`}
+  ${partNote(id)}${al.length?`<h2>Com outros itens da sua lista</h2>${al.map(a=>alertCard(a)).join('')}`:unkOf(id)?unkNote(id):`<div class="todo">${IC.ok}<span>${S.list.some(x=>x!==id&&unkOf(x))?`Nenhuma combinação de risco encontrada com os itens já conferidos. Ainda falta checar: ${unkNames(S.list.filter(x=>x!==id&&unkOf(x)))}.`:'Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.'}</span></div>`}
   <p class="holdhint">Para tirar da lista, segure o item na tela Minha lista.</p>`}
 const BULANOME={omega3:'',calcio:'',ferro:'',magnesio:'',k2:'',b12:'',vitd:'',ginkgo:'ginkgo',saojoao:'hypericum',aas:'acido acetilsalicilico',potassio:'cloreto de potassio'};
 function bulaUrl(id){const D=DB[id];let n=D.src==='cmed'?D.nome:(id in BULANOME?BULANOME[id]:D.nome);if(!n)return '';n=n.normalize('NFD').replace(/[̀-ͯ]/g,'');return 'https://consultas.anvisa.gov.br/#/bulario/q/?nomeProduto='+encodeURIComponent(n.toUpperCase())}
@@ -2332,6 +2353,7 @@ function sheetEditItem(id){const D=DB[id],e=S.itemEd[id]||{},u=UNIT[id]||'compri
   ${f('ml','Tamanho do frasco (ml)',e.ml||(u==='gotas'?(BOX[id]<=100?BOX[id]:Math.round(BOX[id]/GPM)):''),'Ex.: 30','inputmode="decimal"')}
   ${f('n','Quanto você toma por vez',e.n||1,'Ex.: 4','inputmode="decimal"')}
   ${f('box','Quanto vem na embalagem',BOX[id],'Ex.: 30','inputmode="numeric"')}
+  ${f('tem',u==='gotas'?'Quantas gotas restam agora':'Quanto você tem agora',String(stock(id)).replace('.',','),'Ex.: 12','inputmode="decimal"')}
   ${f('como','Como usar (opcional)',D.como,'Ex.: Embaixo da língua, 4 vezes ao dia')}</div>
   <p class="sub" id="ie-hint" style="font-size:13px;margin:0"></p>
   <button class="btn primary block tap" data-saveitem="${id}">${IC.check} Salvar</button>
@@ -2405,6 +2427,7 @@ function makePdf(){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a
   const al=alerts();if(al.length){sec('Combinações que merecem atenção');al.forEach(a=>{y+=.5;txt(DB[a.a].nome+' + '+DB[a.b].nome+'  ('+SEVLBL[a.sev]+')',{bold:true});txt(a.t+'. '+a.o,{size:9.5,col:MUT})})}
   const uk=S.list.filter(unkOf);if(uk.length){sec('Para o profissional conferir');txt('Estes itens estão em verificação pelo WePill e ainda não entraram na checagem de combinações. Vale o profissional conferir junto com o resto da lista.',{size:9.5,col:MUT});y+=1;
     uk.forEach(id=>{const D=DB[id],sb=subOf(id);txt('• '+D.nome+(D.dose?' '+D.dose:'')+(sb&&!nrm(D.nome).startsWith(nrm(sb))?' ('+sb+')':''),{bold:true})})}
+  const pk=S.list.filter(x=>unkParts(x).length);if(pk.length){sec('Conferidos em parte');pk.forEach(id=>txt('• '+DB[id].nome+': ainda não conferimos '+unkParts(id).join(', '),{size:9.5,col:MUT}))}
   y+=6;txt('Relatório feito com o que o paciente informou no app. Não é receita nem orientação médica. Não pare nem mude nenhum remédio por conta própria: converse com quem receitou.',{size:8.5,col:MUT});
   txt('Produtos: lista CMED/Anvisa. Combinações: base de demonstração atualizada em '+BASEDATE+'.',{size:8.5,col:MUT});
   const pg=doc.getNumberOfPages();for(let i=1;i<=pg;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('WePill · página '+i+' de '+pg,W/2,291,{align:'center'})}
@@ -2511,7 +2534,7 @@ function schPrev(){return schTimes().map((t,i)=>`<label class="stime">${IC.bell}
 /* novos horários: o "Tomei" de hoje segue a dose, não a posição na lista. Mesma quantidade: na ordem. Quantidade diferente: cada dose antiga vai para o horário novo mais próximo. */
 function rungDel(k){if(S.rung&&S.rung.next)delete S.rung.next[k]}
 function schMove(id,T){const ks=Object.keys(S.alarms).filter(k=>k.split('#')[0]===id),old=ks.filter(k=>+k.split('#')[1]<DB[id].horas.length).map(k=>({m:mins(S.alarms[k].time),tk:S.taken[k],at:S.takenAt[k]})).sort((a,b)=>a.m-b.m);
-  ks.forEach(k=>{delete S.alarms[k];delete S.taken[k];delete S.takenAt[k];rungDel(k)});
+  ks.forEach(k=>{delete S.alarms[k];delete S.taken[k];delete S.takenAt[k];rungDel(k);delete S.deb[k]});
   const par=[];if(old.length===T.length)T.forEach((x,i)=>par.push([i,i]));
   else{const c=[];old.forEach((o,a)=>T.forEach((x,b)=>c.push([Math.abs(o.m-mins(x)),a,b])));c.sort((x,y)=>x[0]-y[0]);const ua=new Set(),ub=new Set();c.forEach(([d,a,b])=>{if(ua.has(a)||ub.has(b))return;ua.add(a);ub.add(b);par.push([a,b])})}
   par.forEach(([a,b])=>{if(old[a].tk){S.taken[id+'#'+b]=true;if(old[a].at)S.takenAt[id+'#'+b]=old[a].at}})}
@@ -2530,7 +2553,7 @@ function trk(ev){try{const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)
   fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:origem,p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id})}).catch(()=>{})}catch(e){}}
 function addItem(id){if(S.list.includes(id))return finishAdd(id);if(!canAdd())return openSheet(sheetLimit());openSheet(sheetSched(id))}
 function finishAdd(id){if(!S.list.includes(id)&&!canAdd())return openSheet(sheetLimit());if(CUST[id]&&!S.custom[id])S.custom[id]=CUST[id];const before=alerts().length;if(!S.list.includes(id)){S.list.push(id);pendHook(id);setTimeout(unkQueue,1500);if(S.list.length===1)trk('remedio1')}S.fresh=id;save();closeSheet();const n=alerts().length-before;
-  if(allergyFor(id)){go('hoje');toast(`Atenção: você informou ${alW(allergyFor(id))} a ${esc(allergyFor(id))}. Veja o destaque no painel.`)}else if(n>0){toast(`${DB[id].nome} adicionado. Encontrei ${n===1?'1 combinação':n+' combinações'} que merece${n===1?'':'m'} cuidado.`);go('alertas')}else if(unkOf(id)){toast(`${DB[id].nome} adicionado. As combinações dele ainda não foram checadas: veja como conferir em Alertas.`);go('lista')}else{toast(`${DB[id].nome} adicionado. Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.`);go('lista')}
+  if(allergyFor(id)){go('hoje');toast(`Atenção: você informou ${alW(allergyFor(id))} a ${esc(allergyFor(id))}. Veja o destaque no painel.`)}else if(n>0){toast(`${DB[id].nome} adicionado. Encontrei ${n===1?'1 combinação':n+' combinações'} que merece${n===1?'':'m'} cuidado.`);go('alertas')}else if(unkOf(id)){toast(`${DB[id].nome} adicionado. As combinações dele ainda não foram checadas: veja como conferir em Alertas.`);go('lista')}else if(unkParts(id).length){toast(`${DB[id].nome} adicionado. Conferimos só parte das substâncias: veja em Alertas.`);go('lista')}else{toast(`${DB[id].nome} adicionado. Nenhuma combinação de risco encontrada na nossa base, o que não garante que a combinação seja segura.`);go('lista')}
   setTimeout(()=>{S.fresh=null},1200)}
 
 
@@ -2591,6 +2614,7 @@ function camResult(id,src,photo){const D=DB[id],has=S.list.includes(id),al=aller
   if(hits.length)hits.slice(0,2).forEach(i=>{const o=i.a===id?i.b:i.a;chk.push(`<div class="chk ${i.sev==='grave'?'bad':'warn'}">${IC.shield}<span><b>${SEVLBL[i.sev]} com ${DB[o].nome}:</b> ${esc(i.t)}.</span></div>`)});
   else if(unkOf(id))chk.push(unkNote(id,'incam'));
   else chk.push(`<div class="chk ok">${IC.check}<span>Nenhuma combinação de risco encontrada na nossa base com os ${S.list.length} itens da sua lista. Isso não garante que a combinação seja segura.</span></div>`);
+  if(!unkOf(id)&&unkParts(id).length)chk.push(partNote(id).replace('class="unk"','class="unk incam"'));
   $('#campanel').innerHTML=`<div class="who">${pillic(id)}<div><b>${D.nome} ${D.dose}</b><span class="src">${CAT[D.cat].label} · ${esc(src)}</span></div></div>${chk.join('')}
   <div class="row"><button class="btn ghost tap" data-camagain="1">Ler outro</button>${has?`<button class="btn ghost tap" disabled>Já está na lista</button>`:`<button class="btn primary tap" data-camadd="${id}">${IC.check} Adicionar</button>`}</div>`;
   if(hits.some(i=>i.sev==='grave')||al)beep([440,349])}
@@ -2604,7 +2628,7 @@ let photoTarget=null;
 function gotPhoto(url){
   if(photoTarget==='cons')return readGuia(url);
   if(photoTarget==='new')return readPhotoNew(url);
-  else if(photoTarget){photos[photoTarget]=url;openSheet(sheetItem(photoTarget),{item:photoTarget});render();toast('Foto anexada ao '+DB[photoTarget].nome+'.')}
+  else if(photoTarget){photos[photoTarget]=url;fotoSoon();openSheet(sheetItem(photoTarget),{item:photoTarget});render();toast('Foto anexada ao '+DB[photoTarget].nome+'.')}
 }
 
 
@@ -2681,7 +2705,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.home!==undefined||ds.tab==='hoje'){S.day=null;return go('hoje')}
   if(ds.tab)return go(ds.tab);
   if(ds.go)return go(ds.go);
-  if(ds.take){const k=ds.take;S.taken[k]=!S.taken[k];if(S.taken[k])trk('tomei');if(S.taken[k])S.takenAt[k]=new Date().toISOString();else delete S.takenAt[k];const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,Math.min(BOX[iid],stock(iid)+(S.taken[k]?-PER(iid):PER(iid))));save();if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),400);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),400);renderDock();const row=t.closest('.dose');t.classList.toggle('on');row.classList.toggle('done');
+  if(ds.take){const k=ds.take;S.taken[k]=!S.taken[k];if(S.taken[k])trk('tomei');if(S.taken[k])S.takenAt[k]=new Date().toISOString();else delete S.takenAt[k];const iid=k.split('#')[0],was=needsRefill(iid);S.taken[k]?baixa(k):devolve(k);save();if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),400);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),400);renderDock();const row=t.closest('.dose');t.classList.toggle('on');row.classList.toggle('done');
     const b=row.querySelector('.info b');b.innerHTML=S.taken[k]?`<s>${b.textContent}</s>`:b.textContent;
     if(S.tab==='hoje')refresh();const d=doses();if(d.every(x=>S.taken[x.key]))toast('Todas as doses de hoje foram tomadas. Muito bem!');return}
   if(ds.filter){const F=FCATS,o=F.indexOf(S.filter),n=F.indexOf(ds.filter);SWIPE=n>o?'r':n<o?'l':'';S.filter=ds.filter;render(true);SWIPE='';return centerChip()}
@@ -2699,7 +2723,7 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.igstep){IG.step=Math.max(0,Math.min(IG_STEPS.length-1,IG.step+(+ds.igstep)));$('#sheetBody').innerHTML=sheetInstalarIOS();$('#sheetBody').scrollTop=0;igArrow(IG.step===0);return}
   if(ds.copyinv){const c=ds.copyinv;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{t.textContent='Código copiado ✓'},()=>{t.textContent='Anote o código: '+famFmt(c)});return}
   if(ds.pasteinv!==undefined){navigator.clipboard.readText().then(x=>{const c=String(x||'').replace(/[^0-9]/g,'').slice(0,6);const i=$('#faminv');if(i&&c.length===6){i.value=famFmt(c);toast('Código colado.')}else toast('Não achei um código de 6 números copiado.')}).catch(()=>toast('Não deu para colar. Digite o código.'));return}
-  if(ds.wipe!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para apagar tudo';return}S.wiping=1;pushOff().finally(()=>{try{localStorage.removeItem('medlist-v2');localStorage.removeItem('wepill-push-h')}catch(e){}location.reload()});return}
+  if(ds.wipe!==undefined){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Toque de novo para apagar tudo';return}S.wiping=1;Promise.allSettled([pushOff(),fotoLimpa()]).finally(()=>{try{localStorage.removeItem('medlist-v2');localStorage.removeItem('wepill-push-h')}catch(e){}location.reload()});return}
   if(ds.sos!==undefined)return showSos();
   if(ds.lock!==undefined){S.lockOn=!S.lockOn;t.classList.toggle('on');t.setAttribute('aria-checked',S.lockOn);save();return}
   if(ds.onbnext!==undefined){return onbI<ONB.length-1?moveOnb(onbI+1):endOnb()}
@@ -2716,21 +2740,22 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.wday!==undefined){const dow=new Date().getDay();S.day=+ds.wday===dow?null:+ds.wday;closeSheet();return go('hoje')}
   if(ds.afilter){S.afilter=ds.afilter;return refresh()}
   if(ds.goalert){S.afilter=ds.goalert==='repor'?'repor':'todos';return go('alertas')}
-  if(ds.takenext){trk('tomei');const k=ds.takenext;S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0],was=needsRefill(iid);S.stock[iid]=Math.max(0,stock(iid)-PER(iid));save();renderDock();refresh();
+  if(ds.takenext){trk('tomei');const k=ds.takenext;S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0],was=needsRefill(iid);baixa(k);save();renderDock();refresh();
     toast(`${DB[iid].nome} registrado às ${new Date().toTimeString().slice(0,5)}.`);if(outOf(iid))setTimeout(()=>toast(`Essa foi a última dose de ${DB[iid].nome}. O remédio está em falta: veja em Alertas.`),2600);else if(!was&&needsRefill(iid))setTimeout(()=>toast(`Você já usou 80% da caixa de ${DB[iid].nome}. Veja em Alertas.`),2600);return}
   if(ds.big!==undefined){S.big=+ds.big;save();renderWeek();return refresh()}
   if(ds.refill){const id=ds.refill;S.refillOff[id]=!S.refillOff[id];t.classList.toggle('on');t.setAttribute('aria-checked',!S.refillOff[id]);save();refresh();return}
-  if(ds.newbox){const id=ds.newbox;S.stock[id]=BOX[id];save();if(sheetCtx&&sheetCtx.item)openSheet(sheetItem(id),{item:id});renderDock();refresh();return toast(`Caixa nova de ${DB[id].nome} registrada: ${BOX[id]} ${UNIT[id]||'comprimidos'}.`)}
+  if(ds.newbox){const id=ds.newbox;S.stock[id]=r2(stock(id)+BOX[id]);save();if(sheetCtx&&sheetCtx.item)openSheet(sheetItem(id),{item:id});renderDock();refresh();return toast(`Caixa nova de ${DB[id].nome} registrada. Agora você tem ${String(stock(id)).replace('.',',')} ${UNIT[id]||'comprimidos'}. Se errou, ajuste em Editar.`)}
   if(ds.editem){openSheet(sheetEditItem(ds.editem),{edit:ds.editem});return edUnitUI()}
   if(ds.saveitem!==undefined){const id=ds.saveitem,v=k=>clean(($('#ie-'+k)||{}).value||'').trim(),num=k=>parseFloat(v(k).replace(',','.'));
     const nome=v('nome'),n=num('n'),gt=v('unit')==='gotas',ml=gt?num('ml'):0;if(gt&&!(ml>0&&ml<=1000)){$('#ie-ml').focus();return toast('Confira o tamanho do frasco em ml.')}const box=gt?Math.round(ml*GPM):Math.round(num('box'));
     if(!nome){$('#ie-nome').focus();return toast('Escreva o nome.')}
     if(!(n>0&&n<=200)){$('#ie-n').focus();return toast('Confira quanto você toma por vez.')}
     if(!(box>=1&&box<=5000)){$('#ie-box').focus();return toast('Confira quanto vem na embalagem.')}
+    const tem0=String(stock(id)).replace('.',','),tem=num('tem'),temMud=v('tem')!==tem0;if(temMud&&!(tem>=0&&tem<=20000)){$('#ie-tem').focus();return toast('Confira quanto você tem agora.')}
     const BOX0=BOX[id],oldU=UNIT[id]||'comprimidos',unit=UNITS[v('unit')]?v('unit'):oldU;
     S.itemEd[id]={nome,dose:v('dose'),cat:CAT[v('cat')]?v('cat'):DB[id].cat,unit,n,box,ml:gt?ml:0,como:v('como')};
     if(!v('dose'))DB[id].dose='';if(!v('como'))S.itemEd[id].como='';
-    applyEd(id);if(unit!==oldU||(gt&&box!==BOX0))S.stock[id]=box;else if(stock(id)>box)S.stock[id]=box;
+    applyEd(id);if(temMud)S.stock[id]=r2(tem);else if(unit!==oldU||(gt&&box!==BOX0))S.stock[id]=box;else if(box!==BOX0&&S.stock[id]>box)S.stock[id]=box;
     save();renderDock();render();openSheet(sheetItem(id),{item:id});return toast(`${nome} atualizado.`)}
   if(ds.item){if(HELD)return;return openSheet(sheetItem(ds.item),{item:ds.item})}
   if(ds.add)return addItem(ds.add);
@@ -2808,9 +2833,9 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   }
   if(ds.ring)return ringTest(ds.ring);
   if(ds.ringend)return ringEnd();
-  if(ds.tooky){stopRing();const k=ds.tooky,hy=S.hist[ds.yd],iid=k.split('#')[0];if(hy&&!hy.taken[k]){trk('tomei');hy.taken[k]=true;(hy.late=hy.late||{})[k]=new Date().toISOString();if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();try{famSyncSoon()}catch(e){}renderDock();render();return toast('Dose de ontem registrada. Ótimo!')}
+  if(ds.tooky){stopRing();const k=ds.tooky,hy=S.hist[ds.yd],iid=k.split('#')[0];if(hy&&!hy.taken[k]){trk('tomei');hy.taken[k]=true;(hy.late=hy.late||{})[k]=new Date().toISOString();if(DB[iid])S.stock[iid]=r2(Math.max(0,stock(iid)-PER(iid)))}save();try{famSyncSoon()}catch(e){}renderDock();render();return toast('Dose de ontem registrada. Ótimo!')}
   if(ds.snzy){stopRing();const A=alarm(ds.snzy);rungSet('y:'+ds.snzy,Date.now()+A.snooze*6e4);return toast(`Tudo bem. Vou lembrar de novo em ${A.snooze} minutos.`)}
-  if(ds.took){stopRing();trk('tomei');const k=ds.took;if(!S.taken[k]){S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0];if(DB[iid])S.stock[iid]=Math.max(0,stock(iid)-PER(iid))}save();renderDock();render();return toast('Dose registrada. Ótimo!')}
+  if(ds.took){stopRing();trk('tomei');const k=ds.took;if(!S.taken[k]){S.taken[k]=true;S.takenAt[k]=new Date().toISOString();const iid=k.split('#')[0];if(DB[iid])baixa(k)}save();renderDock();render();return toast('Dose registrada. Ótimo!')}
   if(ds.notif!==undefined){try{if(PUSHOK&&SWREG){SWREG.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)}).then(()=>{PUSHON=true;return pushSync(true)},e=>toast('Não deu para ligar o alarme: '+esc(String(e&&e.message||e)))).finally(()=>refresh())}else Notification.requestPermission().then(p=>{if(p==='granted')pushSync(true);refresh()})}catch(e){}return}
   if(ds.snz){stopRing();const A=alarm(ds.snz);rungSet(ds.snz,Date.now()+A.snooze*6e4);return toast(`Tudo bem. Vou lembrar de novo em ${A.snooze} minutos, com o WePill aberto ou em segundo plano.`)}
   if(ds.period)return openSheet(sheetPeriod(ds.period),{period:ds.period});
