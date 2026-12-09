@@ -817,6 +817,7 @@ select.inp{appearance:none;cursor:pointer}
 @keyframes camln{from{top:14%}to{top:86%}}
 .cam.hit .mask{box-shadow:0 0 0 2000px rgba(5,7,13,.78),0 0 0 3px #5FD3B6 inset}
 .cam.hit .mask .ln{animation:none;top:50%}
+.cam.frente .mask{width:76%;height:48%;top:40%}.cam.frente .mask .ln{display:none}
 .cam .ctop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 0}
 .cam .ctop b{flex:1;font-family:var(--font-display);font-size:18px;font-weight:600}
 .cam .cbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -2566,7 +2567,7 @@ function camShell(){return `<video id="camv" playsinline muted autoplay></video>
   <div class="ctop"><button class="cbtn tap" data-camclose="1" aria-label="Fechar">${IC.close}</button><b>Escanear a caixa</b><button class="cbtn tap" id="camtorch" data-camtorch="1" aria-label="Lanterna" hidden>${IC.flash}</button></div>
   <div class="hint" id="camhint">Aponte para o código de barras da caixa<br><span class="tag">${IC.shield} Base Anvisa/CMED</span></div>
   <div class="panel" id="campanel"><div class="row"><button class="btn ghost tap" data-camsnap="1">${IC.cam} Ler pela foto</button><button class="btn ghost tap" data-camdemo="1">Testar exemplo</button></div></div>`}
-async function openCam(){closeSheet();camDone=false;camTorch=false;const c=$('#cam');c.classList.remove('hit');c.innerHTML=camShell();c.classList.add('on');
+async function openCam(){closeSheet();CAMF=null;$('#cam').classList.remove('frente');camDone=false;camTorch=false;const c=$('#cam');c.classList.remove('hit');c.innerHTML=camShell();c.classList.add('on');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return camFail('Este navegador não liberou a câmera aqui. No celular, abra o app pelo ícone ou pelo Safari/Chrome.');
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
   catch(err){return camFail(err&&err.name==='NotAllowedError'?'O acesso à câmera foi negado. Libere a câmera para este site nos ajustes do navegador e tente de novo.':'Não consegui abrir a câmera deste aparelho.')}
@@ -2584,7 +2585,27 @@ async function camTick(){if(camBusy||camDone)return;const v=$('#camv');if(!v||!v
       try{const Z=window.ZXing,r=zxr.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(camCv))));code=r.getText()}catch(e){}}
     if(code&&!camDone)gotCode(String(code))}finally{camBusy=false}}
 function stopCam(){clearInterval(camTimer);camTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
-function closeCam(){stopCam();$('#cam').classList.remove('on','hit')}
+function closeCam(){CAMF=null;stopCam();$('#cam').classList.remove('on','hit','frente')}
+/* v156: o código de barras diz qual é o remédio; a foto guardada é a da frente da caixa (pode pular) */
+let CAMF=null;
+async function openFrente(id){if(S.list.includes(id)||!canAdd()){closeCam();return addItem(id)}
+  closeSheet();stopCam();camDone=true;camTorch=false;const me=CAMF={id,url:''},c=$('#cam'),D=DB[id];c.classList.remove('hit');c.classList.add('on','frente');
+  c.innerHTML=`<video id="camv" playsinline muted autoplay></video><div class="mask"><i></i><i></i><i></i><i></i></div>
+  <div class="ctop"><button class="cbtn tap" data-frpula="1" aria-label="Pular a foto">${IC.close}</button><b>Frente da caixa</b><button class="cbtn tap" id="camtorch" data-camtorch="1" aria-label="Lanterna" hidden>${IC.flash}</button></div>
+  <div class="panel" id="campanel"></div>`;frPanel();
+  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e){if(CAMF===me)frPula();return}
+  if(CAMF!==me||!c.classList.contains('on')){st.getTracks().forEach(t=>t.stop());return}
+  camStream=st;const v=$('#camv');v.srcObject=st;try{await v.play()}catch(e){}
+  try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.torch&&$('#camtorch'))$('#camtorch').hidden=false}catch(e){}}
+function frPanel(){const D=DB[CAMF.id];$('#campanel').innerHTML=CAMF.url?`<div class="who"><div><b>Ficou boa?</b><span class="src">${esc(D.nome)} ${esc(D.dose||'')}</span></div></div><div class="row"><button class="btn ghost tap" data-frnova="1">Tirar outra</button><button class="btn primary tap" data-frusa="1">${IC.check} Usar esta foto</button></div>`
+  :`<div class="who"><div><b>Agora fotografe a frente da caixa</b><span class="src">${esc(D.nome)} ${esc(D.dose||'')} · ajuda a reconhecer na hora de tomar</span></div></div><div class="row"><button class="btn ghost tap" data-frpula="1">Pular</button><button class="btn primary tap" data-frfoto="1">${IC.cam} Tirar foto</button></div>`}
+/* guarda só o que está dentro da moldura */
+function frFoto(){const v=$('#camv');if(!CAMF||!v||!v.videoWidth)return toast('A câmera ainda está abrindo. Tente de novo.');
+  const a=v.getBoundingClientRect(),m=$('#cam .mask').getBoundingClientRect(),k=Math.max(a.width/v.videoWidth,a.height/v.videoHeight),ox=a.left+(a.width-v.videoWidth*k)/2,oy=a.top+(a.height-v.videoHeight*k)/2;
+  const x=Math.max(0,(m.left-ox)/k),y=Math.max(0,(m.top-oy)/k),w=Math.min(v.videoWidth-x,m.width/k),h=Math.min(v.videoHeight-y,m.height/k),cv=document.createElement('canvas');cv.width=Math.round(w);cv.height=Math.round(h);cv.getContext('2d').drawImage(v,x,y,w,h,0,0,cv.width,cv.height);
+  CAMF.url=cv.toDataURL('image/jpeg',.82);camFreeze();stopCam();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}frPanel()}
+function frUsa(){const f=CAMF;if(!f||!f.url)return;photos[f.id]=f.url;fotoSoon();closeCam();addItem(f.id)}
+function frPula(){const f=CAMF;closeCam();if(f){delete photos[f.id];addItem(f.id)}}
 function camFail(msg){const h=$('#camhint');if(h)h.innerHTML=`<span style="display:block;font-size:15px;color:#fff;margin-bottom:6px">Câmera indisponível</span>${esc(msg)}`;
   const m=$('#cam .mask');if(m)m.style.opacity='.35';
   $('#campanel').innerHTML=`<button class="btn primary block tap" data-gal="new">${IC.gal} Usar uma foto da galeria</button><div class="row"><button class="btn ghost tap" data-camdemo="1">Testar exemplo</button><button class="btn ghost tap" data-camtype="1">Digitar o nome</button></div>`}
@@ -2608,7 +2629,6 @@ function camNotFound(code,off,photo){const br=/^789|^790/.test(code);
   <div class="row"><button class="btn ghost tap" data-camagain="1">Ler outro</button><button class="btn ghost tap" data-camtype="1">Digitar o nome</button></div>`}
 function camResult(id,src,photo){const D=DB[id],has=S.list.includes(id),al=allergyFor(id);
   const hits=interWith(id);
-  if(photo&&!photos[id])photos[id]=photo;
   const chk=[];
   chk.push(al?`<div class="chk bad">${IC.alert||IC.shield}<span><b>${isAl(al)?'Alergia':'Intolerância'}:</b> você informou ${alW(al)} a ${esc(al)}.</span></div>`:`<div class="chk ok">${IC.check}<span>Não encontramos suas alergias na composição cadastrada. Confira também a bula.</span></div>`);
   if(hits.length)hits.slice(0,2).forEach(i=>{const o=i.a===id?i.b:i.a;chk.push(`<div class="chk ${i.sev==='grave'?'bad':'warn'}">${IC.shield}<span><b>${SEVLBL[i.sev]} com ${DB[o].nome}:</b> ${esc(i.t)}.</span></div>`)});
@@ -2673,8 +2693,8 @@ async function readPhotoNew(url){const sc=$('#scan');if(!sc)return;const alive=(
   if(PEND&&!PEND.front&&Date.now()-PEND.t<30*60e3)PEND.front=url;
   if(code){let id=EAN[code];if(!id){try{const d=await loadCmed();if(eanOpts(code).length&&alive()){end();set('Qual destes está na sua caixa?','O código '+code+' aparece em mais de um remédio');if(ACTS)ACTS.innerHTML=eanBtns(code,'cma','sm');return}const h=d.ean[code];if(h)id=cmedItem(h[0],h[1])}catch(e){}}
     if(!id){const r=await extraByCode(code).catch(()=>null);if(r)id=extraItem(r);else if(!PEND||PEND.code!==code){PEND={code,t:Date.now(),front:url};pedirRemedio({codigo:code})}}
-    if(id&&alive()){photos[id]=url;end();set('Encontrei: '+DB[id].nome+(DB[id].dose?' '+DB[id].dose:''),'Pelo código de barras '+code);
-      if(ACTS)ACTS.innerHTML=`<button class="btn primary sm tap" data-confirm="${id}">Adicionar</button>`;return}}
+    if(id&&alive()){end();set('Encontrei: '+DB[id].nome+(DB[id].dose?' '+DB[id].dose:''),'Pelo código de barras '+code);
+      if(ACTS)ACTS.innerHTML=`<button class="btn primary sm tap" data-camadd="${id}">Adicionar</button>`;return}}
   set('Lendo o texto da foto…','Primeira vez pode levar alguns segundos');
   let data;try{await loadCmed().catch(()=>{});const W=await tessWorker();OCRCB=p=>set('Lendo o texto da foto…',Math.round(p*100)+'%');
     const big=await imgCanvas(url,2000);data=(await W.recognize(big)).data}catch(e){OCRCB=null;end();return set('Não consegui ler a foto agora','Confira a internet na primeira leitura, ou digite o nome abaixo')}
@@ -2696,7 +2716,11 @@ document.addEventListener('click',e=>{if(DRAGGED){e.stopPropagation();e.preventD
   if(ds.camsnap)return camSnap();
   if(ds.camtorch)return camTorchToggle();
   if(ds.campick){const [i,j]=ds.campick.split(':').map(Number),c=CAMPICK||{};return camResult(cmedItem(i,j),`Lista Anvisa (CMED) · código ${c.code||''}`,c.photo)}
-  if(ds.camadd){closeCam();return addItem(ds.camadd)}
+  if(ds.camadd)return openFrente(ds.camadd);
+  if(ds.frfoto)return frFoto();
+  if(ds.frusa)return frUsa();
+  if(ds.frpula)return frPula();
+  if(ds.frnova&&CAMF)return openFrente(CAMF.id);
   if(ds.camtype){closeCam();openSheet(sheetAdd());setTimeout(()=>{const q=$('#q');if(q)q.focus()},350);return}
   if(t.id==='scrim'||ds.close!==undefined)return closeSheet();
   if(t.id==='theme'){S.theme=curDark()?'light':'dark';save();applyTheme();return toast(S.theme==='dark'?'Modo noturno ligado.':'Modo normal ligado.')}
