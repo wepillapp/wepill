@@ -1281,7 +1281,7 @@ const SUBS=[
  [/ALENDRON/,'alendronato'],[/SILDENAFILA/,'sildenafila'],[/TADALAFILA/,'tadalafila'],[/ISOSSORBIDA/,'isossorbida'],[/TANSULOSINA/,'tansulosina'],
  [/AMIODARONA/,'amiodarona'],[/DIGOXINA/,'digoxina'],[/METOTREXATO/,'metotrexato'],[/ALOPURINOL/,'alopurinol'],
  [/COLECALCIFEROL/,'vitd'],[/^(?!.*CLORETO DE SODIO).*(?<!FOLINATO DE |PANTOTENATO DE )CALCIO/,'calcio'],[/FERROS|FERRIC|\bFERRO\b/,'ferro'],[/^(?!.*CLORETO DE SODIO).*MAGNESIO/,'magnesio'],[/OMEGA|EICOSAPENTAENOICO|DOCOSAEXAENOICO/,'omega3'],[/FITOMENADIONA|MENAQUINONA/,'k2'],[/^(?!.*CLORETO DE SODIO).*CLORETO DE POTASSIO/,'potassio'],[/COBALAMINA|VITAMINA B12/,'b12'],[/GINKGO/,'ginkgo'],[/HYPERICUM/,'saojoao'],
- [/SIMETICON|DIMETICON/,'simeticona'],[/\bSENE\b|SENNA|CASSIA/,'sene'],[/FLORA(L|IS)? DE BACH|\bBACH\b/,'floralbach']];
+ [/SIMETICON|DIMETICON/,'simeticona'],[/\bSENE\b|SENNA|CASSIA/,'sene'],[/FLORA(L|IS)? DE BACH|\bBACH\b/,'floralbach'],[/CREATINA/,'creatina']];
 const GRP={'@bra':'losartana valsartana olmesartana telmisartana irbesartana candesartana','@ieca':'enalapril captopril lisinopril ramipril perindopril',
  '@tiaz':'hidroclorotiazida clortalidona indapamida','@betabloq':'atenolol propranolol metoprolol carvedilol bisoprolol nebivolol','@estatina':'sinvastatina atorvastatina rosuvastatina pravastatina',
  '@anticoag':'varfarina rivaroxabana apixabana dabigatrana edoxabana','@antiplaq':'aas clopidogrel ticagrelor','@aine':'ibuprofeno diclofenaco nimesulida naproxeno cetoprofeno meloxicam celecoxibe piroxicam cetorolaco',
@@ -1298,6 +1298,10 @@ const KNOWN=new Set(SUBS.map(x=>x[1]));
 const R_=(a,b,sev,t,p,o,gen)=>({a,b,sev,t,p,o,gen:!!gen});
 const OK_MED='Converse com quem receitou antes de usar os dois juntos.',OK_SEP='Tomar em horários diferentes costuma resolver. Confirme o melhor horário com o farmacêutico.';
 const INTER=[
+ /* fila de verificação 09/12/2026: creatina (fontes: MSD Manuals, SingleCare) */
+ R_('creatina','@aine','leve','Creatina com anti-inflamatório pede atenção aos rins','Os dois juntos, em uso frequente, podem sobrecarregar os rins, principalmente de quem já tem problema renal.','Beba bastante água e evite usar o anti-inflamatório por muitos dias seguidos. Quem tem problema nos rins deve falar com o médico antes da creatina.'),
+ R_('creatina','@tiaz','leve','Creatina com diurético pede atenção aos rins','O diurético tira água do corpo e a creatina pede mais água. Juntos, aumentam o risco de desidratação.','Beba bastante água ao longo do dia. Se tiver problema nos rins, fale com o médico antes.'),
+ R_('creatina','furosemida','leve','Creatina com furosemida pede atenção aos rins','O diurético tira água do corpo e a creatina pede mais água. Juntos, aumentam o risco de desidratação.','Beba bastante água ao longo do dia. Se tiver problema nos rins, fale com o médico antes.'),
  /* fila de verificação 05/12/2026: simeticona, sene, floral de Bach (fontes: Drugs.com, NHS, WebMD) */
  R_('simeticona','levotiroxina','leve','Simeticona pode reduzir a absorção da levotiroxina','Há relatos de a simeticona diminuir o hormônio aproveitado quando os dois são tomados juntos.','Tomar a levotiroxina umas 4 horas antes ou depois da simeticona costuma resolver.'),
  R_('sene','@tiaz','moderada','Sene com diurético pode baixar o potássio','O laxante e o diurético fazem o corpo perder potássio, o que pode trazer fraqueza e cãibras.','Use o sene só por poucos dias. Se precisar com frequência, fale com quem receitou o diurético.'),
