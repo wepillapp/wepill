@@ -1104,7 +1104,7 @@ nav.dock{background:var(--glass-2)}
 .crow.cons{align-items:center}.cdate{width:46px;flex:none;border-radius:14px;background:var(--mint);color:var(--mint-ink);text-align:center;padding:5px 0;line-height:1.05}.cdate small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em}.cdate b{font-family:var(--font-display);font-size:19px}
 .cesp{font-style:normal;font-weight:600;color:var(--ink-2)}
 .cbell{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-style:normal;font-size:12px;font-weight:700;color:var(--mint-ink);background:var(--mint);padding:1px 8px 1px 6px;border-radius:99px}.cbell svg{width:12px;height:12px}
-.cbtns{display:flex;gap:8px;padding:10px 0 8px}.clist+h2{margin-top:6px!important}.cbtns .btn{flex:1;justify-content:center}.cbtns .btn svg{width:17px;height:17px}
+.cfotobtn{margin:0 0 12px}.cbtns{display:flex;gap:8px;padding:10px 0 8px}.clist+h2{margin-top:6px!important}.cbtns .btn{flex:1;justify-content:center}.cbtns .btn svg{width:17px;height:17px}
 .fact.cf{display:block}.fact.cf input{width:100%;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);outline:none;padding:4px 0;min-height:28px;-webkit-appearance:none;appearance:none}
 .cf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .clido{float:right;font-family:var(--font-ui);letter-spacing:0;text-transform:none;font-size:12px;font-weight:800;color:var(--mint-ink);background:var(--mint);border-radius:99px;padding:0 7px}
@@ -1816,6 +1816,7 @@ function vEquipe(){const ps=myPros();
     <div class="info"><b>${esc(p.nome)}</b><span>${esc([p.area,p.clinica].filter(Boolean).join(' · '))}</span></div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`).join('')||'<p class="sub" style="padding:12px 14px;margin:0">Guarde aqui os dados dos seus médicos e da clínica: telefone, WhatsApp e endereço, para achar rápido.</p>'}
     <button class="crow add tap" data-newcontact><span class="plus">${IC.plus}</span><b>Adicionar médico ou profissional</b></button></div>
   <p class="disclaimer">Agenda só sua, guardada neste celular. O WePill não envia sua lista nem mensagens para esses profissionais.</p>`}
+/* v160: "+ Adicionar nova consulta" no mesmo estilo de Meus médicos; a foto da guia fica dentro da janela Nova consulta. */
 /* v140: Consultas. Agenda de consultas marcadas, com foto da guia (leitura no próprio celular) e aviso 1 dia antes e 2 horas antes.
    Fica só neste celular. Para o aviso com o app fechado, o servidor recebe só a data e a hora do aviso: nenhum nome de médico ou local. */
 const CONS_FREE=1,CONS_MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'],CONS_SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -1834,14 +1835,15 @@ function consRow(c){const d=consAt(c),av=consAvisos(c);
   <div class="info"><b>${esc(c.medico||'Consulta')}${c.area?`<i class="cesp"> | ${esc(c.area)}</i>`:''}</b><span>${CONS_SEM[d.getDay()]} · ${esc(c.hora)}${c.local?' · '+esc(c.local):''}</span>${av.length?`<em class="cbell">${IC.bell}Aviso ${c.d1!==false?'1 dia antes':'2 h antes'}</em>`:''}</div><span class="chev">${sv('<path d="M9 6l6 6-6 6"/>',2)}</span></button>`}
 function vConsultas(){const cs=consFut();
   return `<h2 style="margin:0">Próximas consultas</h2>
-  <div class="glass clist">${cs.map(consRow).join('')||'<p class="sub" style="padding:12px 2px 4px;margin:0">Tire uma foto da guia: o WePill preenche a data e a hora e avisa 1 dia antes.</p>'}
-  <div class="cbtns"><button class="btn primary sm tap" data-consfoto>${IC.cam} Foto da guia</button><button class="btn ghost sm tap" data-consnova>${IC.pen} Digitar</button></div></div>`}
+  <div class="glass clist">${cs.map(consRow).join('')||'<p class="sub" style="padding:12px 14px;margin:0">Anote suas consultas ou tire uma foto da guia: o WePill avisa 1 dia antes e 2 horas antes.</p>'}
+  <button class="crow add tap" data-consnova><span class="plus">${IC.plus}</span><b>Adicionar nova consulta</b></button></div>`}
 function sheetConsLimit(){trk('limite');return `<h1>Lembrete de consultas</h1><p class="sub">No plano Grátis você agenda ${CONS_FREE} consulta por vez, com aviso 1 dia antes e 2 horas antes.</p><p class="sub">Com o <b>WePill Premium</b> ou o <b>Família</b>, as consultas não têm limite, junto com remédios sem limite e o relatório em PDF.</p><button class="btn primary block tap" data-goplanos>Ver os planos</button><button class="btn ghost block tap" data-close>Agora não</button>`}
 let CONSD=null; /* rascunho da consulta (lida da foto ou digitada) */
 function sheetConsForm(){const c=CONSD||{},lido=k=>c.lido&&c.lido[k]?'<span class="clido">lido</span>':'';const avs=consAvisos({...c,data:c.data||'2099-01-01',hora:c.hora||'12:00'});
   const f=(k,lbl,ph,type='text')=>`<label class="fact cf"><small>${lbl}${lido(k)}</small><input id="cs-${k}" type="${type}" placeholder="${ph}" value="${esc(c[k]||'')}" autocomplete="off"></label>`;
   const dv=c.data&&c.hora?consAvisos(c):[],tx=k=>{const a=dv.find(x=>x.k===k);return a?consAvisoTxt(a):(c.data&&c.hora?'Já passou':k==='d1'?'Às 9:00 do dia anterior':'2 horas antes do horário')};
   return `<h1>${c.id?'Editar consulta':'Nova consulta'}</h1>
+  ${!c.id&&!c.foto?`<button class="btn ghost block tap cfotobtn" data-consfoto>${IC.cam} Preencher pela foto da guia</button>`:''}
   ${c.foto?`<div class="cread glass"><img src="${c.foto}" alt="Foto da guia"><div><b>${c.lidoN?'Li a guia para você ✓':'Não consegui ler tudo'}</b><span>${c.lidoN?'Confira e corrija se precisar.':'Complete o que faltar abaixo.'}</span></div></div>`:''}
   <div class="facts">${f('medico','Médico ou profissional','Ex.: Dra. Carla Lima')}${f('area','Especialidade','Ex.: Cardiologia')}${f('local','Local','Ex.: Santa Casa')}
   <div class="cf2">${f('data','Data','dd/mm/aaaa','date')}${f('hora','Hora','14:30','time')}</div></div>
