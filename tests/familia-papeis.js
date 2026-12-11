@@ -29,11 +29,11 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   A((await p.textContent('.famcard')).includes('Jack gerencia'),'acompanha vê quem gerencia');
   await p.click('.famcard');await p.waitForTimeout(700);
   A(await p.locator('[data-fampe]').count()===0,'quem acompanha não vê interruptores');
-  A((await p.textContent('#famsheet')).includes('Você acompanha a família de Jack'),'aviso do cadeado');
+  A((await p.textContent('#famsheet')).includes('Você faz parte desse cuidado')&&(await p.textContent('#famsheet')).includes('Jack pode ajudar'),'aviso do cadeado');
   await p.waitForTimeout(1200);await p.evaluate(()=>{const x=document.getElementById('phone');if(x)x.scrollLeft=0});await p.screenshot({path:`${OUT}/3-familia-acompanha-${T}.png`});
   await p.evaluate(()=>closeSheet());await p.waitForTimeout(400);
   await p.click('#fab');await p.waitForTimeout(500);
-  A((await p.textContent('#sheetBody')).includes('Só Jack muda os remédios')&&!(await p.isVisible('#q')),'botão + travado');
+  A((await p.textContent('#sheetBody')).includes('Você faz parte desse cuidado')&&!(await p.isVisible('#q')),'botão + travado');
   await p.waitForTimeout(1200);await p.evaluate(()=>{const x=document.getElementById('phone');if(x)x.scrollLeft=0});await p.screenshot({path:`${OUT}/4-trava-${T}.png`});
   await p.evaluate(()=>{closeSheet();go('lista')});await p.waitForTimeout(400);
   const it=p.locator('[data-item]').first();if(await it.count()){await it.click();await p.waitForTimeout(500);const rm=p.locator('[data-remove]');if(await rm.count()){await rm.first().click();await p.waitForTimeout(400);A(await p.evaluate(()=>S.list.length)===4,'tirar remédio travado')}}
