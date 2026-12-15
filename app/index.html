@@ -2119,12 +2119,12 @@ function vPlanos(){const T='pac',G=id=>PLANS.find(p=>p.id===id);
   return `<p class="sub" style="margin:0">Comece grátis. Assine quando quiser mais.</p>
   <div class="pl-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${T===k}" class="${T===k?'on':''}" data-pltab="${k}">${l}</button>`).join('')}</div>
   <div class="list stagger pl-body" style="gap:16px">${body}</div>
-  <p class="disclaimer">Pagamento seguro pela Cakto (Pix ou cartão). Mensal e Família renovam todo mês até você cancelar. Anual: pago 1 vez, não renova sozinho. 7 dias de garantia.</p>
+  <p class="disclaimer">Pagamento seguro. Mensal e Família renovam todo mês até você cancelar. Anual: pago 1 vez, não renova sozinho. 7 dias de garantia.</p>
   ${cancelHelp()}`}
-/* v163: como cancelar e pedir reembolso (processo real da Cakto) */
+/* v163: como cancelar e pedir reembolso (texto geral, vale para todos os canais de venda) */
 function cancelHelp(){return `<details class="glass pl-help"><summary>Como cancelar ou pedir reembolso</summary>
-    <p><b>Cancelar o Mensal ou o Família:</b> entre em <a href="https://assinatura.cakto.com.br/" target="_blank" rel="noopener">assinatura.cakto.com.br</a> com o e-mail da compra e toque em Cancelar. As próximas cobranças param na hora. No Pix Automático, também dá para cancelar no app do banco.</p>
-    <p><b>Dinheiro de volta:</b> em até 7 dias depois da compra, em qualquer plano, entre em <a href="https://reembolso.cakto.com.br/" target="_blank" rel="noopener">reembolso.cakto.com.br</a> com o e-mail da compra e toque em Solicitar reembolso. O valor volta inteiro em até 24 horas.</p>
+    <p><b>Cancelar o Mensal ou o Família:</b> quando quiser, sem multa, no mesmo lugar onde você fez a compra. As próximas cobranças param. O Anual não renova, então não precisa cancelar.</p>
+    <p><b>Dinheiro de volta:</b> em até 7 dias depois da compra, em qualquer plano. Peça no mesmo lugar onde comprou ou escreva para nós. O valor volta inteiro.</p>
     <p>Ajuda: wepilladm@gmail.com</p></details>`}
 /* v133: voucher de acesso (ex.: 30 dias de Premium no período de testes). Liberado pelo e-mail; quando vence, volta sozinho para o Grátis. */
 function vcFmt(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16)}
@@ -2168,7 +2168,7 @@ async function voucherGo(code){code=vcFmt(code);openSheet(sheetVoucher({busy:1})
   catch(e){S.pendingVoucher='';save();openSheet(sheetVoucher({code,err:vcErr(e)}))}}
 function sheetBuy(id){const P=PLANS.find(x=>x.id===id),nome=id==='familia'?'Família':id==='premium-ano'?'Premium Anual':'Premium';
   if(!FAM.user||famIsAnon())return `<h1>Assinar o ${nome}</h1><p class="sub">Para assinar, entre com o seu e-mail. É por ele que o ${nome} é liberado neste celular e em qualquer outro.</p><button class="btn primary block tap" data-buylogin>Entrar com meu e-mail</button><button class="btn ghost block tap" data-close>Agora não</button>`;
-  return `<h1>Assinar o ${nome}</h1><p class="sub">${id==='premium-ano'?'R$ 99 pago 1 vez, vale por 1 ano (R$ 8,25 por mês). Pix ou cartão. Não renova sozinho: no fim do ano, você escolhe se quer continuar.':money(P.preco)+' por mês, renova todo mês. Cancele quando quiser.'}</p>
+  return `<h1>Assinar o ${nome}</h1><p class="sub">${id==='premium-ano'?'R$ 99 pago 1 vez, vale por 1 ano (R$ 8,25 por mês). Não renova sozinho: no fim do ano, você escolhe se quer continuar.':money(P.preco)+' por mês, renova todo mês. Cancele quando quiser.'}</p>
   <div class="todo warnnote" style="text-align:left">${IC.shield}<span>No pagamento, use <b>este mesmo e-mail</b>:<br><b style="font-size:16px">${esc(FAM.user.email)}</b><br>É por ele que liberamos o ${nome}.</span></div>
   ${CK[id]?`<a class="btn primary block tap" href="${CK[id]}" target="_blank" rel="noopener" onclick="trk('pagamento')">Ir para o pagamento</a>`:`<button class="btn primary block tap" data-close>Pagamento abre em instantes</button>`}
   <button class="btn ghost block tap" data-buycheck>Já paguei, atualizar</button>
