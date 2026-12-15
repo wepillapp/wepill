@@ -195,6 +195,7 @@ header.sc{top:0;background:rgba(244,246,245,.72);backdrop-filter:saturate(1.6) b
 .faq summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7A5F' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq p{padding:0 0 18px;color:var(--muted);font-size:15.5px}
+.faq p a{color:#0E7A5F;font-weight:700;text-decoration:underline}
 
 /* chamada final com foto */
 .final{position:relative;margin:0 10px;border-radius:32px;overflow:hidden;min-height:440px;display:flex;align-items:center;justify-content:center;padding:40px 16px}
@@ -290,6 +291,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
 .trust span{display:inline-flex;gap:8px;align-items:center}
 .trust svg{width:18px;height:18px;color:#9BE8CF}
 .trust-n{text-align:center;font-size:13px;color:rgba(255,255,255,.6);margin-top:10px}
+.trust-n a{color:#fff;font-weight:700;text-decoration:underline}
 .plans .plan .btn{min-height:62px}
 @media (max-width:759px){.plans .plan.top{order:-1;margin-top:12px}}
 </style>
@@ -386,9 +388,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
       <div class="plan top rv">
         <span class="flag">MAIS ESCOLHIDO</span>
         <h3>Premium</h3><div class="who">Tudo liberado para você</div>
-        <div class="price"><b>R$ 8,25</b><span>/mês</span><span class="old">R$ 12,90</span></div><div class="per">No Anual: <b class="or-txt">R$ 99 cobrado 1 vez por ano</b></div>
+        <div class="price"><b>R$ 8,25</b><span>/mês</span><span class="old">R$ 12,90</span></div><div class="per">No Anual: <b class="or-txt">R$ 99 pago 1 vez, vale 1 ano</b><br>Não renova sozinho.</div>
         <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Itens ilimitados e vários horários</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Aviso que insiste até confirmar</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Controle da caixa e reposição</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Relatório PDF e consultas ilimitadas</li></ul>
-        <a class="btn btn-buy" data-checkout="anual" href="#planos" target="_blank" rel="noopener"><span class="bb-t">Assinatura anual</span><span class="bb-s">Melhor escolha<span class="or-chip">-36%</span></span></a>
+        <a class="btn btn-buy" data-checkout="anual" href="#planos" target="_blank" rel="noopener"><span class="bb-t">Plano anual</span><span class="bb-s">Melhor escolha<span class="or-chip">-36%</span></span></a>
         <div class="note">Prefere mensal? <a class="lk-m" data-checkout="mensal" href="#planos" target="_blank" rel="noopener">Assinar por R$ 12,90/mês</a></div>
       </div>
       <div class="plan rv">
@@ -403,7 +405,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>Cancele quando quiser</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Pagamento seguro pela Cakto</span>
     </div>
-    <p class="trust-n">No pagamento, use o mesmo e-mail do app.</p>
+    <p class="trust-n">No pagamento, use o mesmo e-mail do app.<br><a href="#cancelar" onclick="document.getElementById('cancelar').open=true">Como cancelar ou pedir reembolso</a></p>
   </div>
 </section>
 
@@ -414,8 +416,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--g)}
       <details class="rv"><summary>Preciso baixar na Play Store ou na App Store?</summary><p>Não. O WePill funciona direto pelo navegador do celular. Depois de abrir, é só colocar na tela inicial para usar como um aplicativo, com ícone próprio.</p></details>
       <details class="rv"><summary>Funciona no iPhone e no Android?</summary><p>Sim. No Android use o Chrome e no iPhone use o Safari. Também funciona no computador.</p></details>
       <details class="rv"><summary>Onde ficam os meus dados?</summary><p>A sua lista e a sua ficha de saúde ficam guardadas no seu próprio celular. Não pedimos cadastro com senha para começar.</p></details>
-      <details class="rv"><summary>Como funciona a assinatura?</summary><p>O Premium custa R$ 12,90 por mês e o Família R$ 39,90 por mês. O pagamento é feito pela Cakto e renova automaticamente todo mês até você cancelar.</p></details>
-      <details class="rv"><summary>Posso cancelar quando quiser?</summary><p>Sim. Você pode cancelar a qualquer momento, sem multa. Depois de cancelar, não há novas cobranças. E nos primeiros 7 dias você pode pedir o dinheiro de volta.</p></details>
+      <details class="rv"><summary>Como funciona a assinatura?</summary><p>O Premium Mensal custa R$ 12,90 por mês e o Família R$ 39,90 por mês. Os dois renovam sozinhos todo mês, pela Cakto, até você cancelar. O Premium Anual é diferente: você paga R$ 99 uma vez e ele vale por 1 ano. Ele não renova sozinho; no fim, você escolhe se quer continuar.</p></details>
+      <details class="rv" id="cancelar"><summary>Como cancelo o Mensal ou o Família?</summary><p>Quando quiser, sem multa. Entre em <a href="https://assinatura.cakto.com.br/" target="_blank" rel="noopener">assinatura.cakto.com.br</a> com o e-mail da compra e toque em Cancelar. As próximas cobranças param na hora. Pagou com Pix Automático? Também dá para cancelar no app do seu banco. O Anual não precisa ser cancelado, porque não renova.</p></details>
+      <details class="rv" id="reembolso"><summary>Como peço o dinheiro de volta?</summary><p>Em até 7 dias depois da compra, em qualquer plano. Entre em <a href="https://reembolso.cakto.com.br/" target="_blank" rel="noopener">reembolso.cakto.com.br</a> com o e-mail da compra e toque em Solicitar reembolso. O valor volta inteiro, no mesmo meio de pagamento, em até 24 horas. Precisa de ajuda? Escreva para wepilladm@gmail.com.</p></details>
       <details class="rv"><summary>O WePill substitui o médico?</summary><p>Não. O WePill ajuda você a organizar e lembrar do que já foi receitado. Os alertas são informativos: nunca pare nem mude um remédio por conta própria, converse sempre com quem receitou ou com o farmacêutico.</p></details>
     </div>
   </div>
