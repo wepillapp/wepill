@@ -306,6 +306,12 @@ nav.side{background:var(--glass2)}
 main:has(.split.detail) .stats{display:none}
 /* fundo mais suave para ler melhor */
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247,245,.62);pointer-events:none}
+.niv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.nivb{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:14px 16px}
+.nivh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.nivh b{font:600 24px var(--fd)}.n3 .nivh b{color:var(--ri)}.n2 .nivh b{color:var(--ai)}.n1 .nivh b{color:var(--gd)}
+.nivb ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:16px}
+@media (max-width:760px){.niv{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="out">
@@ -845,7 +851,8 @@ function detail(r){
  ${l?`<div class="card">
   <h2>Última avaliação</h2>
   ${l?`<div class="row" style="justify-content:space-between"><span class="meta">${br(l.data)} · por ${esc(l.avaliador)} · reavaliar até ${br(addDays(l.data,S.casa.reav))}</span><span class="row"><span class="chip n">${sc.sum} de ${sc.max} pontos</span>${ix?`<span class="chip ${ix[1]}">Necessidade ${ix[0].toLowerCase()}</span>`:''}</span></div>
-  ${SHEETS.filter(s=>l.planilhas.includes(s.id)).map(s=>`<h3>${esc(s.nome)}</h3><div class="bars">${s.dims.map(d=>{const v=l.notas[d];return `<div class="bar"><span>${esc(DIMS[d][0])}</span><i><u style="width:${v?v/3*100:0}%;background:${color(v)}"></u></i><em>${v?['','Independente','Ajuda parcial','Ajuda integral'][v]:'–'}</em></div>`}).join('')}</div>`).join('')}
+  ${(()=>{const ds=dimsOf(l.planilhas),G=[[3,'Precisa de ajuda integral','n3'],[2,'Precisa de ajuda parcial','n2'],[1,'Faz sozinho','n1']];
+   return `<div class="niv">${G.map(([v,t,c])=>{const L=ds.filter(d=>l.notas[d]===v);return `<div class="nivb ${c}"><div class="nivh"><span>${t}</span><b>${L.length}</b></div>${L.length?`<ul>${L.map(d=>`<li>${esc(DIMS[d][0])}</li>`).join('')}</ul>`:'<p class="meta" style="margin:6px 0 0">Nenhuma</p>'}</div>`}).join('')}</div>`})()}
   ${l.alertas?`<p class="note"><b>Alertas:</b> ${esc(l.alertas)}</p>`:''}`:''}
  </div>`:''}
  ${r.avals.length>1?`<div class="card"><h2>Histórico</h2><div class="hist">${r.avals.slice().reverse().map(a=>{const s=score(a.notas,a.planilhas);return `<div><span>${br(a.data)} · ${esc(a.avaliador)}</span><span>${s.sum}/${s.max} · ${a.grau?'Grau '+esc(a.grau):'sem grau'}</span></div>`}).join('')}</div></div>`:''}`}`;
