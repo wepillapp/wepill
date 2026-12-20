@@ -40,7 +40,7 @@ nav button:active{transform:scale(.96)}
 nav button[aria-current=true]{background:var(--gs);color:var(--gd)}
 nav svg{width:22px;height:22px;flex:none}
 .side .proto{margin-top:auto;font-size:13px;color:var(--mut3);padding:8px}
-main{padding:24px clamp(16px,3vw,36px) 110px;max-width:1240px;width:100%}
+main{padding:24px clamp(16px,3vw,36px) 110px;width:100%;min-width:0}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
 .top h1{font-size:clamp(28px,4vw,40px);font-weight:600}
 .top p{margin:4px 0 0;color:var(--mut)}
@@ -260,6 +260,13 @@ dialog.big{width:min(680px,96vw)}
  nav button:hover{background:rgba(214,245,236,.6);color:var(--gd);transform:translateX(2px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* vidro igual ao app WePill (v127): cartões 60%, menu 90%, borda 72% */
+:root{--glass:rgba(240,243,241,.6);--glass2:rgba(246,248,247,.9);--stroke:rgba(255,255,255,.72);--shadow:0 18px 40px -26px rgba(10,30,24,.45)}
+.glassy,.card,.stat,.res,nav.side,dialog,.sheet,.search,.tile{-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%)}
+nav.side{background:var(--glass2)}
+.voltar{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 14px 8px 10px;min-height:40px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass2);color:var(--gd);font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:var(--shadow)}
+.voltar svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.voltar:hover{transform:translateX(-2px)}}
 </style>
 </head>
 <body class="out">
@@ -379,6 +386,7 @@ const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e
 const podeEquipe=()=>DEMO||Nuvem.admin;
 /* a logo do Sagrado Coração é só da demonstração; casa real usa o ícone do WePill */
 const LOGO=DEMO?'logo-casa.webp':'../app/icon-192.png';document.querySelectorAll('.llogo,.clogo').forEach(i=>i.src=LOGO);
+if(!DEMO){const pr=document.querySelector('nav .proto');if(pr)pr.textContent='WePill Casa · dados salvos com segurança, separados do app WePill.'}
 let q='';
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
 
@@ -411,7 +419,7 @@ function render(){
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
  const m=$('main');m.classList.toggle('anim',S.view!==render.last);render.last=S.view;
  const V={meds:viewMeds,agenda:viewAgenda,equipe:viewEquipe,quartos:viewQuartos,mais:viewMais,fam:viewFam};
- m.innerHTML=V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes();
+ m.innerHTML=(S.view!=='inicio'?'<button class="voltar" data-a="go" data-to="inicio" aria-label="Voltar para o Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Início</button>':'')+(V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes());
  if(S.view==='casa'&&!podeEquipe()){m.querySelectorAll('[data-c],[data-cg],[data-cp]').forEach(x=>x.disabled=true);m.querySelector('.top p')?.insertAdjacentHTML('beforeend',' · só o responsável da casa muda este perfil')}
  save();
 }
