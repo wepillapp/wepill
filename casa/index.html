@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WePill Casa · sistema da casa de repouso</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAF4EF">
+<link rel="icon" href="../app/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#EAF4EF;--glass:rgba(255,255,255,.74);--glass2:rgba(255,255,255,.88);--stroke:rgba(255,255,255,.9);--hair:rgba(40,48,80,.08);
+--ink:#1E2335;--mut:#565C75;--mut3:#6B7189;--card:var(--glass);--line:rgba(40,48,80,.1);
+--g:#1F9A78;--g2:#5FD3B6;--gd:#17775C;--gs:#D6F5EC;--glow:rgba(31,154,120,.35);
+--a:#E9A23B;--as:#FFF3C9;--ai:#7A6114;--r:#D9475F;--rs:#FFDDE4;--ri:#C23A58;--sky:#DCEBFF;--skyi:#28609F;--lav:#E6E0FF;--lavi:#5B48C9;
+--shadow:0 1px 1px rgba(30,35,60,.04),0 12px 32px -8px rgba(30,35,60,.14);--ease:cubic-bezier(.22,.8,.3,1);
+--fd:"Sora",system-ui,sans-serif;--fu:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--fu);overflow-x:clip;min-height:100vh;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#E9DCC8 url(hero.jpg) 50% 50%/cover no-repeat}
+@media (orientation:portrait){body::before{background-image:url(fundo.jpg)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(244,246,245,.72),rgba(244,246,245,.5) 40%,rgba(244,246,245,.62))}
+h1,h2,h3{line-height:1.15;margin:0;font-family:var(--fd);letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.glassy,.card,.stat,.res,nav.side,dialog,.sheet,.search{background:var(--glass);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:var(--shadow)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim .card,.anim .stat,.anim .res,.anim .tile,.anim .qcard{animation:rise .45s var(--ease) both}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav.side{margin:14px;border-radius:28px;padding:18px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:14px;height:calc(100vh - 28px)}
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 8px 18px;text-align:center}
+.brand img{width:110px;height:auto}
+.brand b{font:600 16px/1.2 var(--fd)}.brand small{display:block;color:var(--mut3);font-size:13px}
+nav button{display:flex;gap:12px;align-items:center;background:none;border:0;color:var(--mut);padding:12px 14px;border-radius:16px;text-align:left;min-height:44px;font-weight:700;transition:background-color .3s,color .3s,transform .2s var(--ease)}
+nav button:active{transform:scale(.96)}
+nav button[aria-current=true]{background:var(--gs);color:var(--gd)}
+nav svg{width:22px;height:22px;flex:none}
+.side .proto{margin-top:auto;font-size:13px;color:var(--mut3);padding:8px}
+main{padding:24px clamp(16px,3vw,36px) 110px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.top h1{font-size:clamp(28px,4vw,40px);font-weight:600}
+.top p{margin:4px 0 0;color:var(--mut)}
+.btn{border:0;border-radius:16px;padding:12px 18px;min-height:44px;font-weight:700;background:linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 55%,var(--g2)));color:#fff;box-shadow:0 10px 24px -8px var(--glow);display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .2s var(--ease),filter .2s}
+.btn:active,.opt:active,.sheet:active,.res:active{transform:scale(.96)}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--glass2);border:1px solid var(--stroke);color:var(--gd);box-shadow:none}
+.btn.line{background:var(--glass2);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{border-radius:22px;padding:14px 16px}
+.stat b{display:block;font:600 30px/1.1 var(--fd)}.stat span{color:var(--mut);font-size:14px}
+.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.list{display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:12px 16px;border-radius:16px;font-size:16px;margin-bottom:4px}
+.res{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:22px;padding:12px 14px;text-align:left;width:100%;transition:transform .2s var(--ease),box-shadow .3s}
+.res[aria-current=true]{border-color:var(--g2);box-shadow:0 0 0 3px var(--gs),var(--shadow)}
+.av{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--gs),#fff);color:var(--gd);display:grid;place-items:center;font:600 17px var(--fd)}
+.res b{display:block}.res small{color:var(--mut);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;background:var(--gs);color:var(--gd);white-space:nowrap}
+.chip.warn{background:var(--as);color:var(--ai)}.chip.bad{background:var(--rs);color:var(--ri)}.chip.n{background:rgba(40,48,80,.06);color:var(--mut)}
+.chip.gI{background:var(--gs);color:var(--gd)}.chip.gII{background:var(--sky);color:var(--skyi)}.chip.gIII{background:var(--lav);color:var(--lavi)}
+.card{border-radius:26px;padding:clamp(16px,2.4vw,26px)}
+.card+.card{margin-top:16px}
+.card h2{font-size:21px;font-weight:600;margin-bottom:12px}
+.card h3{font-size:16px;font-weight:600;margin:18px 0 10px}
+.head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.head .av{width:64px;height:64px;font-size:22px;border-radius:20px}
+.head h2{margin:0;font-size:25px}
+.meta{color:var(--mut);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bars{display:grid;gap:7px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:rgba(40,48,80,.07);overflow:hidden}
+.bar i u{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.hist{display:grid;gap:8px}
+.hist div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:8px;font-size:15px}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sheet{border-radius:20px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px;transition:transform .2s var(--ease),background-color .3s}
+.sheet[aria-pressed=true]{border-color:var(--g2);background:rgba(214,245,236,.85)}
+.sheet b{font-size:16px}.sheet small{color:var(--mut);font-size:14px}
+.sheet .tick{width:26px;height:26px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;align-self:flex-end;margin-top:-4px;color:#fff;font-size:15px}
+.sheet[aria-pressed=true] .tick{background:var(--g);border-color:var(--g)}
+.group{margin-top:22px}
+.group>h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:18px}
+.q{border-top:1px solid var(--hair);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:12px;align-items:center}
+.q b{display:block}.q p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opt{border:1px solid var(--line);background:var(--glass2);border-radius:14px;padding:8px 6px;min-height:52px;font-size:13px;line-height:1.2;text-align:center;transition:transform .2s var(--ease),background-color .25s,color .25s}
+.opt strong{display:block;font:600 17px var(--fd)}
+.opt[aria-pressed=true][data-v="1"]{background:var(--g);border-color:var(--g);color:#fff}
+.opt[aria-pressed=true][data-v="2"]{background:var(--a);border-color:var(--a);color:#2b1c00}
+.opt[aria-pressed=true][data-v="3"]{background:var(--r);border-color:var(--r);color:#fff}
+.sum{position:sticky;bottom:12px;z-index:5;margin-top:18px;background:var(--glass2);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:22px;padding:12px 18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sum b{font:600 22px var(--fd)}.sum span{color:var(--mut);font-size:13px;display:block}
+.sum .gr b{color:var(--gd)}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-radius:22px;padding:18px;background:linear-gradient(135deg,rgba(214,245,236,.95),rgba(255,255,255,.85));border:1px solid var(--stroke)}
+.result .big{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 55%,var(--g2)));color:#fff;box-shadow:0 10px 24px -8px var(--glow);font:600 15px/1.1 var(--fd)}
+.result .big strong{display:block;font-size:34px}
+.result.pend{background:rgba(255,243,201,.85)}.result.pend .big{background:#fff;color:var(--ai);box-shadow:none;border:2px dashed var(--a)}
+.result ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:15px}
+.grau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.gopt{border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--glass2);font-size:14px;color:var(--mut)}
+.gopt b{display:block;color:var(--ink);font:600 16px var(--fd);margin-bottom:2px}
+.gopt.on{border:2px solid var(--g);background:rgba(214,245,236,.9)}
+.gopt.on b::after{content:" ← este residente";color:var(--gd);font:700 13px var(--fu)}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=tel],input[type=email],input[type=time],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.9);font-size:16px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.note{font-size:14px;color:var(--mut);background:rgba(255,255,255,.6);border:1px solid var(--hair);border-radius:14px;padding:10px 12px;margin-top:10px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;gap:8px;align-items:center;margin:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:700;background:var(--glass2);min-height:44px}
+.checks input{width:20px;height:20px;accent-color:var(--g)}
+dialog{border-radius:28px;padding:0;width:min(560px,94vw);color:var(--ink);background:var(--glass2)}
+dialog::backdrop{background:rgba(30,35,53,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog form{padding:22px}
+.empty{text-align:center;color:var(--mut);padding:40px 16px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--hair);padding:12px 18px;border-radius:16px;font-weight:700;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.guide dt{font-weight:800;margin-top:14px}.guide dd{margin:2px 0 0;color:var(--mut)}
+.back{display:none}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.steps span{border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;background:rgba(255,255,255,.7);color:var(--mut);border:1px solid var(--stroke)}
+.steps .done{background:var(--gs);color:var(--gd)}.steps .now{background:var(--g);color:#fff;border-color:var(--g)}
+.next{border:2px solid var(--g2)}
+.sample{font-size:13px;color:var(--mut)}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mod{border-radius:18px;padding:12px;background:var(--glass2);border:1px solid var(--stroke);font-size:14px;color:var(--mut)}
+.mod b{display:block;color:var(--ink);font-family:var(--fd);font-weight:600}
+.mod .chip{margin-top:6px}
+#login{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.25));display:grid;place-items:center;padding:20px;overflow:auto}
+#login .wm{position:fixed;width:min(92vw,92vh,860px);height:auto;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.3;pointer-events:none}
+.lcard{position:relative;width:min(420px,100%);--glass2:rgba(255,255,255,.6);border-radius:30px;padding:28px 26px 20px;text-align:center;background:var(--glass2);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:var(--shadow);animation:rise .5s var(--ease) both}
+.lcard label{text-align:left}
+.llogo{width:150px;height:auto;margin:0 auto 8px;display:block}
+.lcard h1{font-size:24px;font-weight:600;text-wrap:balance}
+.linkb{background:none;border:0;color:var(--gd);font-weight:700;margin-top:10px;min-height:44px}
+.lby{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--mut3)}
+.lby img{height:64px;width:auto}
+body.out .app{display:none}body:not(.out) #login{display:none}
+.clogo{width:96px;height:auto}
+.brand .by{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}.brand .by img{height:30px;width:auto}
+.sair{margin-top:auto}
+.sh{display:none}
+.hello{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.hello img{width:64px;height:auto}
+.hello h1{font-size:clamp(26px,3.6vw,36px);font-weight:600}
+.hello p{margin:2px 0 0;color:var(--mut)}
+.hello .btn{margin-left:auto}
+.bigsearch{position:relative;margin-bottom:18px}
+.bigsearch input{padding:16px 18px 16px 50px;border-radius:20px;font-size:17px;min-height:56px;background:var(--glass2);border:1px solid var(--stroke);box-shadow:var(--shadow)}
+.bigsearch svg{position:absolute;left:16px;top:16px;width:24px;height:24px;color:var(--gd)}
+#hRes{display:grid;gap:8px;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border-radius:24px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:128px;background:var(--glass);border:1px solid var(--stroke);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:var(--shadow);transition:transform .2s var(--ease)}
+.tile:active{transform:scale(.96)}
+.tile .ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--c,var(--gs));color:var(--ci,var(--gd))}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font-family:var(--fd);font-weight:600;font-size:16px}.tile small{color:var(--mut);font-size:14px;margin-top:-6px}
+.tile.soon{opacity:.75}
+.tile .cnt{margin-left:auto;font:600 22px var(--fd);color:var(--ri)}
+.sec{font:500 12px var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 2px 10px;display:flex;gap:8px;align-items:center}
+.sec::after{content:"";flex:1;height:1px;background:var(--hair)}
+.show-m{display:none}
+nav.side{overflow-y:auto}
+nav.side button{padding:10px 14px}
+dialog{max-height:92vh;overflow:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--glass2);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--mut);min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.rows{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--glass2);border:1px solid var(--stroke);text-align:left;width:100%;transition:transform .2s var(--ease)}
+.it:active{transform:scale(.98)}
+.it b{display:block}.it small{display:block;color:var(--mut);font-size:14px}
+.it.late{border-color:#f4b9c4;background:rgba(255,221,228,.7)}
+.it.ok{opacity:.7}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.kv div{border-top:1px solid var(--hair);padding-top:8px}.kv span{display:block;color:var(--mut);font-size:13px}.kv b{font-weight:600}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.qcard{border-radius:22px;padding:16px;background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow);text-align:left}
+.qcard h3{font-size:22px;margin:0 0 4px}
+.beds{display:flex;gap:6px;margin:10px 0}.beds i{flex:1;height:10px;border-radius:5px;background:rgba(40,48,80,.1)}.beds i.on{background:var(--g)}
+.tick2{width:40px;height:40px;border-radius:14px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:800;color:#fff}
+.tick2.on{background:var(--g);border-color:var(--g)}
+@media (max-width:1100px){.split{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.q{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ nav.side{position:fixed;inset:auto 0 0 0;margin:0;height:auto;top:auto;border-radius:24px 24px 0 0;flex-direction:row;justify-content:space-around;padding:8px 10px calc(6px + env(safe-area-inset-bottom));z-index:20}
+ nav.side .brand,nav.side .proto,nav .hide-m{display:none}
+ nav .show-m{display:flex}
+ .kv{grid-template-columns:minmax(0,1fr)}
+ .lg{display:none}.sh{display:inline}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;flex:1;align-items:center}
+ .mlogo{display:block!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .split.detail .list{display:none}.split:not(.detail) .pane{display:none}
+ .back{display:inline-flex}
+ .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+ .search,.sample{grid-column:1/-1}
+ .sum{bottom:88px}
+ main:has(.split.detail) .stats,main:has(.split.detail) .top{display:none}
+}
+@media (max-width:600px){
+ .sheets,.grau,.mods{grid-template-columns:minmax(0,1fr)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tile{min-height:112px;padding:14px}
+ .hello img{width:52px}
+ .sheet{flex-direction:row;align-items:center;justify-content:space-between}
+ .sheet .tick{order:2;margin:0;align-self:center}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 24px;font-size:14px}
+ .top .btn{width:100%}
+ .result{grid-template-columns:minmax(0,1fr);justify-items:start}
+}
+.alerts{display:grid;gap:8px;margin-bottom:16px}
+.al{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;width:100%;padding:11px 14px;border-radius:18px;border:1px solid var(--stroke);background:var(--glass2)}
+.al b{display:block}.al small{display:block;color:var(--mut);font-size:14px}
+.ali{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font:700 17px var(--fd);background:var(--sky);color:var(--skyi)}
+.al.bad{background:rgba(255,221,228,.85);border-color:#f4b9c4}.al.bad .ali{background:var(--r);color:#fff}
+.al.warn{background:rgba(255,243,201,.85);border-color:#f1d98a}.al.warn .ali{background:var(--a);color:#2b1c00}
+dialog.big{width:min(680px,96vw)}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}.ways.one{grid-template-columns:minmax(0,1fr)}
+.way{position:relative;display:flex;gap:12px;align-items:center;margin:0;padding:14px;border-radius:18px;border:2px solid var(--g2);background:rgba(214,245,236,.7);cursor:pointer;font-weight:700}
+.way small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.way input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.wi{width:44px;height:44px;border-radius:14px;background:var(--g);color:#fff;display:grid;place-items:center;flex:none}.wi svg{width:24px;height:24px}
+.mres{display:grid;gap:6px;margin-top:6px}
+.mr{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 12px;min-height:44px}
+.mr b{display:block}.mr small{display:block;color:var(--mut);font-size:13px}.mr.man{background:var(--glass2);color:var(--gd)}
+.hrs,.dias{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:2px 4px 2px 2px}
+.hchip input{border:0!important;min-height:38px!important;width:auto!important;padding:4px 8px!important;background:transparent!important}
+.hchip button{border:0;background:none;color:var(--mut);width:30px;height:30px;border-radius:9px}
+.dia{border:1px solid var(--line);background:#fff;border-radius:12px;min-width:48px;min-height:40px;font-weight:700;color:var(--mut)}
+.dia.on{background:var(--g);border-color:var(--g);color:#fff}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:14px;border-radius:12px}
+.ck{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700}.ck input{width:20px;height:20px;accent-color:var(--g)}
+.chip.n[data-mpre],.chip.n[data-mtodos],.chip.n[data-mq]{border:0;cursor:pointer;min-height:32px}
+.meter{display:block;height:8px;border-radius:5px;background:rgba(40,48,80,.08);overflow:hidden;margin:6px 0 2px;max-width:220px}.meter i{display:block;height:100%;background:var(--g)}.meter.low i{background:var(--r)}
+.it.dose{grid-template-columns:minmax(0,1fr) auto}
+.it.dose .dst{font-weight:700;color:var(--gd)}
+.it.dose.atrasada,.it.dose.esquecida{border-color:#f4b9c4;background:rgba(255,221,228,.7)}.it.dose.atrasada .dst,.it.dose.esquecida .dst{color:var(--ri)}
+.it.dose.agora{border-color:var(--a);background:rgba(255,243,201,.8)}.it.dose.agora .dst{color:var(--ai)}
+.it.dose.tomada{opacity:.72}.it.dose.pulada{opacity:.8}.it.dose.pulada .dst{color:var(--ai)}
+.it.addrow{grid-template-columns:auto minmax(0,1fr);border-style:dashed;color:var(--gd)}.it.addrow .plus{width:34px;height:34px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font:700 20px var(--fd)}
+.dact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.ways{grid-template-columns:minmax(0,1fr)}.it.dose{grid-template-columns:minmax(0,1fr)}.dact{justify-content:flex-start}}
+@media (hover:hover) and (pointer:fine){
+ .tile,.res,.it,.qcard,.sheet,.opt,.btn,.tabs button,nav button,.mod{transition:transform .2s var(--ease),box-shadow .2s,background-color .25s,border-color .2s}
+ .tile:hover,.res:hover,.qcard:hover,.sheet:hover{transform:scale(1.035);border-color:var(--g2);box-shadow:0 0 0 2px var(--gs),0 16px 34px -10px var(--glow)}
+ .it:hover{transform:scale(1.015);border-color:var(--g2);box-shadow:0 0 0 2px var(--gs),0 10px 24px -10px var(--glow)}
+ .opt:hover,.tabs button:hover{transform:scale(1.06);border-color:var(--g2)}
+ .btn:hover{transform:scale(1.04)}
+ nav button:hover{background:rgba(214,245,236,.6);color:var(--gd);transform:translateX(2px)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="out">
+<section id="login" aria-label="Entrar">
+ <form class="lcard" id="loginForm" novalidate>
+  <img src="logo-casa.webp" alt="" class="llogo">
+  <h1 id="lName">WePill Casa</h1>
+  <p class="meta" id="lSub">Acesso da equipe profissional</p>
+  <div id="lStep1">
+   <label for="lUser">Seu e-mail</label><input type="email" id="lUser" autocomplete="email" inputmode="email" placeholder="voce@suacasa.com.br">
+   <button class="btn" style="width:100%;margin-top:16px" id="lSend">Receber código no e-mail</button>
+  </div>
+  <div id="lStep2" hidden>
+   <label for="lCode">Código que chegou no e-mail</label><input type="text" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="00000000">
+   <button class="btn" style="width:100%;margin-top:16px" id="lVerify">Entrar</button>
+   <button type="button" class="linkb" id="lBack">Trocar e-mail</button>
+  </div>
+  <div id="lStep3" hidden>
+   <p class="note" style="text-align:left">Seu e-mail ainda não está na equipe de nenhuma casa. Se você é o responsável, crie a casa agora. Se trabalha numa casa, peça ao responsável para colocar seu e-mail em Equipe.</p>
+   <label for="lCasa">Nome da casa</label><input type="text" id="lCasa" maxlength="120" placeholder="Casa de Repouso ...">
+   <label for="lNome">Seu nome</label><input type="text" id="lNome" maxlength="80" placeholder="Como a equipe te chama">
+   <button class="btn" style="width:100%;margin-top:16px" id="lCreate">Criar a casa</button>
+   <button type="button" class="linkb" id="lOut">Entrar com outro e-mail</button>
+  </div>
+  <div id="lPick" hidden></div>
+  <p class="meta" id="lMsg" role="status" style="min-height:1.4em;margin-top:10px"></p>
+  <a class="linkb" id="lDemo" href="?demo" style="display:inline-block;text-decoration:none;line-height:44px">Ver a demonstração (nada é salvo)</a>
+  <div class="lby">Desenvolvido por<img src="logo-claro.webp" alt="WePill"></div>
+ </form>
+</section>
+<div class="app">
+ <nav class="side" aria-label="Menu">
+  <div class="brand"><img src="logo-casa.webp" alt="" class="clogo"><div><b id="brandName">Casa</b><small class="by">com <img src="logo-claro.webp" alt="WePill"></small></div></div>
+  <button data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/></svg>Residentes</button>
+  <button data-v="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Planilhas</button>
+  <button data-v="meds" class="hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 8.5l5 7"/></svg>Remédios do dia</button>
+  <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-v="equipe" class="hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M12 14v4M10 16h4"/></svg>Equipe</button>
+  <button data-v="quartos" class="hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg>Quartos</button>
+  <button data-v="casa" class="hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>Perfil da casa</button>
+  <button data-v="guia" class="hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11H4z"/><path d="M8 12h8M8 16h6"/></svg>Orientações</button>
+  <button data-v="mais" class="show-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mais</button>
+  <button data-a2="sair" class="sair hide-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/></svg>Sair</button>
+  <div class="proto">Protótipo do módulo Casa, separado do app oficial. Os dados ficam só neste navegador.</div>
+ </nav>
+ <main><div id="main"></div></main>
+</div>
+
+
+<dialog id="gdlg"><form id="gForm" method="dialog"><h2 id="gT" style="font-size:22px;font-weight:600"></h2><div id="gBody"></div><p class="note" id="gNote" hidden></p><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="gDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="gX">Cancelar</button><button class="btn" id="gOk">Salvar</button></span></div></form></dialog>
+<dialog id="mdlg" class="big"><form id="mdForm" method="dialog"><div id="mdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="mdDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="mdX">Cancelar</button><button class="btn" id="mdOk">Salvar remédio</button></span></div></form></dialog>
+<dialog id="cdlg" class="big"><form id="cdForm" method="dialog"><div id="cdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="cdDel" hidden style="color:var(--ri)">Apagar consulta</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="cdX">Cancelar</button><button class="btn" id="cdOk">Salvar e programar o aviso</button></span></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="nuvem.js"></script>
+<script src="wepill-base.js"></script>
+<script src="wepill-leitura.js"></script>
+
+<script>
+{
+const SHEETS=[
+ {id:'A',nome:'Autocuidado e higiene',dims:[1,2,3,6,7]},
+ {id:'B',nome:'Mobilidade e segurança',dims:[4,5,10]},
+ {id:'C',nome:'Cognição e medicamentos',dims:[8,9]}];
+const DIMS={1:['Banho','Consegue tomar banho e realizar sua higiene corporal?'],2:['Vestir-se','Consegue vestir e trocar suas roupas?'],3:['Alimentação','Consegue alimentar-se com segurança e autonomia?'],4:['Transferências','Consegue levantar, sentar e transferir-se entre cama e cadeira?'],5:['Locomoção','Consegue caminhar ou deslocar-se com segurança?'],6:['Uso do banheiro','Consegue usar o banheiro e realizar a higiene após as eliminações?'],7:['Continência','Apresenta controle urinário e intestinal?'],8:['Cognição e orientação','Apresenta orientação, compreensão e comportamento que permitam uma rotina segura?'],9:['Medicamentos','Consegue seguir a rotina de medicamentos sem auxílio de terceiros?'],10:['Segurança / quedas','Consegue permanecer em segurança sem supervisão frequente?']};
+const OPTS=[[1,'Independente','Executa sem ajuda'],[2,'Ajuda parcial','Precisa de apoio/supervisão'],[3,'Ajuda integral','Precisa de ajuda contínua']];
+const GRAUS=[['I','Independente, mesmo usando equipamentos de autoajuda.'],['II','Dependência em até três atividades de autocuidado, sem comprometimento cognitivo ou com alteração controlada.'],['III','Assistência em todas as atividades de autocuidado e/ou comprometimento cognitivo.']];
+const KEY='casa-prototipo-v5';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const br=s=>s?s.split('-').reverse().join('/'):'';
+const ini=n=>n.split(/\s+/).filter(w=>w.length>2||w===n).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const uid=()=>(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,12);
+
+function seed(){
+ const t=today();
+ const M=(nome,dose,horas,o={})=>normMed({id:uid(),nome,dose,horas,cat:'remedio',qtd:1,unid:'comprimidos',dias:[1,1,1,1,1,1,1],aviso80:true,src:'cmed',...o});
+ const mk=(dias,notas,pl,grau,av)=>({id:uid(),data:addDays(t,-dias),avaliador:av,notas,planilhas:pl,grau,resp:'Enf. Juliano Mendes',just:'',alertas:''});
+ const all=['A','B','C'];
+ return{view:'inicio',sel:null,user:'',
+  casa:{nome:'Casa de Repouso Sagrado Coração',cidade:'Maringá - PR',cap:24,graus:['I','II','III'],padrao:all,reav:90,rt:'Enf. Juliano Mendes'},
+  res:[
+   {id:uid(),nome:'Maria Aparecida Souza',idade:84,quarto:'3',sexo:'F',cpf:'',entrada:addDays(t,-410),conv:'Unimed',alerg:'Dipirona',obs:'Hipertensão, usa andador.',
+    cont:[{id:uid(),nome:'Cláudia Souza',par:'Filha',fone:'(44) 99999-0001',resp:true},{id:uid(),nome:'Marcos Souza',par:'Filho',fone:'(44) 99999-0002',resp:false}],
+    meds:[M('Losartana','50 mg',['08:00','20:00'],{estoque:18,emb:30,sub:'losartana potássica',para:'Controlar a pressão alta.',como:'Com ou sem comida.'}),M('AAS','100 mg',['12:00'],{estoque:4,emb:30,sub:'ácido acetilsalicílico',para:'Prevenir trombose.',como:'Depois do almoço.'})],
+    cons:[{id:uid(),data:addDays(t,3),hora:'09:30',esp:'Cardiologia',prof:'Dr. Paulo Reis',local:'Clínica Coração',d1:true,h2:true,acomp:'Cláudia Souza',obs:'Levar o último eletrocardiograma.'}],
+    planilhas:all,grau:'II',avals:[mk(12,{1:2,2:2,3:1,4:1,5:2,6:2,7:1,8:1,9:2,10:2},all,'II','Cuidadora Ana')]},
+   {id:uid(),nome:'José Ferreira Lima',idade:79,quarto:'7',sexo:'M',cpf:'',entrada:addDays(t,-200),conv:'SUS',alerg:'',obs:'Diabetes tipo 2.',
+    cont:[{id:uid(),nome:'Paulo Lima',par:'Filho',fone:'(44) 99999-0003',resp:true}],
+    meds:[M('Metformina','850 mg',['07:00','19:00'],{estoque:50,emb:60,sub:'cloridrato de metformina',para:'Controlar o açúcar no sangue.',como:'Junto com a refeição.'})],
+    cons:[{id:uid(),data:addDays(t,8),hora:'14:00',esp:'Endocrinologia',prof:'Dra. Ana Lopes',local:'UBS Centro',d1:true,h2:true,obs:'Jejum de 8 horas para o exame de sangue.'}],
+    planilhas:all,grau:'I',avals:[mk(40,{1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:2,10:1},all,'I','Cuidador Bruno')]},
+   {id:uid(),nome:'Tereza Lima Castro',idade:91,quarto:'2',sexo:'F',cpf:'',entrada:addDays(t,-900),conv:'Particular',alerg:'Penicilina',obs:'Alzheimer moderado.',
+    cont:[{id:uid(),nome:'Rosa Castro',par:'Sobrinha',fone:'(44) 99999-0004',resp:true}],
+    meds:[M('Donepezila','10 mg',['21:00'],{estoque:22,emb:30,sub:'cloridrato de donepezila',para:'Tratar a doença de Alzheimer.',como:'À noite, antes de dormir.'}),M('Vitamina D3','200 UI/gota',['08:00'],{cat:'vitamina',qtd:10,unid:'gotas',estoque:240,emb:400,sub:'colecalciferol',como:'Com o café da manhã.'})],
+    cons:[{id:uid(),data:addDays(t,1),hora:'10:00',esp:'Geriatria',prof:'Dr. Lucas Prado',local:'Na casa',d1:true,h2:true,acomp:'Juliano Mendes'}],
+    planilhas:all,grau:'III',avals:[mk(120,{1:3,2:3,3:2,4:3,5:3,6:3,7:2,8:3,9:3,10:3},all,'III','Cuidadora Ana')]},
+   {id:uid(),nome:'Antônio Pereira',idade:76,quarto:'9',sexo:'M',cpf:'',entrada:addDays(t,-3),conv:'Unimed',alerg:'',obs:'Chegou esta semana, pós-AVC.',
+    cont:[{id:uid(),nome:'Lúcia Pereira',par:'Esposa',fone:'(44) 99999-0005',resp:true}],
+    meds:[M('Clopidogrel','75 mg',['08:00'],{estoque:26,emb:28,sub:'bissulfato de clopidogrel',para:'Prevenir novo AVC.'}),M('Omeprazol','20 mg',['07:00'],{estoque:12,emb:28,sub:'omeprazol',como:'Em jejum, 30 minutos antes do café.'})],cons:[],
+    planilhas:all,grau:'',avals:[]}
+  ],draft:null,tab:'resumo',dadas:{},
+  equipe:[{id:uid(),nome:'Juliano Mendes',funcao:'Enfermeiro(a) RT',turno:'Integral',fone:'(44) 99888-0001',email:'juliano@sagradocoracao.com.br'},{id:uid(),nome:'Ana Ribeiro',funcao:'Cuidador(a)',turno:'Manhã',fone:'(44) 99888-0002',email:''},{id:uid(),nome:'Bruno Alves',funcao:'Cuidador(a)',turno:'Noite',fone:'(44) 99888-0003',email:''},{id:uid(),nome:'Patrícia Gomes',funcao:'Técnico(a) de enfermagem',turno:'Tarde',fone:'(44) 99888-0004',email:''}],
+  quartos:[['1',2,'Duplo'],['2',1,'Individual'],['3',2,'Duplo'],['4',2,'Duplo'],['5',1,'Individual'],['6',2,'Duplo'],['7',1,'Individual'],['8',2,'Duplo'],['9',2,'Duplo, adaptado']].map(q=>({id:uid(),num:q[0],leitos:q[1],tipo:q[2]}))};
+}
+/* demonstração (?demo): dados de exemplo só neste aparelho. Sem ?demo: dados da casa no Supabase. */
+const DEMO=new URLSearchParams(location.search).has('demo')||!window.Nuvem;
+const CASA_PADRAO={cidade:'',cap:0,graus:['I','II','III'],padrao:['A','B','C'],reav:90,rt:''};
+const vazio=()=>({view:'inicio',sel:null,user:'',casa:{nome:'WePill Casa',...CASA_PADRAO},res:[],draft:null,tab:'resumo',dadas:{},equipe:[],quartos:[]});
+let S,PRONTO=false;
+if(DEMO){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.casa)S=seed()}else S=vazio();
+const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(PRONTO&&S.user)Nuvem.salvar(S)};
+const podeEquipe=()=>DEMO||Nuvem.admin;
+/* a logo do Sagrado Coração é só da demonstração; casa real usa o ícone do WePill */
+const LOGO=DEMO?'logo-casa.webp':'../app/icon-192.png';document.querySelectorAll('.llogo,.clogo').forEach(i=>i.src=LOGO);
+let q='';
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+const dimsOf=pl=>SHEETS.filter(s=>pl.includes(s.id)).flatMap(s=>s.dims);
+function score(notas,pl){const d=dimsOf(pl),v=d.map(i=>notas[i]).filter(Boolean);const sum=v.reduce((a,b)=>a+b,0);return{n:v.length,tot:d.length,sum,max:d.length*3,avg:v.length?sum/v.length:0}}
+const KATZ=[1,2,3,4,6,7];
+function calcGrau(notas,pl){
+ if(pl.length<3)return{g:null,why:['O grau é calculado com as 3 planilhas juntas. Marque as três acima.']};
+ const falta=dimsOf(pl).filter(d=>!notas[d]).length;
+ if(falta)return{g:null,why:[`Faltam ${falta} ${falta>1?'perguntas':'pergunta'} para calcular o grau.`]};
+ const depD=KATZ.filter(d=>notas[d]>=2),dep=depD.map(d=>DIMS[d][0]),integ=depD.filter(d=>notas[d]===3).map(d=>DIMS[d][0]),cog=notas[8],why=[];
+ why.push(dep.length?`${dep.length} de 6 atividades de autocuidado com ajuda: ${dep.join(', ')}${integ.length?` (ajuda integral em ${integ.join(', ')})`:' (todas com ajuda parcial)'}.`:'Nenhuma atividade de autocuidado precisa de ajuda.');
+ why.push(cog===3?'Cognição: comprometimento importante (nota 3).':cog===2?'Cognição: alteração com apoio/supervisão (nota 2).':'Cognição: sem alteração (nota 1).');
+ let g;
+ if(cog===3||dep.length===6)g='III';
+ else if(dep.length>=4){g=integ.length>=2?'III':'II';why.push(`A RDC define o Grau II até 3 atividades e o Grau III em todas as 6. Com ${dep.length}, o grau segue a intensidade: ${g==='III'?'há ajuda integral em 2 ou mais, então fica no Grau III':'a ajuda é quase toda parcial, então fica no Grau II'}. Confirme com o RT.`)}
+ else g=dep.length||cog===2?'II':'I';
+ const ext=[5,9,10].filter(d=>notas[d]>=2).map(d=>DIMS[d][0]);
+ if(ext.length)why.push(`Atenção também a: ${ext.join(', ')}.`);
+ return{g,why};
+}
+function indice(sc){if(!sc.n||sc.n<sc.tot)return null;const a=sc.avg;return a<=1.3?['Baixa','']:a<=2?['Moderada','warn']:['Alta','bad']}
+const last=r=>r.avals[r.avals.length-1];
+const vencida=r=>{const l=last(r);return !l||addDays(l.data,S.casa.reav)<today()};
+const grauChip=g=>g?`<span class="chip g${esc(g)}">Grau ${esc(g)}</span>`:`<span class="chip n">Grau a definir</span>`;
+
+function render(){
+ $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;
+ document.body.classList.toggle('out',!S.user);
+ document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
+ const m=$('main');m.classList.toggle('anim',S.view!==render.last);render.last=S.view;
+ const V={meds:viewMeds,agenda:viewAgenda,equipe:viewEquipe,quartos:viewQuartos,mais:viewMais,fam:viewFam};
+ m.innerHTML=V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes();
+ if(S.view==='casa'&&!podeEquipe()){m.querySelectorAll('[data-c],[data-cg],[data-cp]').forEach(x=>x.disabled=true);m.querySelector('.top p')?.insertAdjacentHTML('beforeend',' · só o responsável da casa muda este perfil')}
+ save();
+}
+
+const IC={busca:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',pl:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',novo:'<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M18 14v6M15 17h6"/>',pend:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',res:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/>',casa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',guia:'<path d="M4 4h11l5 5v11H4z"/><path d="M8 12h8M8 16h6"/>',rem:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 8.5l5 7"/>',cons:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',fam:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',eq:'<circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M12 14v4M10 16h4"/>',qt:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/>',scan:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const saud=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+function resRow(r){const l=last(r);return `<button class="res" data-a="sel" data-id="${r.id}" aria-current="false"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${esc(r.idade)} anos · ${l?'avaliado em '+br(l.data):'sem avaliação'}</small></span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}${vencida(r)?'<span class="chip bad">Avaliar</span>':''}</span></button>`}
+function viewInicio(){
+ const pend=S.res.filter(vencida).length;
+ const T=[['busca','Buscador','Achar um residente','busca'],['pl','Planilhas','Avaliar e calcular o grau','pl',null,'--c:var(--sky);--ci:var(--skyi)'],['novo','Novo residente','Cadastro em 1 minuto','novo'],['pend','Avaliações pendentes','Sem avaliação ou vencidas','pl',pend,'--c:var(--rs);--ci:var(--ri)'],['res','Residentes',`${S.res.length} cadastrados`,'res'],['casa','Perfil da casa','Graus, prazos e módulos','casa',null,'--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','Como preencher','guia',null,'--c:var(--as);--ci:var(--ai)'],['rem','Remédios do dia',`${dosesHoje().filter(d=>!d.st).length} doses a dar hoje`,'meds',null,'--c:var(--gs)'],['cons','Agenda',`${proxCons().length} consultas marcadas`,'agenda',null,'--c:var(--sky);--ci:var(--skyi)'],['fam','Familiares',`${S.res.reduce((a,r)=>a+(r.cont||[]).length,0)} contatos`,'fam',null,'--c:var(--rs);--ci:var(--ri)'],['eq','Equipe',`${S.equipe.length} profissionais`,'equipe',null,'--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos',`${ocupados()} de ${S.quartos.reduce((a,q)=>a+ +q.leitos,0)} leitos ocupados`,'quartos',null,'--c:var(--as);--ci:var(--ai)']];
+ return `<div class="hello"><img src="${LOGO}" alt=""><div><h1>${saud()}, ${esc(S.user)}</h1><p>${esc(S.casa.nome)}</p></div><button class="btn line" data-a="sair">Sair</button></div>
+ <div class="bigsearch">${svg('busca')}<input type="search" id="homeBusca" placeholder="Buscar residente pelo nome ou quarto" aria-label="Buscar residente"><div id="hRes"></div></div>
+ ${(()=>{const A=alertas();return A.length?`<div class="sec">Avisos de hoje (${A.length})</div>${alertBox(A,5)}`:''})()}
+ <div class="sec">Acesso rápido</div>
+ <div class="tiles">${T.map((t,i)=>`<button class="tile ${t[3]==='soon'?'soon':''}" data-a="go" data-to="${t[3]}" style="animation-delay:${i*30}ms;${t[5]||''}"><span class="row" style="width:100%"><span class="ic">${svg(t[0])}</span>${t[4]?`<span class="cnt">${t[4]}</span>`:''}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small>${t[3]==='soon'?'<span class="chip n">Ligar ao app</span>':''}</button>`).join('')}</div>`;
+}
+function viewPl(){
+ const P=S.res.filter(vencida),O=S.res.filter(r=>!vencida(r));
+ return `<div class="top"><div><h1>Planilhas</h1><p>Escolha o residente para preencher as 3 planilhas e calcular o grau.</p></div><button class="btn" data-a="novo">+ Novo residente</button></div>
+ <div class="sec">Pendentes (${P.length})</div><div class="list">${P.map(r=>plRow(r)).join('')||'<p class="meta">Nenhuma pendência.</p>'}</div>
+ <div class="sec">Em dia (${O.length})</div><div class="list">${O.map(r=>plRow(r)).join('')}</div>`;
+}
+function plRow(r){const l=last(r);return `<button class="res" data-a="plOpen" data-id="${r.id}"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${l?'última em '+br(l.data):'nunca avaliado'}</small></span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}<span class="chip" style="background:var(--g);color:#fff">Abrir planilhas</span></span></button>`}
+const FUNC=['Enfermeiro(a) RT','Enfermeiro(a)','Técnico(a) de enfermagem','Cuidador(a)','Nutricionista','Fisioterapeuta','Médico(a)','Administrativo'];
+const TURNOS=['Manhã','Tarde','Noite','Integral'];
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const occ=q=>S.res.filter(r=>String(r.quarto)===q.num);
+const ocupados=()=>S.res.filter(r=>S.quartos.some(q=>q.num===String(r.quarto))).length;
+const leitos=()=>S.quartos.reduce((a,q)=>a+ +q.leitos,0);
+const quartoOpts=cur=>S.quartos.filter(q=>occ(q).length<q.leitos||q.num===String(cur)).map(q=>[q.num,`Quarto ${q.num} · ${q.tipo} (${occ(q).length}/${q.leitos})`]);
+const dia=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})};
+let gCb=null,gDelCb=null;
+function form(title,fields,vals,onSave,o={}){
+ $('gT').textContent=title;gCb=onSave;gDelCb=o.del||null;$('gDel').hidden=!o.del;$('gOk').textContent=o.ok||'Salvar';
+ $('gNote').hidden=!o.note;$('gNote').textContent=o.note||'';
+ $('gBody').innerHTML='<div class="two">'+fields.map(([k,l,t='text',opts,full])=>{const v=vals?.[k]??'';const id='g_'+k;const w=full||t==='textarea'?' style="grid-column:1/-1"':'';
+  if(t==='select')return `<div${w}><label for="${id}">${esc(l)}</label><select id="${id}">${opts.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></div>`;
+  if(t==='textarea')return `<div${w}><label for="${id}">${esc(l)}</label><textarea id="${id}">${esc(v)}</textarea></div>`;
+  if(t==='check')return `<div${w}><label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" id="${id}" ${v?'checked':''} style="width:20px;height:20px;accent-color:var(--g)"> ${esc(l)}</label></div>`;
+  return `<div${w}><label for="${id}">${esc(l)}</label><input type="${t}" id="${id}" value="${esc(v)}"></div>`}).join('')+'</div>';
+ $('gdlg').showModal();
+}
+$('gX').addEventListener('click',()=>$('gdlg').close());
+$('gDel').addEventListener('click',()=>{$('gdlg').close();gDelCb&&gDelCb();render();toast('Excluído')});
+$('gForm').addEventListener('submit',e=>{e.preventDefault();const v={};$('gBody').querySelectorAll('[id^=g_]').forEach(el=>v[el.id.slice(2)]=el.type==='checkbox'?el.checked:el.value.trim());
+ const r=gCb?gCb(v):undefined;if(r===false)return;$('gdlg').close();if(r!=='keep')render()});
+function resForm(r){
+ const f=[['nome','Nome completo','text',null,true],['idade','Idade','number'],['sexo','Sexo','select',[['F','Feminino'],['M','Masculino']]],['quarto','Quarto','select',quartoOpts(r?.quarto)],['entrada','Data de entrada','date'],['conv','Convênio / SUS'],['cpf','CPF'],['alerg','Alergias','text',null,true],['obs','Observações de saúde','textarea']];
+ if(!r)f.push(['cn','Familiar responsável'],['cp','Parentesco'],['cf','Telefone do familiar','tel',null,true]);
+ form(r?'Editar residente':'Novo residente',f,r||{entrada:today(),sexo:'F'},v=>{
+  if(!v.nome){toast('Preencha o nome');return false}
+  const d={nome:v.nome,idade:v.idade,sexo:v.sexo,quarto:v.quarto,entrada:v.entrada,conv:v.conv,cpf:v.cpf,alerg:v.alerg,obs:v.obs};
+  if(r){Object.assign(r,d);toast('Dados atualizados');return}
+  const n={id:uid(),grau:'',avals:[],planilhas:S.casa.padrao.length?[...S.casa.padrao]:['A','B','C'],meds:[],cons:[],cont:v.cn?[{id:uid(),nome:v.cn,par:v.cp,fone:v.cf,resp:true}]:[],...d};
+  S.res.push(n);S.sel=n.id;S.tab='resumo';$('gdlg').close();startAval(n);toast('Residente cadastrado. Agora preencha as planilhas');return 'keep'},
+  {ok:r?'Salvar dados':'Salvar e abrir planilhas',note:r?'':'Depois de salvar, as planilhas abrem na hora. Ao terminar, o grau aparece calculado.',del:r?()=>{S.res=S.res.filter(x=>x!==r);S.sel=null}:null});
+}
+const SUB={
+ cont:{t:'familiar',f:[['nome','Nome'],['par','Parentesco'],['fone','Telefone','tel'],['resp','Responsável principal','check']]},
+ meds:{t:'remédio',f:[['nome','Remédio e dosagem','text',null,true],['dose','Quanto dar'],['hor','Horários (ex.: 08:00, 20:00)']]},
+ cons:{t:'consulta',f:[['data','Data','date'],['hora','Hora','time'],['esp','Especialidade'],['prof','Profissional'],['local','Local','text',null,true]]}};
+function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,item||(k==='cons'?{data:today(),hora:'09:00'}:{}),v=>{if(!v[c.f[0][0]]){toast('Preencha o primeiro campo');return false}
+ if(k==='cont'&&v.resp)r.cont.forEach(x=>x.resp=false);
+ if(item)Object.assign(item,v);else (r[k]=r[k]||[]).push({id:uid(),...v});toast('Salvo')},{del:item?()=>{r[k]=r[k].filter(x=>x!==item)}:null})}
+function eqForm(p){form(p?'Editar profissional':'Novo profissional',[['nome','Nome','text',null,true],['funcao','Função','select',FUNC],['turno','Turno','select',TURNOS],['fone','Telefone','tel'],['email','E-mail de acesso','email',null,true]],p||{},v=>{if(!v.nome){toast('Preencha o nome');return false}if(p)Object.assign(p,v);else S.equipe.push({id:uid(),...v});toast('Salvo')},{del:p?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:p?'':'Com o e-mail, a pessoa entra pela tela de login da casa.'})}
+function qtForm(q){form(q?'Editar quarto':'Novo quarto',[['num','Número'],['leitos','Leitos','number'],['tipo','Tipo','text',null,true]],q||{leitos:2,tipo:'Duplo'},v=>{if(!v.num){toast('Preencha o número');return false}v.leitos=+v.leitos||1;if(q){S.res.forEach(r=>{if(String(r.quarto)===q.num)r.quarto=v.num});Object.assign(q,v)}else S.quartos.push({id:uid(),...v});toast('Salvo')},{del:q&&!occ(q).length?()=>{S.quartos=S.quartos.filter(x=>x!==q)}:null})}
+/* ===== Módulo WePill: remédios e consultas com o mesmo jeito de cadastrar, informar e avisar do app WePill ===== */
+const CATS={remedio:'Remédio',suplemento:'Suplemento',vitamina:'Vitamina',fito:'Fitoterápico'};
+const UNIDS=['comprimidos','cápsulas','gotas','ml','sachês','aplicações'];
+const SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MOTIVOS=['Recusou','Dormindo','Em jejum para exame','Sem o remédio na casa','Orientação médica','Fora da casa','Outro'];
+const wdOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const toMin=h=>{const m=/^(\d{1,2}):(\d{2})$/.exec(h||'');return m?+m[1]*60+ +m[2]:-1};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
+function normMed(m){
+ if(m.v===2)return m;
+ if(!Array.isArray(m.horas))m.horas=String(m.hor||'').split(/[,;\s]+/).filter(h=>/^\d{1,2}:\d{2}$/.test(h)).map(h=>h.padStart(5,'0'));
+ if(m.qtd==null){const q=/(\d+(?:[.,]\d+)?)\s*(comprimid|c[aá]psul|gota|ml|sach)/i.exec(m.dose||'');m.qtd=q?num(q[1]):1;m.unid=q?(/gota/i.test(q[2])?'gotas':/ml/i.test(q[2])?'ml':/c[aá]psul/i.test(q[2])?'cápsulas':/sach/i.test(q[2])?'sachês':'comprimidos'):'comprimidos';if(q)m.dose=''}
+ const dm=/\d+(?:[.,]\d+)?\s*(?:mg|mcg|ui|g)\b/i.exec(m.nome||'');if(!m.dose&&dm){m.dose=dm[0];m.nome=m.nome.replace(dm[0],'').trim()}
+ m.cat=m.cat||(/vitamina/i.test(m.nome)?'vitamina':'remedio');m.unid=m.unid||'comprimidos';
+ if(!Array.isArray(m.dias)||m.dias.length!==7)m.dias=[1,1,1,1,1,1,1];
+ if(m.aviso80==null)m.aviso80=true;
+ m.estoque=m.estoque??'';m.emb=m.emb??'';m.para=m.para||'';m.como=m.como||'';m.evitar=m.evitar||'';m.obs=m.obs||'';
+ m.base=keysOf(nrm((m.sub||'')+' '+m.nome));m.v=2;delete m.hor;return m}
+const medsOf=r=>(r.meds||[]).map(normMed);
+const hrs=m=>normMed(m).horas.filter(h=>/^\d{2}:\d{2}$/.test(h)).sort();
+const diasTxt=m=>{const d=normMed(m).dias;const n=d.filter(Boolean).length;return n===7?'todos os dias':n===0?'nenhum dia':d.map((x,i)=>x?SEM[i]:'').filter(Boolean).join(', ')};
+const porDia=m=>(num(m.qtd)||1)*hrs(m).length*normMed(m).dias.filter(Boolean).length/7;
+function estoqueInfo(m){const e=num(m.estoque),b=num(m.emb);if(e==null)return null;const pd=porDia(m),dias=pd?Math.floor(e/pd):null;
+ const baixo=m.aviso80!==false&&(b?e<=b*.2:dias!=null&&dias<=5);return{e,b,dias,baixo,pct:b?Math.max(0,Math.min(100,e/b*100)):null}}
+const unid=(m,q)=>{const u=m.unid||'comprimidos';return +q===1?u.replace(/s$/,'').replace(/ões$/,'ão').replace(/^sachê$/,'sachê'):u};
+const qtdTxt=m=>`${String(num(m.qtd)??1).replace('.',',')} ${unid(m,num(m.qtd)??1)}`;
+const stOf=v=>v?typeof v==='string'?{s:'tomada',por:v}:v:null;
+function dosesHoje(){const t=today(),D=S.dadas[t]||{},o=[],nm=nowMin();
+ S.res.forEach(r=>medsOf(r).forEach(m=>{if(!m.dias[wdOf(t)])return;if(m.inicio&&m.inicio>t)return;if(m.fim&&m.fim<t)return;
+  hrs(m).forEach(h=>{const k=m.id+'|'+h,st=stOf(D[k]),atraso=nm-toMin(h);
+   o.push({r,m,h,k,st,dada:st&&st.s==='tomada'?st.por:'',estado:st?st.s:atraso>=120?'esquecida':atraso>=10?'atrasada':atraso>=0?'agora':'depois'})})}));
+ return o.sort((a,b)=>a.h<b.h?-1:a.h>b.h?1:a.r.nome<b.r.nome?-1:1)}
+function proxCons(){const t=today(),o=[];S.res.forEach(r=>(r.cons||[]).forEach(c=>{if(c.data>=t)o.push({r,c})}));return o.sort((a,b)=>(a.c.data+a.c.hora)<(b.c.data+b.c.hora)?-1:1)}
+/* alergia e combinações: base revisada do WePill (wepill-base.js) */
+function alergiaHit(r,m){const toks=String(r.alerg||'').split(/[,;/]|\be\b/).map(x=>nrm(x).trim()).filter(x=>x.length>=4&&!/NENHUM/.test(x));
+ const H=nrm(m.nome+' '+(m.sub||''));return toks.find(t=>H.includes(t)||keysOf(t).some(k=>normMed(m).base.includes(k)))||null}
+function interRes(r){const M=medsOf(r),o=[],seen=new Set();
+ for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++){const a=M[i],b=M[j],dup=a.base.find(k=>b.base.includes(k));
+  if(dup&&!seen.has(a.id+b.id)){seen.add(a.id+b.id);o.push({a,b,sev:'moderada',t:'Os dois têm a mesma substância',p:'Pode ser dose a mais, se não foi combinado com quem receitou.',o:'Confirme com o médico ou o farmacêutico.'})}
+  wpInter(a.base,b.base).forEach(x=>{const k=a.id+b.id+x.t;if(!seen.has(k)){seen.add(k);o.push({...x,a,b})}})}
+ return o.sort((x,y)=>SEVORD[x.sev]-SEVORD[y.sev])}
+function consAvisos(c){const out=[],[y,mo,d]=c.data.split('-').map(Number),[hh,mm]=(c.hora||'00:00').split(':').map(Number),t=new Date(y,mo-1,d,hh,mm);
+ if(c.d1!==false){const a=new Date(t);a.setDate(a.getDate()-1);a.setHours(9,0,0,0);out.push({k:'d1',when:a})}
+ if(c.h2!==false)out.push({k:'h2',when:new Date(t-2*3600e3)});return{t,out}}
+const avisoTxt=w=>SEM[w.getDay()]+', '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+' às '+pad(w.getHours())+':'+pad(w.getMinutes());
+function alertas(){const A=[],D=dosesHoje();
+ const late=D.filter(d=>d.estado==='atrasada'),esq=D.filter(d=>d.estado==='esquecida');
+ if(late.length)A.push({sev:'bad',t:`${late.length} ${late.length>1?'doses atrasadas':'dose atrasada'}`,s:late.slice(0,3).map(d=>`${d.h} ${d.m.nome} · ${d.r.nome.split(' ')[0]}`).join(' · ')+(late.length>3?' · …':''),to:'meds'});
+ if(esq.length)A.push({sev:'bad',t:`${esq.length} ${esq.length>1?'doses passaram':'dose passou'} 2 horas sem "Tomei"`,s:'Marque se foi dada ou o motivo de não ter sido.',to:'meds'});
+ const now=Date.now();
+ proxCons().forEach(({r,c})=>{const {t,out}=consAvisos(c);if(t<now-3*3600e3)return;const ativo=out.some(a=>+a.when<=now);if(!ativo)return;
+  const q=c.data===today()?'hoje':c.data===addDays(today(),1)?'amanhã':br(c.data);
+  A.push({sev:'warn',t:`Consulta ${q}, ${c.hora} · ${r.nome.split(' ')[0]}`,s:`${[c.esp,c.prof,c.local].filter(Boolean).join(' · ')}. Leve a guia, um documento e os exames.`,to:'agenda'})});
+ S.res.forEach(r=>{medsOf(r).forEach(m=>{const e=estoqueInfo(m);if(e&&e.baixo)A.push({sev:'warn',t:`Repor ${m.nome}${m.dose?' '+m.dose:''} · ${r.nome.split(' ')[0]}`,s:`Restam ${String(e.e).replace('.',',')} ${unid(m,e.e)}${e.dias!=null?`, dá para uns ${e.dias} ${e.dias===1?'dia':'dias'}`:''}.`,rid:r.id});
+   const al=alergiaHit(r,m);if(al)A.push({sev:'bad',t:`Alergia: ${m.nome} · ${r.nome.split(' ')[0]}`,s:`A ficha diz alergia a ${tc(al)}. Confira a receita antes de dar.`,rid:r.id})});
+  interRes(r).filter(x=>x.sev!=='leve').slice(0,2).forEach(x=>A.push({sev:x.sev==='grave'?'bad':'warn',t:`${x.t} · ${r.nome.split(' ')[0]}`,s:`${x.a.nome} com ${x.b.nome}. ${x.o}`,rid:r.id}))});
+ return A}
+function alertBox(A,lim=6){if(!A.length)return '';
+ return `<div class="alerts">${A.slice(0,lim).map(a=>`<button class="al ${a.sev}" data-a="alGo" ${a.to?`data-to="${a.to}"`:`data-rid="${esc(a.rid)}"`}><span class="ali">${a.sev==='bad'?'!':'i'}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}${A.length>lim?`<p class="meta">E mais ${A.length-lim} ${A.length-lim>1?'avisos':'aviso'}.</p>`:''}</div>`}
+
+/* ---- lista da Anvisa (CMED), a mesma do WePill ---- */
+let CMED=null,CMEDP=null,EAN=null;
+function loadCmed(){if(CMED)return Promise.resolve(CMED);if(CMEDP)return CMEDP;
+ CMEDP=fetch('../app/cmed.json').then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(d=>{EAN=new Map();d.p.forEach((p,i)=>{p.k=nrm(p[0]);p.s=nrm(p[1]);p[2].forEach((a,j)=>{if(a[1]&&!EAN.has(a[1]))EAN.set(a[1],[i,j])})});CMED=d;return d}).catch(e=>{CMEDP=null;throw e});return CMEDP}
+function cmedSearch(q){if(!CMED)return [];const Q=nrm(q).trim();if(Q.length<3)return [];const toks=Q.split(/\s+/),w=toks[0],dz=toks.slice(1).join(' ');
+ const hit=[];for(let i=0;i<CMED.p.length&&hit.length<60;i++){const p=CMED.p[i];if(p.k.startsWith(w)||p.s.includes(w))hit.push(i)}
+ const sc=i=>{const p=CMED.p[i];return(p.k.startsWith(w)?0:2)+(p.s==='NC/NI'?1:0)};hit.sort((a,b)=>sc(a)-sc(b));
+ const out=[];for(const i of hit){const p=CMED.p[i];p[2].forEach((a,j)=>{if(out.length<12&&(!dz||nrm(a[0]).includes(dz)))out.push([i,j])})}return out}
+function cmedFill(i,j){const p=CMED.p[i],a=p[2][j];return{nome:tc(p[0]),sub:p[1]==='NC/NI'?'':p[1],dose:doseOf(a[0]),emb:qtyOf(a[0])||'',ean:a[1]||'',ap:a[0],src:'cmed',cat:'remedio'}}
+/* ---- leitura de foto no próprio aparelho: código de barras (ZXing) e texto (Tesseract), como no WePill ---- */
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+let ZXR=null,TWK=null,OCRCB=null;
+async function zx(){if(ZXR)return ZXR;if(!window.ZXing)await loadScript('../app/zxing.min.js');const Z=window.ZXing,H=new Map();H.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A]);H.set(Z.DecodeHintType.TRY_HARDER,true);ZXR=new Z.MultiFormatReader();ZXR.setHints(H);return ZXR}
+/* leitura de foto: os mesmos arquivos do app (pasta ../app/), sem baixar de novo */
+async function tess(){if(TWK)return TWK;if(!window.Tesseract)await loadScript('../app/tesseract.min.js');const A=new URL('../app/',location.href).href;
+ TWK=await Tesseract.createWorker('por',1,{workerPath:A+'worker.min.js',corePath:A,langPath:A,logger:m=>{if(m.status==='recognizing text'&&OCRCB)OCRCB(m.progress)}}).catch(e=>{TWK=null;throw e});return TWK}
+const fileUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+function imgCanvas(url,max){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c)};im.onerror=no;im.src=url})}
+function rotC(c){const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const g=r.getContext('2d');g.translate(r.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return r}
+async function barcodeOf(c){try{if('BarcodeDetector' in window){const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});const r=await d.detect(c);if(r&&r[0])return String(r[0].rawValue)}}catch(e){}
+ try{const R=await zx(),Z=window.ZXing;for(const cv of [c,rotC(c)]){try{return String(R.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText())}catch(e){}}}catch(e){}return null}
+function ocrHits(text){if(!CMED)return [];const V=new Set();CMED.p.forEach(p=>{const w=p.k.split(' ')[0];if(w.length>=5&&!OCRSTOP.has(w))V.add(w)});
+ const words=[...new Set(nrm(text).split(/[^A-Z0-9]+/).filter(w=>w.length>=5&&!OCRSTOP.has(w)&&!/^\d+$/.test(w)))],out=[];
+ for(const w of words){let hit=V.has(w)?w:null;if(!hit&&w.length>=6){for(const k of V){if(Math.abs(k.length-w.length)<=1&&k[0]===w[0]&&lev(w,k,1)<=1){hit=k;break}}}if(hit&&!out.includes(hit))out.push(hit);if(out.length>=5)break}return out}
+
+/* ---- janela de cadastro de remédio ---- */
+let MD=null;
+function medForm(r,item){const base=item?structuredClone(normMed(item)):{nome:'',dose:'',cat:'remedio',qtd:1,unid:'comprimidos',horas:['08:00'],dias:[1,1,1,1,1,1,1],estoque:'',emb:'',aviso80:true,para:'',como:'',evitar:'',obs:'',sub:'',src:'manual'};
+ MD={rid:r?.id||'',item,d:base,q:'',hits:[],msg:''};mdDraw();$('mdlg').showModal();loadCmed().catch(()=>{})}
+function mdWarn(){const d=MD.d,r=S.res.find(x=>x.id===MD.rid);if(!r)return '';d.base=keysOf(nrm((d.sub||'')+' '+d.nome));const W=[];
+ const al=alergiaHit(r,{...d,v:2});if(al)W.push(`<div class="al bad"><span class="ali">!</span><span><b>Alergia na ficha: ${esc(tc(al))}</b><small>${esc(r.nome)} tem alergia registrada. Confira a receita com o enfermeiro antes de cadastrar.</small></span></div>`);
+ const outros=medsOf(r).filter(m=>m.id!==d.id);
+ outros.forEach(m=>{const dup=d.base.find(k=>m.base.includes(k));if(dup)W.push(`<div class="al warn"><span class="ali">i</span><span><b>Mesma substância de ${esc(m.nome)}</b><small>Pode ser dose a mais. Confirme com quem receitou.</small></span></div>`);
+  wpInter(d.base,m.base).forEach(x=>W.push(`<div class="al ${x.sev==='grave'?'bad':'warn'}"><span class="ali">${x.sev==='grave'?'!':'i'}</span><span><b>${esc(SEVLBL[x.sev])}: ${esc(x.t)}</b><small>Com ${esc(m.nome)}. ${esc(x.p)} ${esc(x.o)}</small></span></div>`))});
+ if(d.nome&&!d.base.length)W.push(`<p class="note">${esc(d.nome)} ainda não está na base de combinações do WePill. Confira com o farmacêutico se combina com os outros remédios.</p>`);
+ return W.join('')}
+function mdDraw(){const d=MD.d,r=S.res.find(x=>x.id===MD.rid),bula=d.nome?'https://consultas.anvisa.gov.br/#/bulario/q/?nomeProduto='+encodeURIComponent(nrm(d.nome)):'';
+ $('mdBody').innerHTML=`<h2>${MD.item?'Editar remédio':'Novo remédio'}</h2>
+ ${MD.item?'':r?`<p class="meta">Para ${esc(r.nome)} · Quarto ${esc(r.quarto)}</p>`:`<label for="md_rid">Residente</label><select id="md_rid"><option value="">Escolha o residente</option>${S.res.map(x=>`<option value="${x.id}">${esc(x.nome)} · Quarto ${esc(x.quarto)}</option>`).join('')}</select>`}
+ ${MD.item?'':`<div class="ways"><label class="way"><span class="wi">${svg('scan')}</span><span><b>Escanear a caixa</b><small>Foto do código de barras</small></span><input type="file" accept="image/*" capture="environment" id="mdScan"></label>
+ <label class="way"><span class="wi">${svg('cam')}</span><span><b>Foto da receita ou bula</b><small>Câmera ou galeria</small></span><input type="file" accept="image/*" id="mdFoto"></label></div>
+ <p class="note" id="mdMsg" ${MD.msg?'':'hidden'}>${esc(MD.msg)}</p>
+ <label for="mdQ">Ou digite o nome do remédio</label><input type="search" id="mdQ" value="${esc(MD.q)}" placeholder="Ex.: losartana 50" autocomplete="off"><div id="mdRes" class="mres"></div>
+ <p class="sample">Busca na lista da Anvisa (CMED), com cerca de 16 mil remédios, a mesma do app WePill. Se não achar, preencha à mão abaixo.</p>`}
+ <div class="two">
+  <div style="grid-column:1/-1"><label for="md_nome">Nome</label><input type="text" id="md_nome" value="${esc(d.nome)}" placeholder="Ex.: Losartana"></div>
+  <div><label for="md_dose">Dose ou concentração</label><input type="text" id="md_dose" value="${esc(d.dose)}" placeholder="Ex.: 50 mg"></div>
+  <div><label for="md_cat">Tipo</label><select id="md_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${d.cat===k?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="md_qtd">Quanto dar por vez</label><input type="text" inputmode="decimal" id="md_qtd" value="${esc(d.qtd)}"></div>
+  <div><label for="md_unid">Como vem</label><select id="md_unid">${UNIDS.map(u=>`<option ${d.unid===u?'selected':''}>${u}</option>`).join('')}</select></div>
+ </div>
+ ${d.sub?`<p class="note"><b>Substância (Anvisa):</b> ${esc(d.sub)}${d.ean?' · código '+esc(d.ean):''}</p>`:''}
+ <label>Horários</label><div class="hrs">${d.horas.map((h,i)=>`<span class="hchip"><input type="time" value="${esc(h)}" data-mh="${i}" aria-label="Horário ${i+1}"><button type="button" data-mx="${i}" aria-label="Tirar horário ${i+1}">✕</button></span>`).join('')}<button type="button" class="btn line sm" data-madd>+ Horário</button></div>
+ <div class="row" style="margin-top:6px"><span class="meta">Atalhos:</span>${[['1x','08:00'],['2x','08:00,20:00'],['3x','08:00,14:00,20:00'],['4x','06:00,12:00,18:00,22:00']].map(p=>`<button type="button" class="chip n" data-mpre="${p[1]}">${p[0]} ao dia</button>`).join('')}</div>
+ <label>Dias da semana</label><div class="dias">${SEM.map((s,i)=>`<button type="button" class="dia ${d.dias[i]?'on':''}" data-md="${i}" aria-pressed="${!!d.dias[i]}">${s}</button>`).join('')}<button type="button" class="chip n" data-mtodos>Todos</button></div>
+ <h3>Caixa e reposição</h3>
+ <div class="two"><div><label for="md_emb">Quanto vem na embalagem</label><input type="text" inputmode="decimal" id="md_emb" value="${esc(d.emb)}" placeholder="Ex.: 30"></div>
+ <div><label for="md_estoque">Quanto tem agora na casa</label><input type="text" inputmode="decimal" id="md_estoque" value="${esc(d.estoque)}" placeholder="Ex.: 18"></div></div>
+ <label class="ck"><input type="checkbox" id="md_aviso80" ${d.aviso80!==false?'checked':''}> Avisar quando usar 80% da caixa</label>
+ <h3>Informações</h3>
+ <label for="md_para">Para que serve</label><input type="text" id="md_para" value="${esc(d.para)}" placeholder="Ex.: Controlar a pressão alta">
+ <label for="md_como">Como dar</label><input type="text" id="md_como" value="${esc(d.como)}" placeholder="Ex.: Em jejum, 30 min antes do café">
+ <label for="md_evitar">Pontos de atenção</label><input type="text" id="md_evitar" value="${esc(d.evitar)}" placeholder="Ex.: Não dar junto com o cálcio">
+ <div class="two"><div><label for="md_inicio">Começa em</label><input type="date" id="md_inicio" value="${esc(d.inicio||'')}"></div><div><label for="md_fim">Termina em (se tiver)</label><input type="date" id="md_fim" value="${esc(d.fim||'')}"></div></div>
+ <label for="md_obs">Observações da equipe</label><textarea id="md_obs">${esc(d.obs)}</textarea>
+ ${bula?`<p class="note"><a href="${bula}" target="_blank" rel="noopener">Abrir a bula de ${esc(d.nome)} na Anvisa</a></p>`:''}
+ <div id="mdWarn">${mdWarn()}</div>`;
+ $('mdDel').hidden=!MD.item;mdResults()}
+function mdResults(){const box=$('mdRes');if(!box)return;const q=MD.q.trim();
+ if(q.length<3){box.innerHTML='';return}if(!CMED){box.innerHTML='<p class="meta">Carregando a lista da Anvisa…</p>';loadCmed().then(mdResults,()=>box.innerHTML='<p class="meta">Não consegui abrir a lista da Anvisa. Preencha à mão.</p>');return}
+ const R=cmedSearch(q);box.innerHTML=R.map(([i,j])=>{const p=CMED.p[i];return `<button type="button" class="mr" data-cm="${i}:${j}"><b>${esc(tc(p[0]))}</b><small>${esc(p[2][j][0].toLowerCase())}${p[1]!=='NC/NI'?' · '+esc(p[1]):''}</small></button>`}).join('')+`<button type="button" class="mr man" data-cmman><b>Não achei: cadastrar "${esc(q)}" à mão</b></button>`}
+function mdRead(){const g=id=>$('md_'+id);if(!g('nome'))return;const d=MD.d;
+ ['nome','dose','cat','unid','para','como','evitar','obs','inicio','fim'].forEach(k=>d[k]=g(k).value.trim());d.qtd=num(g('qtd').value)??'';d.emb=num(g('emb').value)??'';d.estoque=num(g('estoque').value)??'';d.aviso80=g('aviso80').checked;
+ if(g('rid'))MD.rid=g('rid').value;document.querySelectorAll('[data-mh]').forEach(x=>d.horas[+x.dataset.mh]=x.value)}
+async function mdPhoto(file,kind){if(!file)return;const set=m=>{MD.msg=m;const e=$('mdMsg');if(e){e.hidden=false;e.textContent=m}};
+ set('Lendo a foto…');let c;try{c=await imgCanvas(await fileUrl(file),1600)}catch(e){return set('Não consegui abrir a foto. Tente outra ou digite o nome.')}
+ loadCmed().catch(()=>{});
+ if(kind==='scan'){const code=await barcodeOf(c);if(!code)return set('Não achei o código de barras na foto. Chegue mais perto da caixa, com boa luz, ou digite o nome.');
+  try{await loadCmed()}catch(e){return set(`Li o código ${code}, mas não consegui abrir a lista da Anvisa.`)}
+  const f=EAN.get(code);if(!f)return set(`Li o código ${code}, mas ele não está na lista da Anvisa. Digite o nome do remédio.`);
+  mdRead();Object.assign(MD.d,cmedFill(...f),{ean:code});MD.msg=`Caixa reconhecida: ${MD.d.nome} ${MD.d.dose}. Confira e complete os horários.`;mdDraw();return}
+ set('Lendo o texto da foto… a primeira vez pode levar alguns segundos');
+ try{const W=await tess();OCRCB=p=>set('Lendo o texto da foto… '+Math.round(p*100)+'%');const data=(await W.recognize(c)).data;OCRCB=null;await loadCmed();
+  const H=ocrHits(data.text);if(!H.length)return set('Não reconheci nenhum remédio na foto. Digite o nome abaixo.');
+  MD.q=tc(H[0]);mdRead();mdDraw();set(`Achei na foto: ${H.map(tc).join(', ')}. Escolha a apresentação certa na lista.`);
+  const b=$('mdMsg');if(b&&H.length>1)b.insertAdjacentHTML('beforeend',' '+H.slice(1).map(h=>`<button type="button" class="chip n" data-mq="${esc(tc(h))}">${esc(tc(h))}</button>`).join(' '))}
+ catch(e){OCRCB=null;set('Não consegui ler a foto agora. Digite o nome do remédio.')}}
+function mdSave(){mdRead();const d=MD.d,r=S.res.find(x=>x.id===MD.rid);
+ if(!r){toast('Escolha o residente');return}if(!d.nome){toast('Preencha o nome do remédio');return}
+ d.horas=d.horas.filter(h=>/^\d{2}:\d{2}$/.test(h));if(!d.horas.length){toast('Coloque pelo menos um horário');return}
+ if(!d.dias.some(Boolean)){toast('Marque pelo menos um dia da semana');return}
+ d.base=keysOf(nrm((d.sub||'')+' '+d.nome));d.v=2;
+ if(MD.item)Object.assign(MD.item,d);else{(r.meds=r.meds||[]).push({...d,id:uid()})}
+ $('mdlg').close();toast(MD.item?'Remédio atualizado':'Remédio cadastrado. Já aparece em Remédios do dia');MD=null;render()}
+
+/* ---- janela de cadastro de consulta, com foto da guia e lembretes como no WePill ---- */
+let CD=null;
+function consForm(r,item){CD={rid:r?.id||'',item,d:item?{...item}:{data:today(),hora:'09:00',d1:true,h2:true},msg:''};cdDraw();$('cdlg').showModal()}
+function cdDraw(){const c=CD.d,r=S.res.find(x=>x.id===CD.rid);const tx=k=>{if(!c.data||!c.hora)return k==='d1'?'Às 9:00 do dia anterior':'2 horas antes do horário';const a=consAvisos(c).out.find(x=>x.k===k);return a?(+a.when<Date.now()?'Já passou':avisoTxt(a.when)):''};
+ const lido=k=>'';
+ $('cdBody').innerHTML=`<h2>${CD.item?'Editar consulta':'Nova consulta'}</h2>
+ ${CD.item?'':r?`<p class="meta">Para ${esc(r.nome)} · Quarto ${esc(r.quarto)}</p>`:`<label for="cd_rid">Residente</label><select id="cd_rid"><option value="">Escolha o residente</option>${S.res.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>`}
+ <label for="cd_prof">Médico ou profissional${lido('medico')}</label><input type="text" id="cd_prof" list="cdPros" value="${esc(c.prof||'')}" placeholder="Ex.: Dra. Carla Lima"><datalist id="cdPros">${[...new Set(S.res.flatMap(x=>(x.cons||[]).map(y=>y.prof)).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+ <div class="two"><div><label for="cd_esp">Especialidade${lido('area')}</label><input type="text" id="cd_esp" list="cdEsp" value="${esc(c.esp||'')}" placeholder="Ex.: Cardiologia"><datalist id="cdEsp">${ESPEC.map(e=>`<option value="${esc(e)}">`).join('')}</datalist></div>
+ <div><label for="cd_local">Local${lido('local')}</label><input type="text" id="cd_local" value="${esc(c.local||'')}" placeholder="Ex.: Santa Casa ou Na casa"></div>
+ <div><label for="cd_data">Data${lido('data')}</label><input type="date" id="cd_data" value="${esc(c.data||'')}"></div><div><label for="cd_hora">Hora${lido('hora')}</label><input type="time" id="cd_hora" value="${esc(c.hora||'')}"></div>
+ <div style="grid-column:1/-1"><label for="cd_acomp">Quem acompanha</label><input type="text" id="cd_acomp" list="cdAc" value="${esc(c.acomp||'')}" placeholder="Familiar ou alguém da equipe"><datalist id="cdAc">${[...S.equipe.map(p=>p.nome),...(r?.cont||[]).map(x=>x.nome)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div>
+ <h3>Lembretes</h3>
+ <label class="ck"><input type="checkbox" id="cd_d1" ${c.d1!==false?'checked':''}> 1 dia antes <span class="meta">· ${esc(tx('d1'))}</span></label>
+ <label class="ck"><input type="checkbox" id="cd_h2" ${c.h2!==false?'checked':''}> 2 horas antes <span class="meta">· ${esc(tx('h2'))}</span></label>
+ <label for="cd_obs">Levar ou preparar</label><textarea id="cd_obs" placeholder="Ex.: Jejum de 8 horas, levar exames de sangue">${esc(c.obs||'')}</textarea>
+ <p class="note">O aviso aparece no Início e na Agenda. Ligado ao app WePill, chega como notificação mesmo com o app fechado.</p>`;
+ $('cdDel').hidden=!CD.item}
+function cdRead(){const g=id=>$('cd_'+id);if(!g('prof'))return;const c=CD.d;['prof','esp','local','data','hora','acomp','obs'].forEach(k=>c[k]=g(k).value.trim());c.d1=g('d1').checked;c.h2=g('h2').checked;if(g('rid'))CD.rid=g('rid').value}
+async function cdPhoto(file){if(!file)return;const set=m=>{CD.msg=m;const e=$('cdMsg');if(e){e.hidden=false;e.textContent=m}};set('Lendo a guia…');
+ try{const c=await imgCanvas(await fileUrl(file),2000),W=await tess();OCRCB=p=>set('Lendo o texto da guia… '+Math.round(p*100)+'%');const data=(await W.recognize(c)).data;OCRCB=null;
+  const pros=[...new Set(S.res.flatMap(x=>(x.cons||[]).map(y=>y.prof)).filter(Boolean))].map((n,i)=>({id:'p'+i,nome:n}));
+  const g=guiaParse(data.text,pros);cdRead();const c2=CD.d;if(g.medico)c2.prof=g.medico;if(g.area)c2.esp=g.area;if(g.local)c2.local=g.local;if(g.data)c2.data=g.data;if(g.hora)c2.hora=g.hora;c2.lido=g.lido;
+  CD.msg=g.lidoN?`Li a guia: ${g.lidoN} de 5 campos. Confira e corrija se precisar.`:'Não consegui ler a guia. Complete à mão.';cdDraw()}
+ catch(e){OCRCB=null;set('Não consegui ler a foto agora. Complete à mão.')}}
+function cdSave(){cdRead();const c=CD.d,r=S.res.find(x=>x.id===CD.rid);if(!r){toast('Escolha o residente');return}
+ if(!c.data){toast('Escolha a data da consulta');return}if(!/^\d{2}:\d{2}$/.test(c.hora||'')){toast('Escolha a hora da consulta');return}
+ delete c.lido;if(CD.item)Object.assign(CD.item,c);else (r.cons=r.cons||[]).push({...c,id:uid()});$('cdlg').close();toast('Consulta salva. O lembrete aparece no Início');CD=null;render()}
+function medRow(r,m){m=normMed(m);const e=estoqueInfo(m),al=alergiaHit(r,m);
+ return `<span><b>${esc(m.nome)}${m.dose?' '+esc(m.dose):''} <span class="chip n">${CATS[m.cat]||'Remédio'}</span></b><small>${esc(qtdTxt(m))} · ${esc(hrs(m).join(', ')||'sem horário')} · ${esc(diasTxt(m))}${m.fim?' · até '+br(m.fim):''}</small>${m.como?`<small>${esc(m.como)}</small>`:''}
+ ${e?`<span class="meter ${e.baixo?'low':''}" title="Estoque"><i style="width:${e.pct??(e.baixo?15:60)}%"></i></span><small>${e.baixo?'Repor: ':''}restam ${String(e.e).replace('.',',')} ${esc(unid(m,e.e))}${e.dias!=null?` · uns ${e.dias} dias`:''}</small>`:''}</span>
+ <span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${al?'<span class="chip bad">Alergia</span>':''}${e&&e.baixo?'<span class="chip warn">Repor</span>':''}</span>`}
+function consRow(c){const {out}=consAvisos(c);return `<span><b>${esc(br(c.data))} · ${esc(c.hora)} · ${esc(c.esp||'Consulta')}</b><small>${esc([c.prof,c.local].filter(Boolean).join(' · '))}${c.acomp?' · acompanha '+esc(c.acomp):''}</small>${out.length?`<small>🔔 Aviso ${out.map(a=>a.k==='d1'?'1 dia antes':'2 h antes').join(' e ')}</small>`:''}${c.obs?`<small>${esc(c.obs)}</small>`:''}</span>${c.data<today()?'<span class="chip n">Passada</span>':c.data===today()?'<span class="chip warn">Hoje</span>':c.data===addDays(today(),1)?'<span class="chip">Amanhã</span>':''}`}
+function tabMeds(r){const I=interRes(r),A=medsOf(r).map(m=>[m,alergiaHit(r,m)]).filter(x=>x[1]);
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Remédios</h2><button class="btn" data-a="medNovo">+ Adicionar</button></div>
+ ${A.length||I.length?`<div class="alerts" style="margin-top:12px">${A.map(([m,a])=>`<div class="al bad"><span class="ali">!</span><span><b>Alergia: ${esc(m.nome)}</b><small>A ficha diz alergia a ${esc(tc(a))}. Confira a receita antes de dar.</small></span></div>`).join('')}${I.map(x=>`<div class="al ${x.sev==='grave'?'bad':x.sev==='moderada'?'warn':''}"><span class="ali">${x.sev==='grave'?'!':'i'}</span><span><b>${esc(SEVLBL[x.sev])}: ${esc(x.t)}</b><small>${esc(x.a.nome)} com ${esc(x.b.nome)}. ${esc(x.p)} ${esc(x.o)}</small></span></div>`).join('')}</div>`:medsOf(r).length>1?'<p class="note">Nenhuma combinação de risco encontrada na base revisada do WePill.</p>':''}
+ <div class="rows" style="margin-top:12px">${(r.meds||[]).map(m=>`<button class="it" data-a="medEdit" data-id="${m.id}">${medRow(r,m)}</button>`).join('')||'<p class="meta">Nenhum remédio ainda. Toque em Adicionar para escanear a caixa, tirar foto da receita ou digitar o nome.</p>'}</div></div>`}
+function tabCons(r){return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Consultas</h2></div>
+ <div class="rows" style="margin-top:12px">${(r.cons||[]).slice().sort((a,b)=>(a.data+a.hora)<(b.data+b.hora)?-1:1).map(c=>`<button class="it" data-a="consEdit" data-rid="${r.id}" data-id="${c.id}">${consRow(c)}</button>`).join('')||'<p class="meta">Nenhuma consulta marcada.</p>'}<button class="it addrow" data-a="consNova"><span class="plus">+</span><b>Adicionar nova consulta</b></button></div></div>`}
+function viewMeds(){
+ const D=dosesHoje(),dadas=D.filter(d=>d.estado==='tomada').length,A=alertas().filter(a=>a.to==='meds'||/Repor|Alergia/.test(a.t));
+ const T=[['Manhã',0,720],['Tarde',720,1080],['Noite',1080,1441]];
+ const row=d=>{const s=d.st;return `<div class="it dose ${d.estado}"><span><b>${esc(d.h)} · ${esc(d.m.nome)}${d.m.dose?' '+esc(d.m.dose):''}</b><small>${esc(d.r.nome)} · Quarto ${esc(d.r.quarto)} · ${esc(qtdTxt(d.m))}${d.m.como?' · '+esc(d.m.como):''}</small>
+  <small class="dst">${s?s.s==='tomada'?`✓ Dado por ${esc(s.por)}${s.em?' às '+esc(s.em):''}`:`Não dado: ${esc(s.motivo||'pulado')} · ${esc(s.por)}${s.em?' às '+esc(s.em):''}`:d.estado==='esquecida'?'Passou 2 horas sem "Tomei"':d.estado==='atrasada'?'Atrasado':d.estado==='agora'?'Hora de dar':''}</small></span>
+  <span class="dact">${s?`<button class="btn line sm" data-a="doseUndo" data-k="${esc(d.k)}">Desfazer</button>`:`<button class="btn sm" data-a="dose" data-k="${esc(d.k)}">Tomei</button><button class="btn line sm" data-a="dosePula" data-k="${esc(d.k)}">Não deu</button>`}</span></div>`};
+ return `<div class="top"><div><h1>Remédios do dia</h1><p>${dia(today())} · ${dadas} de ${D.length} doses dadas</p></div><button class="btn" data-a="medNovoG">+ Novo remédio</button></div>
+ ${alertBox(A,4)}
+ ${D.length?T.map(([n,a,b])=>{const L=D.filter(d=>{const m=toMin(d.h);return m>=a&&m<b});return L.length?`<div class="sec">${n} · ${L.filter(d=>d.st).length}/${L.length}</div><div class="rows">${L.map(row).join('')}</div>`:''}).join(''):'<div class="card"><p class="meta">Nenhum remédio para hoje. Cadastre na ficha de cada residente ou em Novo remédio.</p></div>'}
+ <p class="note">Doses com mais de 10 minutos sem marcar ficam como atrasadas, como no app WePill.${DEMO?' Ligado ao WePill, cada horário vira alarme no celular da equipe e o "Tomei" avisa a família.':' Cada "Tomei" fica gravado com o nome de quem deu e a hora.'}</p>`;
+}
+function viewAgenda(){
+ const P=proxCons(),A=alertas().filter(a=>a.to==='agenda');
+ return `<div class="top"><div><h1>Agenda</h1><p>Consultas marcadas de todos os residentes.</p></div></div>
+ ${alertBox(A,4)}
+ <div class="card"><div class="rows">${P.map(({r,c})=>`<button class="it" data-a="consEdit" data-rid="${r.id}" data-id="${c.id}"><span><b>${esc(dia(c.data))} · ${esc(c.hora)} · ${esc(c.esp||'Consulta')}</b><small>${esc(r.nome)} · ${esc([c.prof,c.local].filter(Boolean).join(' · '))}</small>${consAvisos(c).out.length?`<small>🔔 Aviso ${consAvisos(c).out.map(a=>a.k==='d1'?'1 dia antes':'2 h antes').join(' e ')}</small>`:''}</span>${c.data===today()?'<span class="chip warn">Hoje</span>':c.data===addDays(today(),1)?'<span class="chip">Amanhã</span>':''}</button>`).join('')||'<p class="meta">Nenhuma consulta marcada.</p>'}<button class="it addrow" data-a="consNovaG"><span class="plus">+</span><b>Adicionar nova consulta</b></button></div></div>`;
+}
+
+function viewFam(){
+ const L=S.res.flatMap(r=>(r.cont||[]).map(c=>({r,c})));
+ return `<div class="top"><div><h1>Familiares</h1><p>Contatos de todos os residentes, num lugar só.</p></div></div>
+ <div class="card"><div class="rows">${L.map(({r,c})=>`<button class="it" data-a="editSub" data-k="cont" data-rid="${r.id}" data-id="${c.id}"><span><b>${esc(c.nome)} ${c.resp?'<span class="chip">Responsável</span>':''}</b><small>${esc(c.par)} de ${esc(r.nome)} · ${esc(c.fone)}</small></span><span class="chip n">Quarto ${esc(r.quarto)}</span></button>`).join('')||'<p class="meta">Nenhum familiar cadastrado.</p>'}</div></div>`;
+}
+function viewEquipe(){
+ return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais · quem tem e-mail entra pela tela de login.</p></div><button class="btn" data-a="novoEq">+ Novo profissional</button></div>
+ <div class="stats">${TURNOS.map(t=>`<div class="stat"><b>${S.equipe.filter(p=>p.turno===t).length}</b><span>${t}</span></div>`).join('')}</div>
+ <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${p.email?' · '+esc(p.email):''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
+}
+function viewQuartos(){
+ const tot=leitos(),oc=ocupados();
+ return `<div class="top"><div><h1>Quartos</h1><p>${oc} de ${tot} leitos ocupados · ${tot-oc} livres</p></div><button class="btn" data-a="novoQt">+ Novo quarto</button></div>
+ <div class="qgrid">${S.quartos.map(q=>{const o=occ(q);return `<button class="qcard" data-a="editQt" data-id="${q.id}"><h3>Quarto ${esc(q.num)}</h3><span class="meta">${esc(q.tipo)} · ${esc(q.leitos)} ${+q.leitos>1?'leitos':'leito'}</span><div class="beds">${Array.from({length:+q.leitos},(_,i)=>`<i class="${i<o.length?'on':''}"></i>`).join('')}</div>${o.map(r=>`<div class="row" style="margin-top:4px"><b style="font-size:15px">${esc(r.nome)}</b>${grauChip(r.grau)}</div>`).join('')||'<span class="chip">Livre</span>'}</button>`}).join('')}</div>`;
+}
+function viewMais(){
+ const T=[['rem','Remédios do dia','meds','--c:var(--gs)'],['eq','Equipe','equipe','--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos','quartos','--c:var(--as);--ci:var(--ai)'],['fam','Familiares','fam','--c:var(--rs);--ci:var(--ri)'],['casa','Perfil da casa','casa','--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','guia','--c:var(--as);--ci:var(--ai)'],['out','Sair','sair','--c:var(--rs);--ci:var(--ri)']];
+ return `<div class="top"><div><h1>Mais</h1><p>${esc(S.casa.nome)}</p></div></div><div class="tiles">${T.map(t=>`<button class="tile" data-a="go" data-to="${t[2]}" style="${t[3]}"><span class="ic">${svg(t[0])}</span><b>${esc(t[1])}</b></button>`).join('')}</div>`;
+}
+function tabDados(r){const F=[['Idade',r.idade?r.idade+' anos':''],['Sexo',r.sexo==='M'?'Masculino':r.sexo==='F'?'Feminino':''],['Quarto',r.quarto],['Entrada',br(r.entrada)],['Convênio',r.conv],['CPF',r.cpf],['Alergias',r.alerg||'Nenhuma informada'],['Observações',r.obs]];
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Dados do residente</h2><button class="btn ghost" data-a="editar">Editar</button></div><div class="kv" style="margin-top:12px">${F.map(f=>`<div><span>${f[0]}</span><b>${esc(f[1]||'—')}</b></div>`).join('')}</div></div>`}
+function tabList(r,k,title,rowFn){return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${title}</h2><button class="btn" data-a="subNovo" data-k="${k}">+ Adicionar</button></div><div class="rows" style="margin-top:12px">${(r[k]||[]).map(x=>`<button class="it" data-a="subEdit" data-k="${k}" data-id="${x.id}">${rowFn(x)}</button>`).join('')||'<p class="meta">Nada cadastrado ainda.</p>'}</div></div>`}
+const TABS=[['resumo','Planilhas e grau'],['dados','Dados'],['cont','Família'],['meds','Remédios'],['cons','Consultas']];
+function tabBody(r){
+ if(S.tab==='dados')return tabDados(r);
+ if(S.tab==='cont')return tabList(r,'cont','Família',c=>`<span><b>${esc(c.nome)} ${c.resp?'<span class="chip">Responsável</span>':''}</b><small>${esc(c.par)} · ${esc(c.fone)}</small></span>`);
+ if(S.tab==='meds')return tabMeds(r);
+ if(S.tab==='cons')return tabCons(r);
+ return null;
+}
+
+function viewRes(){
+ const R=S.res.filter(r=>r.nome.toLowerCase().includes(q.toLowerCase()));
+ const c=g=>S.res.filter(r=>r.grau===g).length;
+ const sel=S.res.find(r=>r.id===S.sel);
+ return `<div class="top"><div><h1>Residentes</h1><p>${esc(S.casa.nome)} · ${ocupados()} de ${leitos()} leitos ocupados</p></div><button class="btn" data-a="novo">+ Novo residente</button></div>
+ <div class="stats">
+  <div class="stat"><b>${c('I')}</b><span>Grau I</span></div>
+  <div class="stat"><b>${c('II')}</b><span>Grau II</span></div>
+  <div class="stat"><b>${c('III')}</b><span>Grau III</span></div>
+  <div class="stat"><b style="color:var(--r)">${S.res.filter(vencida).length}</b><span>Avaliação pendente ou vencida</span></div>
+ </div>
+ <div class="split ${sel?'detail':''}">
+  <div class="list">
+   <input class="search" id="busca" type="search" placeholder="Buscar residente" value="${esc(q)}" aria-label="Buscar residente">
+   ${R.map(r=>{const l=last(r);return `<button class="res" data-a="sel" data-id="${r.id}" aria-current="${r.id===S.sel}"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${esc(r.idade)} anos · ${l?'avaliado em '+br(l.data):'sem avaliação'}</small></span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}${vencida(r)?'<span class="chip bad">Avaliar</span>':''}</span></button>`}).join('')||'<p class="empty">Nenhum residente encontrado.</p>'}
+   <p class="sample">Residentes de exemplo, inventados para a simulação.</p>
+  </div>
+  <div class="pane">${sel?detail(sel):'<div class="card empty">Escolha um residente para ver a ficha e as avaliações.</div>'}</div>
+ </div>`;
+}
+
+function detail(r){
+ const l=last(r);
+ const sc=l&&score(l.notas,l.planilhas),ix=sc&&indice(sc);
+ const color=v=>v===1?'var(--g)':v===2?'var(--a)':'var(--r)';
+ return `<button class="btn line back" data-a="voltar" style="margin-bottom:12px">← Residentes</button>
+ <div class="card">
+  <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${grauChip(r.grau)}</div>
+  ${r.alerg?`<p class="note" style="background:var(--rs);color:var(--ri)"><b>Alergia:</b> ${esc(r.alerg)}</p>`:''}
+  <div class="tabs">${TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" aria-pressed="${(S.tab||'resumo')===t[0]}">${t[1]}${['cont','meds','cons'].includes(t[0])?` (${(r[t[0]]||[]).length})`:''}</button>`).join('')}</div>
+ </div>
+ ${tabBody(r)??`<div class="card">
+  <h3 style="margin-top:0">Planilhas deste residente</h3>
+  <div class="row">${SHEETS.map(s=>`<span class="chip ${r.planilhas.includes(s.id)?'':'n'}">${r.planilhas.includes(s.id)?'✓ ':''}${esc(s.nome)}</span>`).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-a="avaliar">${r.avals.length?'Reavaliar (abrir planilhas)':'Preencher planilhas'}</button></div>
+ </div>
+ ${r.avals.length?'':`<div class="card next"><h2>Próximo passo</h2><div class="steps"><span class="done">1. Cadastro ✓</span><span class="now">2. Preencher as planilhas</span><span>3. Grau calculado</span></div><p class="meta">${esc(r.nome.split(' ')[0])} ainda não tem grau. Preencha as planilhas e o grau é calculado no final.</p><button class="btn" data-a="avaliar">Abrir as planilhas</button></div>`}
+ ${l?`<div class="card">
+  <h2>Última avaliação</h2>
+  ${l?`<div class="row" style="justify-content:space-between"><span class="meta">${br(l.data)} · por ${esc(l.avaliador)} · reavaliar até ${br(addDays(l.data,S.casa.reav))}</span><span class="row"><span class="chip n">${sc.sum} de ${sc.max} pontos</span>${ix?`<span class="chip ${ix[1]}">Necessidade ${ix[0].toLowerCase()}</span>`:''}</span></div>
+  ${SHEETS.filter(s=>l.planilhas.includes(s.id)).map(s=>`<h3>${esc(s.nome)}</h3><div class="bars">${s.dims.map(d=>{const v=l.notas[d];return `<div class="bar"><span>${esc(DIMS[d][0])}</span><i><u style="width:${v?v/3*100:0}%;background:${color(v)}"></u></i><em>${v||'–'}</em></div>`}).join('')}</div>`).join('')}
+  ${l.alertas?`<p class="note"><b>Alertas:</b> ${esc(l.alertas)}</p>`:''}`:''}
+ </div>`:''}
+ ${r.avals.length>1?`<div class="card"><h2>Histórico</h2><div class="hist">${r.avals.slice().reverse().map(a=>{const s=score(a.notas,a.planilhas);return `<div><span>${br(a.data)} · ${esc(a.avaliador)}</span><span>${s.sum}/${s.max} · ${a.grau?'Grau '+esc(a.grau):'sem grau'}</span></div>`}).join('')}</div></div>`:''}`}`;
+}
+
+function startAval(r){
+ S.draft={rid:r.id,data:today(),avaliador:'',notas:{},planilhas:[...r.planilhas],grau:r.grau||'',resp:S.casa.rt||'',just:'',alertas:''};
+ S.view='aval';render();scrollTo(0,0);
+}
+
+function viewAval(){
+ const D=S.draft,r=S.res.find(x=>x.id===D.rid);
+ if(!r){S.view='res';return viewRes()}
+ const sc=score(D.notas,D.planilhas),ix=indice(sc);
+ return `<button class="btn line" data-a="cancelAval" style="margin-bottom:14px">← Voltar à ficha</button>
+ <div class="top"><div><h1>Planilhas de ${esc(r.nome.split(' ')[0])}</h1><p>Responda as perguntas: o grau aparece calculado no final.</p></div></div>
+ <div class="steps" style="margin-bottom:16px"><span class="done">1. Cadastro ✓</span><span class="${sc.n<sc.tot||!sc.tot?'now':'done'}">2. Preencher as planilhas${sc.tot&&sc.n===sc.tot?' ✓':` (${sc.n}/${sc.tot})`}</span><span class="${sc.tot&&sc.n===sc.tot?'now':''}">3. Grau calculado</span></div>
+ <div class="card">
+  <div class="two">
+   <div><label for="dData">Data da avaliação</label><input type="date" id="dData" value="${esc(D.data)}" data-f="data"></div>
+   <div><label for="dAv">Avaliador(a)</label><input type="text" id="dAv" value="${esc(D.avaliador)}" data-f="avaliador" placeholder="Nome de quem avaliou"></div>
+  </div>
+  <p class="note">Reavaliação prevista: ${br(addDays(D.data||today(),S.casa.reav))} (a casa reavalia a cada ${esc(S.casa.reav)} dias).</p>
+  <h3>Planilhas desta avaliação</h3>
+  <div class="sheets">${SHEETS.map(s=>{const on=D.planilhas.includes(s.id);const p=score(D.notas,[s.id]);return `<button class="sheet" data-a="tgl" data-s="${s.id}" aria-pressed="${on}"><span class="tick">${on?'✓':''}</span><span><b>${esc(s.nome)}</b><small style="display:block">${s.dims.map(d=>DIMS[d][0]).join(', ')}</small><small style="display:block">${on?`${p.n} de ${p.tot} respondidas · ${p.sum} pts`:'Não usada nesta avaliação'}</small></span></button>`}).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" data-a="todas">Usar as 3 juntas</button><span class="meta">${D.planilhas.length===3?'Avaliação completa: as 10 dimensões da matriz.':D.planilhas.length?'Avaliação parcial: só as planilhas marcadas.':'Marque pelo menos uma planilha.'}</span></div>
+ </div>
+ ${D.planilhas.length?`<div class="card">${SHEETS.filter(s=>D.planilhas.includes(s.id)).map(s=>{const p=score(D.notas,[s.id]);return `<div class="group"><h3><span>${esc(s.nome)}</span><span class="chip n">${p.sum} de ${p.max} pts</span></h3>${s.dims.map(d=>`<div class="q"><div><b>${esc(DIMS[d][0])}</b><p>${esc(DIMS[d][1])}</p></div><div class="opts" role="group" aria-label="${esc(DIMS[d][0])}">${OPTS.map(o=>`<button class="opt" data-a="nota" data-d="${d}" data-v="${o[0]}" aria-pressed="${D.notas[d]===o[0]}" title="${esc(o[2])}"><strong>${o[0]}</strong>${esc(o[1])}</button>`).join('')}</div></div>`).join('')}</div>`}).join('')}
+  <div class="sum"><div><span>Pontuação</span><b>${sc.sum} de ${sc.max}</b></div><div><span>Respondidas</span><b>${sc.n}/${sc.tot}</b></div><div class="gr"><span>Grau calculado</span><b>${calcGrau(D.notas,D.planilhas).g?'Grau '+calcGrau(D.notas,D.planilhas).g:'—'}</b></div></div>
+  <p class="note">Índice interno de necessidade: ${ix?ix[0].toLowerCase():'aparece quando tudo estiver respondido'} (faixas 10–13 baixa, 14–20 moderada, 21–30 alta).</p>
+ </div>`:''}
+ <div class="card">
+  <h2>Grau de dependência</h2>
+  <p class="meta" style="margin-top:-4px">Calculado automaticamente pelas respostas das 3 planilhas, seguindo os critérios da RDC Anvisa 502/2021.</p>
+  ${(()=>{const G=calcGrau(D.notas,D.planilhas);return `<div class="result ${G.g?'':'pend'}"><div class="big">${G.g?`Grau<strong>${G.g}</strong>`:'Grau<strong>?</strong>'}</div><div><b>${G.g?'Grau '+G.g+' calculado':'Ainda não dá para calcular'}</b><ul>${G.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${G.g&&!S.casa.graus.includes(G.g)?`<p class="chip bad" style="margin-top:8px">A casa não atende o Grau ${G.g} (ver Perfil da casa)</p>`:''}</div></div>
+  <div class="grau">${GRAUS.map(g=>`<div class="gopt ${G.g===g[0]?'on':''}"><b>Grau ${g[0]}</b>${esc(g[1])}</div>`).join('')}</div>`})()}
+  <div class="two"><div><label for="dResp">Conferido por (responsável técnico)</label><input type="text" id="dResp" value="${esc(D.resp)}" data-f="resp"></div><div></div></div>
+  <label for="dJust">Justificativa / observações</label><textarea id="dJust" data-f="just">${esc(D.just)}</textarea>
+  <label for="dAl">Sinais de alerta / encaminhamentos</label><textarea id="dAl" data-f="alertas">${esc(D.alertas)}</textarea>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn line" data-a="cancelAval">Cancelar</button><button class="btn" data-a="salvarAval">Salvar avaliação</button></div>
+ </div>`;
+}
+
+function viewCasa(){
+ const C=S.casa;
+ return `<div class="top"><div><h1>Perfil da casa</h1><p>Cada casa define como trabalha. Estas escolhas valem para todos os residentes.</p></div></div>
+ <div class="card">
+  <h2>Dados da casa</h2>
+  <div class="two">
+   <div><label for="cNome">Nome da casa</label><input type="text" id="cNome" data-c="nome" value="${esc(C.nome)}"></div>
+   <div><label for="cCid">Cidade</label><input type="text" id="cCid" data-c="cidade" value="${esc(C.cidade)}"></div>
+   <div><label for="cCap">Leitos</label><input type="text" id="cCap" value="${leitos()} leitos em ${S.quartos.length} quartos (ver Quartos)" disabled></div>
+   <div><label for="cRt">Responsável técnico(a)</label><input type="text" id="cRt" data-c="rt" value="${esc(C.rt)}"></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Módulos WePill da casa</h2>
+  <p class="meta" style="margin-top:-4px">A avaliação é um módulo. Ligado ao app, cada residente leva junto os outros módulos do WePill.</p>
+  <div class="mods">
+   <div class="mod"><b>Avaliação de cuidados</b>Planilhas e grau de cada residente.<br><span class="chip">Neste protótipo</span></div>
+   <div class="mod"><b>Remédios e alarmes</b>Cadastro por residente e "Tomei" do dia. O alarme com app fechado vem do WePill.<br><span class="chip">Cadastro neste protótipo</span></div>
+   <div class="mod"><b>Consultas e família</b>Agenda e contatos ligados ao residente. O aviso por push vem do WePill.<br><span class="chip">Cadastro neste protótipo</span></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Graus que a casa atende</h2>
+  <p class="meta" style="margin-top:-4px">O grau de cada residente é calculado pelas planilhas. Aqui a casa diz quais graus recebe; se um residente ficar num grau não atendido, aparece um aviso.</p>
+  <div class="checks">${GRAUS.map(g=>`<label><input type="checkbox" data-cg="${g[0]}" ${C.graus.includes(g[0])?'checked':''}> Grau ${g[0]}</label>`).join('')}</div>
+ </div>
+ <div class="card">
+  <h2>Planilhas padrão para novos residentes</h2>
+  <div class="checks">${SHEETS.map(s=>`<label><input type="checkbox" data-cp="${s.id}" ${C.padrao.includes(s.id)?'checked':''}> ${esc(s.nome)}</label>`).join('')}</div>
+  <label for="cReav">Reavaliar a cada (dias)</label><input type="number" id="cReav" data-c="reav" value="${esc(C.reav)}" style="max-width:200px">
+  <p class="note">Além do prazo, reavalie sempre que houver queda, internação, mudança cognitiva, de mobilidade ou de condição clínica.</p>
+ </div>
+ <div class="card"><h2>Recomeçar a simulação</h2><p class="meta">Apaga o que foi feito neste navegador e volta aos residentes de exemplo.</p><button class="btn line" data-a="reset">Restaurar exemplo</button></div>`;
+}
+
+function viewGuia(){
+ const G=[['Objetivo','Instrumento de apoio para organizar informações sobre autonomia, dependência e necessidades de cuidado. Não é instrumento diagnóstico nem substitui avaliação clínica.'],['Como preencher','Observe o desempenho habitual do residente e registre uma nota por dimensão. Se houver dúvida, registre a observação e solicite avaliação do profissional responsável.'],['Nota 1','Realiza a atividade com autonomia, sem ajuda de outra pessoa. Pode utilizar dispositivo de apoio, como bengala ou andador.'],['Nota 2','Necessita de ajuda parcial, orientação, supervisão ou apoio de outra pessoa em parte da atividade.'],['Nota 3','Necessita de ajuda integral ou assistência frequente/contínua para realizar a atividade.'],['As 3 planilhas','As 10 dimensões da matriz foram divididas em três planilhas: Autocuidado e higiene (banho, vestir-se, alimentação, uso do banheiro, continência), Mobilidade e segurança (transferências, locomoção, quedas) e Cognição e medicamentos. Usadas juntas formam a matriz completa.'],['Faixas do índice','10–13: baixa necessidade; 14–20: moderada; 21–30: alta. As faixas foram ajustadas para andar junto com o grau: até 3 ajudas parciais fica em baixa. São faixas internas, sem validação clínica ou normativa.'],['Atenção regulatória','A RDC Anvisa nº 502/2021 define os graus I, II e III por critérios próprios. Neste protótipo o grau é calculado pelas respostas: Grau I sem ajuda em nenhuma das 6 atividades de autocuidado (banho, vestir-se, alimentação, transferências, uso do banheiro, continência) e cognição preservada; Grau II com ajuda em até 3 delas ou alteração cognitiva controlada (nota 2); Grau III com ajuda em todas as 6, ou cognição com nota 3. Com ajuda em 4 ou 5 atividades, que a RDC não define, o grau vai para III só se houver ajuda integral (nota 3) em 2 ou mais delas; senão fica no II. O responsável técnico confere.'],['Reavaliação','Periodicamente e sempre que houver mudança relevante: queda, internação, alteração cognitiva, perda funcional, mudança de mobilidade ou condição clínica.'],['Privacidade','Acesso restrito à equipe autorizada. Evitar compartilhar dados pessoais ou de saúde sem necessidade e base adequada.']];
+ return `<div class="top"><div><h1>Orientações</h1><p>Da matriz de avaliação usada como modelo.</p></div></div>
+ <div class="card guide"><dl>${G.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl>
+ <p class="note">Referências: <a href="https://bvsms.saude.gov.br/bvs/publicacoes/guia_atencao_reabilitacao_pessoa_idosa.pdf">Ministério da Saúde, Guia de Atenção à Reabilitação da Pessoa Idosa</a> e ANVISA RDC nº 502/2021.</p></div>`;
+}
+
+
+$('mdX').addEventListener('click',()=>{$('mdlg').close();MD=null});
+$('mdDel').addEventListener('click',()=>{const r=S.res.find(x=>x.id===MD.rid);if(r&&MD.item){r.meds=r.meds.filter(x=>x!==MD.item);toast('Remédio excluído')}$('mdlg').close();MD=null;render()});
+$('mdForm').addEventListener('submit',e=>{e.preventDefault();mdSave()});
+$('mdlg').addEventListener('click',e=>{if(!MD)return;const b=e.target.closest('button');if(!b||b.type==='submit'||b.id)return;const d=MD.d,ds=b.dataset;
+ if('madd' in ds){mdRead();d.horas.push('12:00');mdDraw()}
+ else if(ds.mx!=null){mdRead();d.horas.splice(+ds.mx,1);mdDraw()}
+ else if(ds.mpre){mdRead();d.horas=ds.mpre.split(',');mdDraw()}
+ else if(ds.md!=null){mdRead();d.dias[+ds.md]=d.dias[+ds.md]?0:1;mdDraw()}
+ else if('mtodos' in ds){mdRead();d.dias=[1,1,1,1,1,1,1];mdDraw()}
+ else if(ds.cm){mdRead();const [i,j]=ds.cm.split(':').map(Number);Object.assign(d,cmedFill(i,j));MD.q='';MD.msg=`${d.nome} ${d.dose} · ${CMED.p[i][2][j][0].toLowerCase()}. Confira e complete os horários.`;mdDraw()}
+ else if('cmman' in ds){mdRead();d.nome=d.nome||tc(MD.q);d.src='manual';MD.q='';mdDraw();$('md_dose')?.focus()}
+ else if(ds.mq){MD.q=ds.mq;const q=$('mdQ');if(q)q.value=ds.mq;mdResults()}});
+$('mdlg').addEventListener('input',e=>{if(!MD)return;const t=e.target;if(t.id==='mdQ'){MD.q=t.value;clearTimeout(mdResults.t);mdResults.t=setTimeout(mdResults,180);return}
+ if(/^md_/.test(t.id)||t.dataset.mh!=null){mdRead();if(/md_(nome|dose)/.test(t.id)){clearTimeout(mdWarn.t);mdWarn.t=setTimeout(()=>{const w=$('mdWarn');if(w)w.innerHTML=mdWarn()},300)}}});
+$('mdlg').addEventListener('change',e=>{if(!MD)return;const t=e.target;if(t.id==='mdScan')mdPhoto(t.files[0],'scan');else if(t.id==='mdFoto')mdPhoto(t.files[0],'foto');else if(t.id==='md_rid'){mdRead();const w=$('mdWarn');if(w)w.innerHTML=mdWarn()}});
+$('cdX').addEventListener('click',()=>{$('cdlg').close();CD=null});
+$('cdDel').addEventListener('click',()=>{const r=S.res.find(x=>x.id===CD.rid)||S.res.find(x=>(x.cons||[]).includes(CD.item));if(r&&CD.item){r.cons=r.cons.filter(x=>x!==CD.item);toast('Consulta apagada')}$('cdlg').close();CD=null;render()});
+$('cdForm').addEventListener('submit',e=>{e.preventDefault();cdSave()});
+$('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(data|hora|d1|h2)/.test(t.id)){cdRead();cdDraw()}});
+document.querySelector('nav .sair').addEventListener('click',()=>sair());
+async function sair(){if(DEMO){S.user='';S.view='inicio';S.draft=null;render();return}
+ if(PRONTO&&Nuvem.pendente(S)){toast('Salvando antes de sair...');try{await Nuvem.agora(S)}catch(e){}}
+ PRONTO=false;try{await Nuvem.sair()}catch(e){}S=vazio();lStep(1);render()}
+const lMsg=m=>{$('lMsg').textContent=m||''};
+function lStep(n){[1,2,3].forEach(i=>$('lStep'+i).hidden=i!==n);$('lPick').hidden=true;lMsg('')}
+const erroTxt=e=>{const m=String(e&&e.message||e||'');return /rate|seconds|60/i.test(m)?'Espere um minuto e peça outro código.':/expired|invalid|token/i.test(m)?'Código errado ou vencido. Confira o e-mail ou peça outro.':/fetch|network|Failed/i.test(m)?'Sem internet. Tente de novo.':m.replace(/^.*exception:?\s*/i,'')||'Não deu certo. Tente de novo.'};
+let LEMAIL='';
+async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
+ const {S:D,me}=await Nuvem.abrir(c.id,email);
+ D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cons=r.cons||[];r.cont=r.cont||[];r.planilhas=r.planilhas||['A','B','C']});
+ D.casa={...CASA_PADRAO,...D.casa};
+ Object.assign(S,D,{user:(me&&me.nome||email.split('@')[0]).split(' ')[0],view:'inicio',sel:null,draft:null});
+ Nuvem.base(S);PRONTO=true;localStorage.setItem('wepill-casa-ultima',c.id);render();scrollTo(0,0)}
+async function depoisDoLogin(email){LEMAIL=email;const cs=await Nuvem.casas();
+ if(!cs.length){lStep(3);$('lSub').textContent=email;return}
+ const ult=localStorage.getItem('wepill-casa-ultima'),c=cs.find(x=>x.id===ult);
+ if(cs.length===1||c)return abrirCasa(c||cs[0],email);
+ [1,2,3].forEach(i=>$('lStep'+i).hidden=true);const P=$('lPick');P.hidden=false;
+ P.innerHTML='<p class="note">Escolha a casa</p>'+cs.map(x=>`<button type="button" class="btn line" style="width:100%;margin-top:8px" data-casa="${esc(x.id)}">${esc(x.nome)}</button>`).join('');
+ P.onclick=e=>{const b=e.target.closest('[data-casa]');if(b)abrirCasa(cs.find(x=>x.id===b.dataset.casa),email).catch(er=>lMsg(erroTxt(er)))}}
+$('loginForm').addEventListener('submit',e=>e.preventDefault());
+$('lSend').addEventListener('click',async e=>{e.preventDefault();
+ if(DEMO){const u=$('lUser').value.trim()||'juliano@sagradocoracao.com.br',n=u.split('@')[0].split(/[._-]/)[0];S.user=n.charAt(0).toUpperCase()+n.slice(1);S.view='inicio';render();scrollTo(0,0);return}
+ const em=$('lUser').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return lMsg('Escreva um e-mail válido.');
+ const b=$('lSend');b.disabled=true;lMsg('Enviando...');
+ try{await Nuvem.enviarCodigo(em);LEMAIL=em;lStep(2);lMsg('Mandamos um código para '+em+'. Olhe também no spam.');$('lCode').focus()}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
+$('lVerify').addEventListener('click',async e=>{e.preventDefault();const code=$('lCode').value.replace(/\D/g,'');if(code.length<6)return lMsg('Digite o código que chegou no e-mail.');
+ const b=$('lVerify');b.disabled=true;lMsg('Conferindo...');
+ try{await Nuvem.confirmar(LEMAIL,code);$('lCode').value='';await depoisDoLogin(LEMAIL)}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
+$('lBack').addEventListener('click',()=>lStep(1));
+$('lOut').addEventListener('click',()=>sair());
+$('lCreate').addEventListener('click',async e=>{e.preventDefault();const nm=$('lCasa').value.trim(),eu=$('lNome').value.trim();if(nm.length<2)return lMsg('Escreva o nome da casa.');
+ const b=$('lCreate');b.disabled=true;lMsg('Criando...');
+ try{const id=await Nuvem.criarCasa(nm,eu,CASA_PADRAO);$('lSub').textContent='Acesso da equipe profissional';await abrirCasa({id,nome:nm},LEMAIL);toast('Casa criada. Agora cadastre os quartos, a equipe e os residentes')}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
+if(DEMO){$('lStep1').querySelector('label').textContent='E-mail ou usuário';$('lUser').placeholder='juliano@sagradocoracao.com.br';$('lSend').textContent='Entrar';$('lDemo').href='./';$('lDemo').textContent='Sair da demonstração';$('lSub').textContent='Demonstração com dados de exemplo'}
+else{
+ Nuvem.onState((st,er)=>{const b=$('brandName');if(b)b.title=st==='erro'?'Sem conexão: as mudanças serão enviadas quando a internet voltar':'';if(st==='erro'&&!onerr.t){toast('Sem conexão. Vamos enviar as mudanças quando a internet voltar.');onerr.t=setTimeout(()=>onerr.t=0,60000)}});
+ function onerr(){}
+ Nuvem.sessao().then(u=>{if(u)return depoisDoLogin(u.email)}).catch(er=>lMsg(erroTxt(er)));
+ /* a cada minuto, se ninguém está mexendo, traz o que o resto da equipe gravou */
+ setInterval(async()=>{if(!PRONTO||document.hidden||S.draft||document.querySelector('dialog[open]')||Nuvem.pendente(S))return;
+  try{const {S:D}=await Nuvem.abrir(Nuvem.casa,LEMAIL);if(Nuvem.pendente(S))return;D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cont=r.cont||[]});D.casa={...CASA_PADRAO,...D.casa};
+   const ui={view:S.view,sel:S.sel,tab:S.tab,user:S.user,filter:S.filter,map:S.map};Object.assign(S,D,ui);Nuvem.base(S);const y=scrollY;render();scrollTo(0,y)}catch(e){}},60000);
+ addEventListener('beforeunload',e=>{if(PRONTO&&Nuvem.pendente(S)){Nuvem.agora(S);e.preventDefault();e.returnValue=''}});
+}
+document.querySelectorAll('nav button[data-v]').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.v;if(b.dataset.v==='res')S.sel=null;render();scrollTo(0,0)}));
+
+$('main').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
+ if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
+ else if(a==='go'){const t=b.dataset.to;if(t==='busca'){$('homeBusca').focus();return}if(t==='novo')return resForm(null);if(t==='sair'){sair();return}S.view=t;if(t==='res')S.sel=null;render();scrollTo(0,0)}
+ else if(a==='plOpen'){S.sel=b.dataset.id;startAval(S.res.find(x=>x.id===S.sel))}
+ else if(a==='sair')sair();
+ else if(a==='voltar'){S.sel=null;render()}
+ else if(a==='novo')resForm(null);
+ else if(a==='editar')resForm(r);
+ else if(a==='tab'){S.tab=b.dataset.t;render()}
+ else if(a==='subNovo')subForm(r,b.dataset.k,null);
+ else if(a==='subEdit')subForm(r,b.dataset.k,r[b.dataset.k].find(x=>x.id===b.dataset.id));
+ else if(a==='editSub'){const rr=S.res.find(x=>x.id===b.dataset.rid),k=b.dataset.k;subForm(rr,k,rr[k].find(x=>x.id===b.dataset.id))}
+ else if(a==='dose'||a==='doseUndo'||a==='dosePula'){const t=today(),k=b.dataset.k;S.dadas[t]=S.dadas[t]||{};const d=dosesHoje().find(x=>x.k===k);if(!d)return;const q=num(d.m.qtd)||1,es=num(d.m.estoque),keep=()=>{const y=scrollY;render();scrollTo(0,y)};
+  if(a==='dose'){S.dadas[t][k]={s:'tomada',por:S.user||'equipe',em:nowHM()};if(es!=null)d.m.estoque=Math.max(0,+(es-q).toFixed(2));keep()}
+  else if(a==='doseUndo'){const raw=S.dadas[t][k],st=stOf(raw);delete S.dadas[t][k];if(st&&st.s==='tomada'&&es!=null&&typeof raw!=='string')d.m.estoque=+(es+q).toFixed(2);keep()}
+  else form('Dose não dada',[['motivo','Motivo','select',MOTIVOS,true],['obs','Observação','textarea']],{motivo:MOTIVOS[0]},v=>{S.dadas[t][k]={s:'pulada',motivo:v.motivo+(v.obs?': '+v.obs:''),por:S.user||'equipe',em:nowHM()};toast('Registrado')},{ok:'Registrar',note:`${d.h} · ${d.m.nome} · ${d.r.nome}`})}
+ else if(a==='alGo'){if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
+ else if(a==='medNovo')medForm(r,null);
+ else if(a==='medNovoG')medForm(null,null);
+ else if(a==='medEdit')medForm(r,r.meds.find(x=>x.id===b.dataset.id));
+ else if(a==='consNova')consForm(r,null);
+ else if(a==='consNovaG')consForm(null,null);
+ else if(a==='consEdit'){const rr=S.res.find(x=>x.id===b.dataset.rid);consForm(rr,rr.cons.find(x=>x.id===b.dataset.id))}
+ else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
+ else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
+ else if(a==='novoQt')qtForm(null);
+ else if(a==='editQt')qtForm(S.quartos.find(x=>x.id===b.dataset.id));
+ else if(a==='avaliar')startAval(r);
+ else if(a==='tgl'){const s=b.dataset.s;D.planilhas=D.planilhas.includes(s)?D.planilhas.filter(x=>x!==s):[...D.planilhas,s].sort();render()}
+ else if(a==='todas'){D.planilhas=['A','B','C'];render()}
+ else if(a==='nota'){const y=scrollY;D.notas[b.dataset.d]=+b.dataset.v;render();scrollTo(0,y)}
+ else if(a==='grau'){const y=scrollY;D.grau=D.grau===b.dataset.g?'':b.dataset.g;render();scrollTo(0,y)}
+ else if(a==='cancelAval'){S.draft=null;S.view='res';render()}
+ else if(a==='salvarAval'){
+  const sc=score(D.notas,D.planilhas);
+  if(!D.planilhas.length)return toast('Marque pelo menos uma planilha');
+  if(sc.n<sc.tot)return toast(`Faltam ${sc.tot-sc.n} dimensões para responder`);
+  const rr=S.res.find(x=>x.id===D.rid);
+  const notas={};dimsOf(D.planilhas).forEach(d=>notas[d]=D.notas[d]);
+  D.grau=calcGrau(D.notas,D.planilhas).g||'';
+  rr.avals.push({id:uid(),data:D.data||today(),avaliador:D.avaliador||'Equipe',notas,planilhas:D.planilhas,grau:D.grau,resp:D.resp,just:D.just,alertas:D.alertas});
+  rr.avals.sort((x,y)=>x.data<y.data?-1:1);
+  rr.planilhas=[...D.planilhas];if(D.grau)rr.grau=D.grau;toast(D.grau?'Avaliação salva · Grau '+D.grau:'Avaliação salva');
+  S.draft=null;S.view='res';S.sel=rr.id;render();scrollTo(0,0);
+ }
+ else if(a==='reset'){const v=S.view;S=seed();S.view=v;q='';render();toast('Simulação restaurada')}
+});
+$('main').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='homeBusca'){const v=t.value.trim().toLowerCase();$('hRes').innerHTML=v?(S.res.filter(r=>r.nome.toLowerCase().includes(v)||String(r.quarto)===v).map(resRow).join('')||'<p class="meta">Ninguém com esse nome.</p>'):'';return}
+ if(t.id==='busca'){q=t.value;render();const s=$('busca');s.focus();s.setSelectionRange(q.length,q.length);return}
+ if(t.dataset.f&&S.draft){S.draft[t.dataset.f]=t.value;save();if(t.dataset.f==='data'){const y=scrollY;render();scrollTo(0,y);}return}
+ if(t.dataset.c){S.casa[t.dataset.c]=t.type==='number'?+t.value:t.value;save();$('brandName').textContent=S.casa.nome}
+});
+$('main').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.cg){const g=t.dataset.cg;S.casa.graus=t.checked?[...new Set([...S.casa.graus,g])].sort():S.casa.graus.filter(x=>x!==g);save()}
+ if(t.dataset.cp){const p=t.dataset.cp;S.casa.padrao=t.checked?[...new Set([...S.casa.padrao,p])].sort():S.casa.padrao.filter(x=>x!==p);save()}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#main',S.res.map(r=>{const l=last(r);return{Residente:r.nome,Idade:r.idade,Quarto:r.quarto,Grau:r.grau||'a definir',Planilhas:SHEETS.filter(s=>r.planilhas.includes(s.id)).map(s=>s.nome).join(', '),'Última avaliação':l?br(l.data):'—',Pontos:l?score(l.notas,l.planilhas).sum:''}})));
+render();
+}
+</script>
+</body>
+</html>
