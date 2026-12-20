@@ -227,8 +227,10 @@ begin
   return c;
 end $$;
 
-revoke execute on function public.criar_casa(text, text, jsonb) from anon;
-revoke execute on function public.minhas_casas() from anon;
+revoke execute on function public.criar_casa(text, text, jsonb) from public, anon;
+revoke execute on function public.minhas_casas() from public, anon;
+grant execute on function public.criar_casa(text, text, jsonb) to authenticated;
+grant execute on function public.minhas_casas() to authenticated;
 
 -- Próximo passo (não incluído aqui): plano 'casa' na tabela assinantes.
 -- Hoje o check de assinantes.plano aceita só 'premium' e 'familia'; mudar isso mexe no app, então fica para depois.
