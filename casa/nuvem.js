@@ -1,7 +1,12 @@
 /* WePill Casa · ligação com o Supabase (as mesmas chaves e o mesmo login por código do WePill).
    Guarda cada coisa da casa na sua tabela (supabase/15-casa.sql) e só envia o que mudou. */
 (function(){
-const CFG=Object.assign({url:'https://bdltkeymohiegmiyneka.supabase.co',key:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},window.CASA_CFG||{});
+/* Por enquanto o sistema da casa usa o banco de TESTE (projeto wepill-casa-teste), separado do app.
+   Quando 15-casa.sql estiver no wepill-br, troque BANCO para 'wepill'. */
+const BANCOS={teste:{url:'https://tqitrquzeiotevlazpgl.supabase.co',key:'sb_publishable_LiFWHBjqH1S1v0nIhn2DiA_CpDEsoPo'},
+ wepill:{url:'https://bdltkeymohiegmiyneka.supabase.co',key:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'}};
+const BANCO='teste';
+const CFG=Object.assign({},BANCOS[BANCO],window.CASA_CFG||{});
 let SB=null,SBP=null,CASA=null,ADMIN=false,LAST=new Map(),TIMER=null,BUSY=null,AGAIN=false,ONSTATE=()=>{};
 const TABS=['residentes','casa_avaliacoes','casa_itens','casa_consultas','casa_quartos','casa_doses','casa_equipe'];
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});

@@ -273,7 +273,7 @@ dialog.big{width:min(680px,96vw)}
    <button class="btn" style="width:100%;margin-top:16px" id="lSend">Receber código no e-mail</button>
   </div>
   <div id="lStep2" hidden>
-   <label for="lCode">Código de 8 números</label><input type="text" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="00000000">
+   <label for="lCode">Código que chegou no e-mail</label><input type="text" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="00000000">
    <button class="btn" style="width:100%;margin-top:16px" id="lVerify">Entrar</button>
    <button type="button" class="linkb" id="lBack">Trocar e-mail</button>
   </div>
@@ -895,7 +895,7 @@ $('lSend').addEventListener('click',async e=>{e.preventDefault();
  if(DEMO){const u=$('lUser').value.trim()||'juliano@sagradocoracao.com.br',n=u.split('@')[0].split(/[._-]/)[0];S.user=n.charAt(0).toUpperCase()+n.slice(1);S.view='inicio';render();scrollTo(0,0);return}
  const em=$('lUser').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return lMsg('Escreva um e-mail válido.');
  const b=$('lSend');b.disabled=true;lMsg('Enviando...');
- try{await Nuvem.enviarCodigo(em);LEMAIL=em;lStep(2);lMsg('Mandamos um código de 8 números para '+em+'.');$('lCode').focus()}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
+ try{await Nuvem.enviarCodigo(em);LEMAIL=em;lStep(2);lMsg('Mandamos um código para '+em+'. Olhe também no spam.');$('lCode').focus()}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
 $('lVerify').addEventListener('click',async e=>{e.preventDefault();const code=$('lCode').value.replace(/\D/g,'');if(code.length<6)return lMsg('Digite o código que chegou no e-mail.');
  const b=$('lVerify');b.disabled=true;lMsg('Conferindo...');
  try{await Nuvem.confirmar(LEMAIL,code);$('lCode').value='';await depoisDoLogin(LEMAIL)}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});

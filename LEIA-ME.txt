@@ -8,8 +8,8 @@ WePill - site
 - O arquivo .nojekyll precisa ficar junto (GitHub Pages).
 - casa/ = sistema das casas de repouso em wepill.com.br/casa (Módulo Casa). Não aparece no app.
   Login próprio da equipe (código no e-mail). Os dados ficam nas tabelas de supabase/15-casa.sql.
-  Antes de usar com casas de verdade: rodar 15-casa.sql (primeiro num banco de teste).
+  Hoje aponta para o banco de TESTE wepill-casa-teste (casa/nuvem.js, const BANCO). Lá o 15-casa.sql já foi rodado.
+  Para usar no banco do app: rodar 15-casa.sql no wepill-br e trocar BANCO para 'wepill'.
   wepill.com.br/casa/?demo abre a demonstração com dados de exemplo, sem salvar nada.
-  Para apontar para outro Supabase (teste): defina window.CASA_CFG={url:'...',key:'...'} antes de nuvem.js.
   Usa os arquivos de app/ (cmed.json, leitor de código de barras e de foto); não apagar esses arquivos.
   Testes: node tests/casa-nuvem.js e tests/casa-rls.sql (Postgres local).

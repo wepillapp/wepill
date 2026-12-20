@@ -112,7 +112,7 @@ create table if not exists public.casa_quartos (
 
 -- quem mexeu por último e quando
 create or replace function public.casa_toque() returns trigger
-language plpgsql as $$ begin
+language plpgsql set search_path = public as $$ begin
   new.atualizado := now();
   if tg_table_name <> 'casas' then new.atualizado_por := auth.uid(); end if;
   return new;
@@ -126,14 +126,14 @@ end $$;
 
 -- e-mail sempre em minúsculas na equipe
 create or replace function public.casa_equipe_norm() returns trigger
-language plpgsql as $$ begin new.email := lower(trim(coalesce(new.email,''))); return new; end $$;
+language plpgsql set search_path = public as $$ begin new.email := lower(trim(coalesce(new.email,''))); return new; end $$;
 drop trigger if exists casa_equipe_norm on public.casa_equipe;
 create trigger casa_equipe_norm before insert or update on public.casa_equipe
 for each row execute function public.casa_equipe_norm();
 
 -- ── quem é da casa ─────────────────────────────────────────────────────────
 create or replace function public.meu_email() returns text
-language sql stable as $$ select lower(coalesce(auth.jwt() ->> 'email', '')) $$;
+language sql stable set search_path = public as $$ select lower(coalesce(auth.jwt() ->> 'email', '')) $$;
 
 create or replace function public.eh_da_casa(p_casa uuid) returns boolean
 language sql security definer set search_path = public stable as $$
@@ -231,6 +231,12 @@ revoke execute on function public.criar_casa(text, text, jsonb) from public, ano
 revoke execute on function public.minhas_casas() from public, anon;
 grant execute on function public.criar_casa(text, text, jsonb) to authenticated;
 grant execute on function public.minhas_casas() to authenticated;
+-- as regras de acesso usam estas; ninguém sem login chama, e a do gatilho ninguém chama direto
+revoke execute on function public.eh_da_casa(uuid) from public, anon;
+revoke execute on function public.eh_admin_casa(uuid) from public, anon;
+grant execute on function public.eh_da_casa(uuid) to authenticated;
+grant execute on function public.eh_admin_casa(uuid) to authenticated;
+revoke execute on function public.casa_admin_guarda() from public, anon, authenticated;
 
 -- Próximo passo (não incluído aqui): plano 'casa' na tabela assinantes.
 -- Hoje o check de assinantes.plano aceita só 'premium' e 'familia'; mudar isso mexe no app, então fica para depois.
