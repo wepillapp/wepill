@@ -72,10 +72,10 @@ main{padding:24px clamp(16px,3vw,36px) 110px;width:100%;min-width:0}
 .meta{color:var(--mut);font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bars{display:grid;gap:7px;margin-top:6px}
-.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:15px}
-.bar i{display:block;height:12px;border-radius:6px;background:rgba(40,48,80,.07);overflow:hidden}
-.bar i u{display:block;height:100%;border-radius:6px}
-.bar em{font-style:normal;font-weight:700;text-align:right}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:4px;border-radius:2px;background:rgba(40,48,80,.08);overflow:hidden}
+.bar i u{display:block;height:100%;border-radius:2px;background:#7FA89A!important}
+.bar em{font-style:normal;font-weight:600;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 .hist{display:grid;gap:8px}
 .hist div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:8px;font-size:15px}
 .sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -214,7 +214,7 @@ dialog{max-height:92vh;overflow:auto}
  .sheet{flex-direction:row;align-items:center;justify-content:space-between}
  .sheet .tick{order:2;margin:0;align-self:center}
  .two{grid-template-columns:minmax(0,1fr)}
- .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 24px;font-size:14px}
+ .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 92px;font-size:14px}
  .top .btn{width:100%}
  .result{grid-template-columns:minmax(0,1fr);justify-items:start}
 }
@@ -287,9 +287,9 @@ nav.side{background:var(--glass2)}
 .mfil button.bad b{background:var(--r);color:#fff}
 .mav{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:10px 14px;margin-bottom:14px}.mav summary{cursor:pointer;font-weight:700;color:var(--ai)}.mav .alerts{margin-top:10px}
 .dblk{display:grid;grid-template-columns:88px minmax(0,1fr);background:#fff;border:1px solid var(--hair);border-radius:20px;margin-bottom:12px;box-shadow:0 10px 26px -22px rgba(10,30,24,.5);overflow:hidden}
-.dblk.late{border-color:#f0b3bf}
+
 .dhr{padding:16px 12px;background:#F4F7F5;border-right:1px solid var(--hair);display:flex;flex-direction:column;align-items:center;gap:2px}
-.dhr b{font:600 22px var(--fd)}.dhr small{color:var(--mut);font-weight:700}.dblk.late .dhr{background:#FDECEF}.dblk.late .dhr b{color:var(--ri)}
+.dhr b{font:600 22px var(--fd)}.dhr small{color:var(--mut);font-weight:700}.dblk.late .dhr b{color:var(--ri)}
 .drows{min-width:0}
 .dres{display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr);gap:12px;padding:12px 16px;border-top:1px solid var(--hair)}.dres:first-child{border-top:0}
 .dwho{display:flex;flex-direction:column;min-width:0}.dwho .rname{font-size:18px}.dwho small{color:var(--mut);font-size:13px}.dwho .alg{color:var(--ri);font-weight:700}
@@ -845,7 +845,7 @@ function detail(r){
  ${l?`<div class="card">
   <h2>Última avaliação</h2>
   ${l?`<div class="row" style="justify-content:space-between"><span class="meta">${br(l.data)} · por ${esc(l.avaliador)} · reavaliar até ${br(addDays(l.data,S.casa.reav))}</span><span class="row"><span class="chip n">${sc.sum} de ${sc.max} pontos</span>${ix?`<span class="chip ${ix[1]}">Necessidade ${ix[0].toLowerCase()}</span>`:''}</span></div>
-  ${SHEETS.filter(s=>l.planilhas.includes(s.id)).map(s=>`<h3>${esc(s.nome)}</h3><div class="bars">${s.dims.map(d=>{const v=l.notas[d];return `<div class="bar"><span>${esc(DIMS[d][0])}</span><i><u style="width:${v?v/3*100:0}%;background:${color(v)}"></u></i><em>${v||'–'}</em></div>`}).join('')}</div>`).join('')}
+  ${SHEETS.filter(s=>l.planilhas.includes(s.id)).map(s=>`<h3>${esc(s.nome)}</h3><div class="bars">${s.dims.map(d=>{const v=l.notas[d];return `<div class="bar"><span>${esc(DIMS[d][0])}</span><i><u style="width:${v?v/3*100:0}%;background:${color(v)}"></u></i><em>${v?['','Independente','Ajuda parcial','Ajuda integral'][v]:'–'}</em></div>`}).join('')}</div>`).join('')}
   ${l.alertas?`<p class="note"><b>Alertas:</b> ${esc(l.alertas)}</p>`:''}`:''}
  </div>`:''}
  ${r.avals.length>1?`<div class="card"><h2>Histórico</h2><div class="hist">${r.avals.slice().reverse().map(a=>{const s=score(a.notas,a.planilhas);return `<div><span>${br(a.data)} · ${esc(a.avaliador)}</span><span>${s.sum}/${s.max} · ${a.grau?'Grau '+esc(a.grau):'sem grau'}</span></div>`}).join('')}</div></div>`:''}`}`;
