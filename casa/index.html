@@ -327,6 +327,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 .avr:hover{border-color:var(--g2)}
 #adlg{background:#F6F8F7}
 @media (max-width:760px){.avb{grid-template-columns:auto minmax(0,1fr)}.avc{grid-column:1/-1;justify-content:flex-start}}
+.plg{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;font-size:16px}
+.plnv{display:flex!important;gap:6px;margin-top:4px;flex-wrap:wrap}.plnv i{font-style:normal;font-weight:700;font-size:12px;padding:1px 8px;border-radius:99px}
+.plnv .n3{background:var(--rs);color:var(--ri)}.plnv .n2{background:var(--as);color:var(--ai)}.plnv .n1{background:var(--gs);color:var(--gd)}
 </style>
 </head>
 <body class="out">
@@ -514,9 +517,9 @@ function viewPl(){
  const P=S.res.filter(vencida),O=S.res.filter(r=>!vencida(r));
  return `<div class="top"><div><h1>Planilhas</h1><p>Escolha o residente para preencher as 3 planilhas e calcular o grau.</p></div><button class="btn" data-a="novo">+ Novo residente</button></div>
  <div class="sec">Pendentes (${P.length})</div><div class="list">${P.map(r=>plRow(r)).join('')||'<p class="meta">Nenhuma pendência.</p>'}</div>
- <div class="sec">Em dia (${O.length})</div><div class="list">${O.map(r=>plRow(r)).join('')}</div>`;
+ <div class="sec">Em dia (${O.length})</div>${['III','II','I',''].map(g=>{const L=O.filter(r=>(r.grau||'')===g);return L.length?`<h3 class="plg">${g?grauChip(g):'Sem grau'} <span class="meta">${L.length} ${L.length>1?'residentes':'residente'}</span></h3><div class="list">${L.map(r=>plRow(r)).join('')}</div>`:''}).join('')}`;
 }
-function plRow(r){const l=last(r);return `<button class="res" data-a="plOpen" data-id="${r.id}"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${l?'última em '+br(l.data):'nunca avaliado'}</small></span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}<span class="chip" style="background:var(--g);color:#fff">Abrir planilhas</span></span></button>`}
+function plRow(r){const l=last(r),n=l?[3,2,1].map(v=>dimsOf(l.planilhas).filter(d=>l.notas[d]===v).length):null;return `<button class="res" data-a="plOpen" data-id="${r.id}"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${l?'última em '+br(l.data)+' por '+esc(l.avaliador||'equipe'):'nunca avaliado'}</small>${n?`<small class="plnv"><i class="n3">${n[0]} integral</i><i class="n2">${n[1]} parcial</i><i class="n1">${n[2]} sozinho</i></small>`:''}</span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}<span class="chip" style="background:var(--g);color:#fff">Abrir planilhas</span></span></button>`}
 const FUNC=['Enfermeiro(a) RT','Enfermeiro(a)','Técnico(a) de enfermagem','Cuidador(a)','Nutricionista','Fisioterapeuta','Médico(a)','Administrativo'];
 const TURNOS=['Manhã','Tarde','Noite','Integral'];
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -881,7 +884,8 @@ function detail(r){
 }
 
 function startAval(r){
- S.draft={rid:r.id,data:today(),avaliador:'',notas:{},planilhas:[...r.planilhas],grau:r.grau||'',resp:S.casa.rt||'',just:'',alertas:''};
+ const l=last(r);/* reavaliação já vem com as respostas da última: só muda o que mudou */
+ S.draft={rid:r.id,data:today(),avaliador:S.user||'',notas:l?{...l.notas}:{},planilhas:[...r.planilhas],grau:r.grau||'',resp:l?.resp||S.casa.rt||'',just:l?.just||'',alertas:l?.alertas||'',base:l?l.data:''};
  S.view='aval';render();scrollTo(0,0);
 }
 
@@ -890,7 +894,7 @@ function viewAval(){
  if(!r){S.view='res';return viewRes()}
  const sc=score(D.notas,D.planilhas),ix=indice(sc);
  return `<button class="btn line" data-a="cancelAval" style="margin-bottom:14px">← Voltar à ficha</button>
- <div class="top"><div><h1>Planilhas de ${esc(r.nome.split(' ')[0])}</h1><p>Responda as perguntas: o grau aparece calculado no final.</p></div></div>
+ <div class="top"><div><h1>Planilhas de ${esc(r.nome.split(' ')[0])}</h1><p>${D.base?`Respostas da última avaliação (${br(D.base)}) já marcadas. Mude só o que mudou e salve.`:'Responda as perguntas: o grau aparece calculado no final.'}</p></div></div>
  <div class="steps" style="margin-bottom:16px"><span class="done">1. Cadastro ✓</span><span class="${sc.n<sc.tot||!sc.tot?'now':'done'}">2. Preencher as planilhas${sc.tot&&sc.n===sc.tot?' ✓':` (${sc.n}/${sc.tot})`}</span><span class="${sc.tot&&sc.n===sc.tot?'now':''}">3. Grau calculado</span></div>
  <div class="card">
   <div class="two">
