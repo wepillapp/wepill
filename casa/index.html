@@ -142,7 +142,7 @@ dialog form{padding:22px}
 .lby{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:var(--mut3)}
 .lby img{height:64px;width:auto}
 body.out .app{display:none}body:not(.out) #login{display:none}
-.clogo{width:96px;height:auto}
+.clogo{width:96px;height:auto}.clogo.custom{width:170px;border-radius:18px;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}.hello img{border-radius:12px}
 .brand .by{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}.brand .by img{height:30px;width:auto}
 .sair{margin-top:auto}
 .sh{display:none}
@@ -362,7 +362,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 </section>
 <div class="app">
  <nav class="side" aria-label="Menu">
-  <div class="brand"><img src="logo-casa.webp" alt="" class="clogo"><div><b id="brandName">Casa</b><small class="by">com <img src="logo-claro.webp" alt="WePill"></small></div></div>
+  <div class="brand"><img src="logo-casa.webp" alt="" class="clogo"><div><b id="brandName">Casa</b><small class="by">Desenvolvido por <img src="logo-claro.webp" alt="WePill"></small></div></div>
   <button data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
   <button data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/></svg>Residentes</button>
   <button data-v="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Planilhas</button>
@@ -449,7 +449,9 @@ if(DEMO){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.casa)S=
 const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(PRONTO&&S.user)Nuvem.salvar(S)};
 const podeEquipe=()=>DEMO||Nuvem.admin;
 /* a logo do Sagrado Coração é só da demonstração; casa real usa o ícone do WePill */
-const LOGO=DEMO?'logo-casa.webp':'../app/icon-192.png';document.querySelectorAll('.llogo,.clogo').forEach(i=>i.src=LOGO);
+const LOGO0=DEMO?'logo-casa.webp':'../app/icon-192.png';
+/* logo: a da casa (Perfil da casa) ou o ícone padrão */
+const logoDe=()=>(S&&S.casa&&S.casa.logo)||LOGO0;const pintaLogo=()=>{const u=logoDe();document.querySelectorAll('.llogo,.clogo').forEach(i=>{if(i.getAttribute('src')!==u)i.src=u;i.classList.toggle('custom',u!==LOGO0)})};pintaLogo();
 let q='';
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
 
@@ -477,13 +479,13 @@ const vencida=r=>{const l=last(r);return !l||addDays(l.data,S.casa.reav)<today()
 const grauChip=g=>g?`<span class="chip g${esc(g)}">Grau ${esc(g)}</span>`:`<span class="chip n">Grau a definir</span>`;
 
 function render(){
- $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;
+ $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;pintaLogo();
  document.body.classList.toggle('out',!S.user);
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
  const m=$('main');m.classList.toggle('anim',S.view!==render.last);render.last=S.view;
  const V={meds:viewMeds,agenda:viewAgenda,equipe:viewEquipe,quartos:viewQuartos,mais:viewMais,fam:viewFam};
  m.innerHTML=(S.view!=='inicio'?'<button class="voltar" data-a="go" data-to="inicio" aria-label="Voltar para o Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Início</button>':'')+(V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes());
- if(S.view==='casa'&&!podeEquipe()){m.querySelectorAll('[data-c],[data-cg],[data-cp]').forEach(x=>x.disabled=true);m.querySelector('.top p')?.insertAdjacentHTML('beforeend',' · só o responsável da casa muda este perfil')}
+ if(S.view==='casa'&&!podeEquipe()){m.querySelectorAll('[data-c],[data-cg],[data-cp],#cLogo').forEach(x=>x.disabled=true);m.querySelector('.top p')?.insertAdjacentHTML('beforeend',' · só o responsável da casa muda este perfil')}
  save();
 }
 
@@ -507,7 +509,7 @@ let BUSCA=false;/* a barra de busca do Início só aparece ao tocar em Buscador 
 function viewInicio(){
  const pend=S.res.filter(vencida).length;
  const T=[['busca','Buscador','Achar um residente','busca'],['pl','Planilhas','Avaliar e calcular o grau','pl',null,'--c:var(--sky);--ci:var(--skyi)'],['novo','Novo residente','Cadastro em 1 minuto','novo'],['pend','Avaliações pendentes','Sem avaliação ou vencidas','pl',pend,'--c:var(--rs);--ci:var(--ri)'],['res','Residentes',`${S.res.length} cadastrados`,'res'],['casa','Perfil da casa','Graus, prazos e módulos','casa',null,'--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','Como preencher','guia',null,'--c:var(--as);--ci:var(--ai)'],['rem','Remédios do dia',`${dosesHoje().filter(d=>!d.st).length} doses a dar hoje`,'meds',null,'--c:var(--gs)'],['cons','Agenda',`${proxCons().length} consultas marcadas`,'agenda',null,'--c:var(--sky);--ci:var(--skyi)'],['fam','Familiares',`${S.res.reduce((a,r)=>a+(r.cont||[]).length,0)} contatos`,'fam',null,'--c:var(--rs);--ci:var(--ri)'],['eq','Equipe',`${S.equipe.length} profissionais`,'equipe',null,'--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos',`${ocupados()} de ${S.quartos.reduce((a,q)=>a+ +q.leitos,0)} leitos ocupados`,'quartos',null,'--c:var(--as);--ci:var(--ai)']];
- return `<div class="hello"><img src="${LOGO}" alt=""><div><h1>${saud()}, ${esc(S.user)}</h1><p>${esc(S.casa.nome)}</p></div><button class="btn line" data-a="sair">Sair</button></div>
+ return `<div class="hello"><img src="${logoDe()}" alt=""><div><h1>${saud()}, ${esc(S.user)}</h1><p>${esc(S.casa.nome)}</p></div><button class="btn line" data-a="sair">Sair</button></div>
  <div class="bigsearch"${BUSCA?'':' hidden'}>${svg('busca')}<input type="search" id="homeBusca" placeholder="Buscar" aria-label="Buscar qualquer palavra ou código salvo"><div id="hRes"></div></div>
  ${(()=>{const A=alertas();if(!A.length)return '';const nb=A.filter(a=>a.sev==='bad').length,nw=A.length-nb;
   return `<button class="avb${nb?' bad':''}" data-a="avisos"><span class="avi">${svg('sino')}<em>${A.length}</em></span><span class="avt"><b>${A.length} ${A.length>1?'avisos':'aviso'} de hoje</b><small>${esc(A.slice(0,2).map(a=>a.t).join(' · '))}${A.length>2?' · …':''}</small></span><span class="avc">${nb?`<span class="chip bad">${nb} ${nb>1?'urgentes':'urgente'}</span>`:''}${nw?`<span class="chip warn">${nw} de atenção</span>`:''}<span class="avv">Ver todos ›</span></span></button>`})()}
@@ -934,6 +936,7 @@ function viewCasa(){
    <div><label for="cCap">Leitos</label><input type="text" id="cCap" value="${leitos()} leitos em ${S.quartos.length} quartos (ver Quartos)" disabled></div>
    <div><label for="cRt">Responsável técnico(a)</label><input type="text" id="cRt" data-c="rt" value="${esc(C.rt)}"></div>
   </div>
+  <div class="row" style="gap:14px;margin-top:14px;align-items:center"><img src="${logoDe()}" alt="Logo da casa" style="width:120px;height:auto;border-radius:16px;border:1px solid var(--hair)"><span><label for="cLogo" style="margin:0">Logo da casa</label><input type="file" id="cLogo" accept="image/*"><small class="meta" style="display:block">Aparece no menu e no Início. Abaixo dela fica "Desenvolvido por WePill".</small>${C.logo?'<button type="button" class="linkb" data-a="logoTira" style="margin:0">Voltar para o ícone padrão</button>':''}</span></div>
  </div>
  <div class="card">
   <h2>Módulos WePill da casa</h2>
@@ -1060,6 +1063,7 @@ $('main').addEventListener('click',e=>{
   else form('Dose não dada',[['motivo','Motivo','select',MOTIVOS,true],['obs','Observação','textarea']],{motivo:MOTIVOS[0]},v=>{S.dadas[t][k]={s:'pulada',motivo:v.motivo+(v.obs?': '+v.obs:''),por:S.user||'equipe',em:nowHM()};toast('Registrado')},{ok:'Registrar',note:`${d.h} · ${d.m.nome} · ${d.r.nome}`})}
  else if(a==='doseTodos'){const t=today();S.dadas[t]=S.dadas[t]||{};const ks=b.dataset.ks.split(',');ks.forEach(k=>RECENT.add(k));dosesHoje().filter(d=>ks.includes(d.k)&&!d.st).forEach(d=>{S.dadas[t][d.k]={s:'tomada',por:S.user||'equipe',em:nowHM()};const es=num(d.m.estoque);if(es!=null)d.m.estoque=Math.max(0,+(es-(num(d.m.qtd)||1)).toFixed(2))});const y=scrollY;render();scrollTo(0,y);toast(ks.length+' doses marcadas')}
  else if(a==='avisos')avisosVer();
+ else if(a==='logoTira'){delete S.casa.logo;render();toast('Logo removida')}
  else if(a==='mf'){S.mf=b.dataset.f;RECENT.clear();render()}
  else if(a==='qtVer')qtVer(S.quartos.find(x=>x.id===b.dataset.id));
  else if(a==='alGo'){if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
@@ -1103,6 +1107,7 @@ $('main').addEventListener('input',e=>{
 $('main').addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.cg){const g=t.dataset.cg;S.casa.graus=t.checked?[...new Set([...S.casa.graus,g])].sort():S.casa.graus.filter(x=>x!==g);save()}
+ if(t.id==='cLogo'&&t.files[0]){if(!podeEquipe())return;imgCanvas(URL.createObjectURL(t.files[0]),420).then(c=>{S.casa.logo=c.toDataURL('image/webp',.8);render();toast('Logo salva')}).catch(()=>toast('Não deu para ler a imagem'));return}
  if(t.dataset.cp){const p=t.dataset.cp;S.casa.padrao=t.checked?[...new Set([...S.casa.padrao,p])].sort():S.casa.padrao.filter(x=>x!==p);save()}
 });
 addEventListener('claude:export',e=>e.detail.setRows('#main',S.res.map(r=>{const l=last(r);return{Residente:r.nome,Idade:r.idade,Quarto:r.quarto,Grau:r.grau||'a definir',Planilhas:SHEETS.filter(s=>r.planilhas.includes(s.id)).map(s=>s.nome).join(', '),'Última avaliação':l?br(l.data):'—',Pontos:l?score(l.notas,l.planilhas).sum:''}})));
