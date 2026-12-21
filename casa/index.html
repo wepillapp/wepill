@@ -503,11 +503,12 @@ function buscaTudo(q){const v=fold(q).trim();if(!v)return '';const dig=v.replace
  S.quartos.forEach(q=>{if(hit('quarto '+q.num,q.tipo))add('Qto','Quarto '+q.num,`${q.leitos} leito(s) · ${q.tipo||''} · ${occ(q).map(r=>r.nome).join(', ')||'livre'}`,`data-a="go" data-to="quartos"`)});
  return o.length?o.slice(0,30).join('')+(o.length>30?`<p class="meta">Mostrando 30 de ${o.length}. Escreva mais para filtrar.</p>`:''):'<p class="meta">Nada encontrado com essa palavra.</p>'}
 function resRow(r){const l=last(r);return `<button class="res" data-a="sel" data-id="${r.id}" aria-current="false"><span class="av">${esc(ini(r.nome))}</span><span><b>${esc(r.nome)}</b><small>Quarto ${esc(r.quarto)} · ${esc(r.idade)} anos · ${l?'avaliado em '+br(l.data):'sem avaliação'}</small></span><span class="row" style="flex-direction:column;align-items:flex-end;gap:4px">${grauChip(r.grau)}${vencida(r)?'<span class="chip bad">Avaliar</span>':''}</span></button>`}
+let BUSCA=false;/* a barra de busca do Início só aparece ao tocar em Buscador */
 function viewInicio(){
  const pend=S.res.filter(vencida).length;
  const T=[['busca','Buscador','Achar um residente','busca'],['pl','Planilhas','Avaliar e calcular o grau','pl',null,'--c:var(--sky);--ci:var(--skyi)'],['novo','Novo residente','Cadastro em 1 minuto','novo'],['pend','Avaliações pendentes','Sem avaliação ou vencidas','pl',pend,'--c:var(--rs);--ci:var(--ri)'],['res','Residentes',`${S.res.length} cadastrados`,'res'],['casa','Perfil da casa','Graus, prazos e módulos','casa',null,'--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','Como preencher','guia',null,'--c:var(--as);--ci:var(--ai)'],['rem','Remédios do dia',`${dosesHoje().filter(d=>!d.st).length} doses a dar hoje`,'meds',null,'--c:var(--gs)'],['cons','Agenda',`${proxCons().length} consultas marcadas`,'agenda',null,'--c:var(--sky);--ci:var(--skyi)'],['fam','Familiares',`${S.res.reduce((a,r)=>a+(r.cont||[]).length,0)} contatos`,'fam',null,'--c:var(--rs);--ci:var(--ri)'],['eq','Equipe',`${S.equipe.length} profissionais`,'equipe',null,'--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos',`${ocupados()} de ${S.quartos.reduce((a,q)=>a+ +q.leitos,0)} leitos ocupados`,'quartos',null,'--c:var(--as);--ci:var(--ai)']];
  return `<div class="hello"><img src="${LOGO}" alt=""><div><h1>${saud()}, ${esc(S.user)}</h1><p>${esc(S.casa.nome)}</p></div><button class="btn line" data-a="sair">Sair</button></div>
- <div class="bigsearch">${svg('busca')}<input type="search" id="homeBusca" placeholder="Buscar" aria-label="Buscar qualquer palavra ou código salvo"><div id="hRes"></div></div>
+ <div class="bigsearch"${BUSCA?'':' hidden'}>${svg('busca')}<input type="search" id="homeBusca" placeholder="Buscar" aria-label="Buscar qualquer palavra ou código salvo"><div id="hRes"></div></div>
  ${(()=>{const A=alertas();if(!A.length)return '';const nb=A.filter(a=>a.sev==='bad').length,nw=A.length-nb;
   return `<button class="avb${nb?' bad':''}" data-a="avisos"><span class="avi">${svg('sino')}<em>${A.length}</em></span><span class="avt"><b>${A.length} ${A.length>1?'avisos':'aviso'} de hoje</b><small>${esc(A.slice(0,2).map(a=>a.t).join(' · '))}${A.length>2?' · …':''}</small></span><span class="avc">${nb?`<span class="chip bad">${nb} ${nb>1?'urgentes':'urgente'}</span>`:''}${nw?`<span class="chip warn">${nw} de atenção</span>`:''}<span class="avv">Ver todos ›</span></span></button>`})()}
  <div class="sec">Acesso rápido</div>
@@ -1043,7 +1044,7 @@ $('main').addEventListener('click',e=>{
  const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
  if(a==='buscaAbre'){S.sel=b.dataset.id;S.view='res';S.tab=b.dataset.t;render();scrollTo(0,0)}
  else if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
- else if(a==='go'){const t=b.dataset.to;if(t==='busca'){$('homeBusca').focus();return}if(t==='novo')return resForm(null);if(t==='sair'){sair();return}S.view=t;if(t==='res')S.sel=null;render();scrollTo(0,0)}
+ else if(a==='go'){const t=b.dataset.to;if(t==='busca'){BUSCA=!BUSCA;render();if(BUSCA)$('homeBusca').focus();return}if(t==='novo')return resForm(null);if(t==='sair'){sair();return}S.view=t;if(t==='res')S.sel=null;render();scrollTo(0,0)}
  else if(a==='plOpen'){S.sel=b.dataset.id;startAval(S.res.find(x=>x.id===S.sel))}
  else if(a==='sair')sair();
  else if(a==='voltar'){S.sel=null;render()}
