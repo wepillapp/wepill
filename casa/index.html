@@ -330,6 +330,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 .plg{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;font-size:16px}
 .plnv{display:flex!important;gap:6px;margin-top:4px;flex-wrap:wrap}.plnv i{font-style:normal;font-weight:700;font-size:12px;padding:1px 8px;border-radius:99px}
 .plnv .n3{background:var(--rs);color:var(--ri)}.plnv .n2{background:var(--as);color:var(--ai)}.plnv .n1{background:var(--gs);color:var(--gd)}
+.repo{background:linear-gradient(180deg,#FFF6D6,#FFFBEE);border:2px solid #E9A23B;border-radius:22px;padding:14px 16px;margin:0 0 14px;box-shadow:0 14px 30px -22px rgba(120,80,0,.6)}
+.repo h2{font:600 19px var(--fd);margin:0 0 10px;display:flex;gap:10px;align-items:center;color:var(--ai)}.repo h2 small{font:700 13px var(--fu);background:#E9A23B;color:#2b1c00;border-radius:99px;padding:2px 10px}
+.repo .al{background:#fff}.repo .al.bad{background:#FFE4EA}
 </style>
 </head>
 <body class="out">
@@ -601,8 +604,10 @@ const medsOf=r=>(r.meds||[]).map(normMed);
 const hrs=m=>normMed(m).horas.filter(h=>/^\d{2}:\d{2}$/.test(h)).sort();
 const diasTxt=m=>{const d=normMed(m).dias;const n=d.filter(Boolean).length;return n===7?'todos os dias':n===0?'nenhum dia':d.map((x,i)=>x?SEM[i]:'').filter(Boolean).join(', ')};
 const porDia=m=>(num(m.qtd)||1)*hrs(m).length*normMed(m).dias.filter(Boolean).length/7;
+/* reposição: avisa quando 75% da caixa já foi usada (sobra 25%). O WePill avisa com 80% usado: troque REPOR_USADO se quiser */
+const REPOR_USADO=.75;
 function estoqueInfo(m){const e=num(m.estoque),b=num(m.emb);if(e==null)return null;const pd=porDia(m),dias=pd?Math.floor(e/pd):null;
- const baixo=m.aviso80!==false&&(b?e<=b*.2:dias!=null&&dias<=5);return{e,b,dias,baixo,pct:b?Math.max(0,Math.min(100,e/b*100)):null}}
+ const baixo=m.aviso80!==false&&(b?e<=b*(1-REPOR_USADO):dias!=null&&dias<=5);return{e,b,dias,baixo,pct:b?Math.max(0,Math.min(100,e/b*100)):null}}
 const unid=(m,q)=>{const u=m.unid||'comprimidos';return +q===1?u.replace(/s$/,'').replace(/ões$/,'ão').replace(/^sachê$/,'sachê'):u};
 const qtdTxt=m=>`${String(num(m.qtd)??1).replace('.',',')} ${unid(m,num(m.qtd)??1)}`;
 const stOf=v=>v?typeof v==='string'?{s:'tomada',por:v}:v:null;
@@ -632,7 +637,7 @@ function alertas(){const A=[],D=dosesHoje();
  proxCons().forEach(({r,c})=>{const {t,out}=consAvisos(c);if(t<now-3*3600e3)return;const ativo=out.some(a=>+a.when<=now);if(!ativo)return;
   const q=c.data===today()?'hoje':c.data===addDays(today(),1)?'amanhã':br(c.data);
   A.push({sev:'warn',t:`Consulta ${q}, ${c.hora} · ${r.nome.split(' ')[0]}`,s:`${[c.esp,c.prof,c.local].filter(Boolean).join(' · ')}. Leve a guia, um documento e os exames.`,to:'agenda'})});
- S.res.forEach(r=>{medsOf(r).forEach(m=>{const e=estoqueInfo(m);if(e&&e.baixo)A.push({sev:'warn',t:`Repor ${m.nome}${m.dose?' '+m.dose:''} · ${r.nome.split(' ')[0]}`,s:`Restam ${String(e.e).replace('.',',')} ${unid(m,e.e)}${e.dias!=null?`, dá para uns ${e.dias} ${e.dias===1?'dia':'dias'}`:''}.`,rid:r.id});
+ S.res.forEach(r=>{medsOf(r).forEach(m=>{const e=estoqueInfo(m);if(e&&e.baixo&&e.e<=0)A.push({sev:'bad',t:`Em falta: ${m.nome}${m.dose?' '+m.dose:''} · ${r.nome.split(' ')[0]}`,s:`Acabou. Compre agora. Dose de ${r.nome.split(' ')[0]} fica sem remédio.`,rid:r.id});else if(e&&e.baixo)A.push({sev:'warn',t:`Repor ${m.nome}${m.dose?' '+m.dose:''} · ${r.nome.split(' ')[0]}`,s:`Restam ${String(e.e).replace('.',',')} ${unid(m,e.e)}${e.dias!=null?`, dá para uns ${e.dias} ${e.dias===1?'dia':'dias'}`:''}. Hora de comprar.`,rid:r.id});
    const al=alergiaHit(r,m);if(al)A.push({sev:'bad',t:`Alergia: ${m.nome} · ${r.nome.split(' ')[0]}`,s:`A ficha diz alergia a ${tc(al)}. Confira a receita antes de dar.`,rid:r.id})});
   interRes(r).filter(x=>x.sev!=='leve').slice(0,2).forEach(x=>A.push({sev:x.sev==='grave'?'bad':'warn',t:`${x.t} · ${r.nome.split(' ')[0]}`,s:`${x.a.nome} com ${x.b.nome}. ${x.o}`,rid:r.id}))});
  return A}
@@ -775,7 +780,7 @@ function tabCons(r){return `<div class="card"><div class="row" style="justify-co
  <div class="rows" style="margin-top:12px">${(r.cons||[]).slice().sort((a,b)=>(a.data+a.hora)<(b.data+b.hora)?-1:1).map(c=>`<button class="it" data-a="consEdit" data-rid="${r.id}" data-id="${c.id}">${consRow(c)}</button>`).join('')||'<p class="meta">Nenhuma consulta marcada.</p>'}<button class="it addrow" data-a="consNova"><span class="plus">+</span><b>Adicionar nova consulta</b></button></div></div>`}
 const RECENT=new Set();/* doses marcadas agora continuam na lista para dar Desfazer */
 function viewMeds(){
- const D=dosesHoje(),A=alertas().filter(a=>!a.to&&/Repor|Alergia/.test(a.t));
+ const D=dosesHoje(),AL=alertas(),RP=AL.filter(a=>!a.to&&/^(Repor|Em falta)/.test(a.t)),A=AL.filter(a=>!a.to&&/Alergia/.test(a.t));
  const isDar=d=>!d.st&&['atrasada','esquecida','agora'].includes(d.estado),isProx=d=>!d.st&&d.estado==='depois',isFeita=d=>!!d.st;
  const F={dar:['Para dar agora',isDar],prox:['Próximas',isProx],feitas:['Registradas',isFeita],todas:['Todas',()=>true]};
  if(!F[S.mf])S.mf=D.some(isDar)?'dar':D.some(isProx)?'prox':'todas';
@@ -787,6 +792,7 @@ function viewMeds(){
    return `<div class="dres"><div class="dwho"><button class="rname" data-a="sel" data-id="${r.id}">${esc(r.nome)}</button><small>Quarto ${esc(r.quarto)} · Grau ${esc(r.grau||'?')}</small>${r.alerg?`<small class="alg">Alergia: ${esc(r.alerg)}</small>`:''}${pend.length>1?`<button class="linkb" style="margin:2px 0 0;min-height:32px;padding:0" data-a="doseTodos" data-ks="${esc(pend.map(d=>d.k).join(','))}">✓ Tomou os ${pend.length}</button>`:''}</div><div class="dmeds">${G.map(med).join('')}</div></div>`}).join('')}</div></section>`};
  return `<div class="top"><div><h1>Remédios do dia</h1><p>${dia(today())} · ${D.filter(d=>d.st&&d.st.s==='tomada').length} de ${D.length} doses dadas</p></div><button class="btn" data-a="medNovoG">+ Novo remédio</button></div>
  <div class="mfil" role="tablist">${Object.entries(F).map(([k,[n,fn]])=>{const c=D.filter(fn).length,bad=k==='dar'&&D.some(d=>!d.st&&(d.estado==='atrasada'||d.estado==='esquecida'));return `<button role="tab" data-a="mf" data-f="${k}" aria-selected="${S.mf===k}"${bad?' class="bad"':''}>${n}<b>${c}</b></button>`}).join('')}</div>
+ ${RP.length?`<section class="repo"><h2>Repor ou comprar <small>${RP.length} ${RP.length>1?'remédios':'remédio'}</small></h2>${alertBox(RP,20)}</section>`:''}
  ${A.length?`<details class="mav"><summary>⚠ ${A.length} ${A.length>1?'avisos':'aviso'} de estoque, alergia ou combinação</summary>${alertBox(A,20)}</details>`:''}
  ${D.length?(L.length?H.map(bloco).join(''):`<div class="card"><p class="meta">${S.mf==='dar'?'Nada para dar agora. Tudo em dia.':'Nada nesta lista.'}</p></div>`):'<div class="card"><p class="meta">Nenhum remédio para hoje. Cadastre na ficha de cada residente ou em Novo remédio.</p></div>'}
  <p class="note">Doses com mais de 10 minutos sem marcar ficam como atrasadas, como no app WePill.${DEMO?' Ligado ao WePill, cada horário vira alarme no celular da equipe e o "Tomei" avisa a família.':' Cada "Tomei" fica gravado com o nome de quem deu e a hora.'}</p>`;
