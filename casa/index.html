@@ -314,6 +314,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 .nivh b{font:600 24px var(--fd)}.n3 .nivh b{color:var(--ri)}.n2 .nivh b{color:var(--ai)}.n1 .nivh b{color:var(--gd)}
 .nivb ul{list-style:none;margin:12px 0 0;padding:0 16px;display:grid;gap:6px;font-size:16px}
 @media (max-width:760px){.niv{grid-template-columns:minmax(0,1fr)}}
+.avb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;margin:18px 0 4px;padding:14px 18px;border-radius:22px;background:#fff;border:1px solid var(--hair);box-shadow:0 12px 30px -22px rgba(10,30,24,.5);cursor:pointer}
+.avb.bad{border-color:#F3C3CD;box-shadow:0 0 0 3px rgba(255,221,228,.7),0 12px 30px -22px rgba(10,30,24,.5)}
+.avi{position:relative;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--as);color:var(--ai)}.avb.bad .avi{background:var(--rs);color:var(--ri)}
+.avi svg{width:24px;height:24px}.avi em{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--r);color:#fff;font:700 12px/22px var(--fu);font-style:normal;text-align:center}
+.avt{min-width:0}.avt b{display:block;font:600 19px var(--fd)}.avt small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.avv{font-weight:700;color:var(--gd);margin-left:6px;white-space:nowrap}
+.avl{display:grid;gap:6px}
+.avr{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--hair);cursor:pointer}
+.avr i{width:10px;height:10px;border-radius:50%;background:var(--skyi)}.avr.bad i{background:var(--r)}.avr.warn i{background:var(--a)}
+.avr b{display:block;font-size:16px}.avr small{display:block;color:var(--mut);font-size:14px}.avr .avg{color:var(--mut);font-size:20px}
+.avr:hover{border-color:var(--g2)}
+#adlg{background:#F6F8F7}
+@media (max-width:760px){.avb{grid-template-columns:auto minmax(0,1fr)}.avc{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body class="out">
@@ -367,6 +380,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 <dialog id="mdlg" class="big"><form id="mdForm" method="dialog"><div id="mdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="mdDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="mdX">Cancelar</button><button class="btn" id="mdOk">Salvar remédio</button></span></div></form></dialog>
 <dialog id="cdlg" class="big"><form id="cdForm" method="dialog"><div id="cdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="cdDel" hidden style="color:var(--ri)">Apagar consulta</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="cdX">Cancelar</button><button class="btn" id="cdOk">Salvar e programar o aviso</button></span></div></form></dialog>
 <dialog id="qdlg" class="big"><form method="dialog" id="qForm"><div id="qBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="qEdit">Editar quarto</button><button type="button" class="btn" id="qX" style="margin-left:auto">Fechar</button></div></form></dialog>
+<dialog id="adlg" class="big"><form method="dialog" style="padding:22px"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="aT" style="font-size:22px;font-weight:600;margin:0"></h2><button class="btn line sm" id="aX" type="button">Fechar</button></div><div id="aBody"></div></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="nuvem.js"></script>
 <script src="wepill-base.js"></script>
@@ -470,7 +484,7 @@ function render(){
  save();
 }
 
-const IC={busca:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',pl:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',novo:'<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M18 14v6M15 17h6"/>',pend:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',res:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/>',casa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',guia:'<path d="M4 4h11l5 5v11H4z"/><path d="M8 12h8M8 16h6"/>',rem:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 8.5l5 7"/>',cons:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',fam:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',eq:'<circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M12 14v4M10 16h4"/>',qt:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/>',scan:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const IC={sino:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',pl:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',novo:'<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M18 14v6M15 17h6"/>',pend:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',res:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-5-5"/>',casa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/>',guia:'<path d="M4 4h11l5 5v11H4z"/><path d="M8 12h8M8 16h6"/>',rem:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.5 8.5l5 7"/>',cons:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',fam:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',eq:'<circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M12 14v4M10 16h4"/>',qt:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M3 21v-3M21 21v-3M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/>',scan:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const saud=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 /* busca geral: qualquer palavra ou código salvo (nome, quarto, CPF, remédio, código de barras, consulta, familiar, equipe) */
@@ -491,7 +505,8 @@ function viewInicio(){
  const T=[['busca','Buscador','Achar um residente','busca'],['pl','Planilhas','Avaliar e calcular o grau','pl',null,'--c:var(--sky);--ci:var(--skyi)'],['novo','Novo residente','Cadastro em 1 minuto','novo'],['pend','Avaliações pendentes','Sem avaliação ou vencidas','pl',pend,'--c:var(--rs);--ci:var(--ri)'],['res','Residentes',`${S.res.length} cadastrados`,'res'],['casa','Perfil da casa','Graus, prazos e módulos','casa',null,'--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','Como preencher','guia',null,'--c:var(--as);--ci:var(--ai)'],['rem','Remédios do dia',`${dosesHoje().filter(d=>!d.st).length} doses a dar hoje`,'meds',null,'--c:var(--gs)'],['cons','Agenda',`${proxCons().length} consultas marcadas`,'agenda',null,'--c:var(--sky);--ci:var(--skyi)'],['fam','Familiares',`${S.res.reduce((a,r)=>a+(r.cont||[]).length,0)} contatos`,'fam',null,'--c:var(--rs);--ci:var(--ri)'],['eq','Equipe',`${S.equipe.length} profissionais`,'equipe',null,'--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos',`${ocupados()} de ${S.quartos.reduce((a,q)=>a+ +q.leitos,0)} leitos ocupados`,'quartos',null,'--c:var(--as);--ci:var(--ai)']];
  return `<div class="hello"><img src="${LOGO}" alt=""><div><h1>${saud()}, ${esc(S.user)}</h1><p>${esc(S.casa.nome)}</p></div><button class="btn line" data-a="sair">Sair</button></div>
  <div class="bigsearch">${svg('busca')}<input type="search" id="homeBusca" placeholder="Buscar" aria-label="Buscar qualquer palavra ou código salvo"><div id="hRes"></div></div>
- ${(()=>{const A=alertas();return A.length?`<div class="sec">Avisos de hoje (${A.length})</div>${alertBox(A,5)}`:''})()}
+ ${(()=>{const A=alertas();if(!A.length)return '';const nb=A.filter(a=>a.sev==='bad').length,nw=A.length-nb;
+  return `<button class="avb${nb?' bad':''}" data-a="avisos"><span class="avi">${svg('sino')}<em>${A.length}</em></span><span class="avt"><b>${A.length} ${A.length>1?'avisos':'aviso'} de hoje</b><small>${esc(A.slice(0,2).map(a=>a.t).join(' · '))}${A.length>2?' · …':''}</small></span><span class="avc">${nb?`<span class="chip bad">${nb} ${nb>1?'urgentes':'urgente'}</span>`:''}${nw?`<span class="chip warn">${nw} de atenção</span>`:''}<span class="avv">Ver todos ›</span></span></button>`})()}
  <div class="sec">Acesso rápido</div>
  <div class="tiles">${T.map((t,i)=>`<button class="tile ${t[3]==='soon'?'soon':''}" data-a="go" data-to="${t[3]}" style="animation-delay:${i*30}ms;${t[5]||''}"><span class="row" style="width:100%"><span class="ic">${svg(t[0])}</span>${t[4]?`<span class="cnt">${t[4]}</span>`:''}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small>${t[3]==='soon'?'<span class="chip n">Ligar ao app</span>':''}</button>`).join('')}</div>`;
 }
@@ -797,6 +812,11 @@ function qtVer(q){const o=occ(q),t=today(),D=dosesHoje();
  QV=q;$('qBody').innerHTML=`<h2 style="font-size:24px;font-weight:600;margin:0">Quarto ${esc(q.num)}</h2><p class="meta" style="margin:4px 0 0">${esc(q.tipo)} · ${o.length} de ${esc(q.leitos)} ${+q.leitos>1?'leitos ocupados':'leito ocupado'}</p>${o.map(info).join('')||'<p class="note">Quarto livre.</p>'}`;
  $('qdlg').showModal()}
 let QV=null;
+function avisosVer(){const A=alertas(),G=[['bad','Urgente'],['warn','Atenção'],['','Informação']];
+ $('aT').textContent=`Avisos de hoje (${A.length})`;
+ $('aBody').innerHTML=G.map(([k,n])=>{const L=A.filter(a=>(a.sev||'')===k);return L.length?`<div class="sec">${n} · ${L.length}</div><div class="avl">${L.map((a,i)=>`<button type="button" class="avr ${k}" data-i="${A.indexOf(a)}"><i></i><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><span class="avg">›</span></button>`).join('')}</div>`:''}).join('')||'<p class="meta">Nenhum aviso.</p>';
+ AV=A;$('adlg').showModal()}
+let AV=[];
 function viewMais(){
  const T=[['rem','Remédios do dia','meds','--c:var(--gs)'],['eq','Equipe','equipe','--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos','quartos','--c:var(--as);--ci:var(--ai)'],['fam','Familiares','fam','--c:var(--rs);--ci:var(--ri)'],['casa','Perfil da casa','casa','--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','guia','--c:var(--as);--ci:var(--ai)'],['out','Sair','sair','--c:var(--rs);--ci:var(--ri)']];
  return `<div class="top"><div><h1>Mais</h1><p>${esc(S.casa.nome)}</p></div></div><div class="tiles">${T.map(t=>`<button class="tile" data-a="go" data-to="${t[2]}" style="${t[3]}"><span class="ic">${svg(t[0])}</span><b>${esc(t[1])}</b></button>`).join('')}</div>`;
@@ -962,6 +982,8 @@ $('cdForm').addEventListener('submit',e=>{e.preventDefault();cdSave()});
 $('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(data|hora|d1|h2)/.test(t.id)){cdRead();cdDraw()}});
 document.querySelector('nav .sair').addEventListener('click',()=>sair());
 $('qX').addEventListener('click',()=>$('qdlg').close());
+$('aX').addEventListener('click',()=>$('adlg').close());
+$('aBody').addEventListener('click',e=>{const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
 $('qEdit').addEventListener('click',()=>{$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 async function sair(){if(DEMO){S.user='';S.view='inicio';S.draft=null;render();return}
@@ -1032,6 +1054,7 @@ $('main').addEventListener('click',e=>{
   else if(a==='doseUndo'){const raw=S.dadas[t][k],st=stOf(raw);delete S.dadas[t][k];if(st&&st.s==='tomada'&&es!=null&&typeof raw!=='string')d.m.estoque=+(es+q).toFixed(2);keep()}
   else form('Dose não dada',[['motivo','Motivo','select',MOTIVOS,true],['obs','Observação','textarea']],{motivo:MOTIVOS[0]},v=>{S.dadas[t][k]={s:'pulada',motivo:v.motivo+(v.obs?': '+v.obs:''),por:S.user||'equipe',em:nowHM()};toast('Registrado')},{ok:'Registrar',note:`${d.h} · ${d.m.nome} · ${d.r.nome}`})}
  else if(a==='doseTodos'){const t=today();S.dadas[t]=S.dadas[t]||{};const ks=b.dataset.ks.split(',');ks.forEach(k=>RECENT.add(k));dosesHoje().filter(d=>ks.includes(d.k)&&!d.st).forEach(d=>{S.dadas[t][d.k]={s:'tomada',por:S.user||'equipe',em:nowHM()};const es=num(d.m.estoque);if(es!=null)d.m.estoque=Math.max(0,+(es-(num(d.m.qtd)||1)).toFixed(2))});const y=scrollY;render();scrollTo(0,y);toast(ks.length+' doses marcadas')}
+ else if(a==='avisos')avisosVer();
  else if(a==='mf'){S.mf=b.dataset.f;RECENT.clear();render()}
  else if(a==='qtVer')qtVer(S.quartos.find(x=>x.id===b.dataset.id));
  else if(a==='alGo'){if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
