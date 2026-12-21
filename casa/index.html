@@ -478,13 +478,25 @@ const last=r=>r.avals[r.avals.length-1];
 const vencida=r=>{const l=last(r);return !l||addDays(l.data,S.casa.reav)<today()};
 const grauChip=g=>g?`<span class="chip g${esc(g)}">Grau ${esc(g)}</span>`:`<span class="chip n">Grau a definir</span>`;
 
+const HIST=[];let NAVC=null,VOLTANDO=false;
+const TELAS={inicio:'Início',res:'Residentes',pl:'Planilhas',meds:'Remédios do dia',agenda:'Agenda',equipe:'Equipe',quartos:'Quartos',casa:'Perfil da casa',guia:'Orientações',mais:'Mais',fam:'Familiares',aval:'Planilhas'};
+function nomeTela(t){if((t.view==='res'||t.view==='aval')&&t.sel){const r=S.res.find(x=>x.id===t.sel);if(r)return (t.view==='aval'?'Planilhas de ':'')+r.nome.split(' ')[0]}return TELAS[t.view]||'Voltar'}
+function voltarTela(){const t=HIST.pop();if(!t)return;if(S.view==='aval')S.draft=null;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(t.view==='aval'&&!S.draft){const r=S.res.find(x=>x.id===t.sel);if(r){VOLTANDO=true;S.sel=r.id;startAval(r);return}t.view='res'}
+ S.view=t.view;S.sel=t.sel;if(t.view==='res'&&t.sel)S.tab=S.tab||'resumo';VOLTANDO=true;render();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(HIST.length)voltarTela()});
 function render(){
  $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;pintaLogo();
  document.body.classList.toggle('out',!S.user);
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
  const m=$('main');m.classList.toggle('anim',S.view!==render.last);render.last=S.view;
  const V={meds:viewMeds,agenda:viewAgenda,equipe:viewEquipe,quartos:viewQuartos,mais:viewMais,fam:viewFam};
- m.innerHTML=(S.view!=='inicio'?'<button class="voltar" data-a="go" data-to="inicio" aria-label="Voltar para o Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Início</button>':'')+(V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes());
+ /* regra: toda tela tem Voltar, que volta para a tela anterior, uma de cada vez (como o voltar do celular) */
+ const cur={view:S.view,sel:S.view==='res'||S.view==='aval'?S.sel:null};
+ if(S.user&&!VOLTANDO&&NAVC&&(NAVC.view!==cur.view||NAVC.sel!==cur.sel)){HIST.push(NAVC);try{history.pushState({casa:HIST.length},'')}catch(e){}}
+ VOLTANDO=false;NAVC=S.user?cur:null;if(!S.user)HIST.length=0;
+ const prev=HIST[HIST.length-1];
+ m.innerHTML=(prev?`<button class="voltar" data-a="voltarTela" aria-label="Voltar para ${esc(nomeTela(prev))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${esc(nomeTela(prev))}</button>`:'')+(V[S.view]?V[S.view]():S.view==='casa'?viewCasa():S.view==='guia'?viewGuia():S.view==='aval'?viewAval():S.view==='inicio'?viewInicio():S.view==='pl'?viewPl():viewRes());
  if(S.view==='casa'&&!podeEquipe()){m.querySelectorAll('[data-c],[data-cg],[data-cp],#cLogo').forEach(x=>x.disabled=true);m.querySelector('.top p')?.insertAdjacentHTML('beforeend',' · só o responsável da casa muda este perfil')}
  save();
 }
@@ -864,7 +876,7 @@ function detail(r){
  const l=last(r);
  const sc=l&&score(l.notas,l.planilhas),ix=sc&&indice(sc);
  const color=v=>v===1?'var(--g)':v===2?'var(--a)':'var(--r)';
- return `<button class="btn line back" data-a="voltar" style="margin-bottom:12px">← Residentes</button>
+ return `
  <div class="card">
   <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${grauChip(r.grau)}</div>
   ${r.alerg?`<p class="note" style="background:var(--rs);color:var(--ri)"><b>Alergia:</b> ${esc(r.alerg)}</p>`:''}
@@ -896,7 +908,7 @@ function viewAval(){
  const D=S.draft,r=S.res.find(x=>x.id===D.rid);
  if(!r){S.view='res';return viewRes()}
  const sc=score(D.notas,D.planilhas),ix=indice(sc);
- return `<button class="btn line" data-a="cancelAval" style="margin-bottom:14px">← Voltar à ficha</button>
+ return `
  <div class="top"><div><h1>Planilhas de ${esc(r.nome.split(' ')[0])}</h1><p>${D.base?`Respostas da última avaliação (${br(D.base)}) já marcadas. Mude só o que mudou e salve.`:'Responda as perguntas: o grau aparece calculado no final.'}</p></div></div>
  <div class="steps" style="margin-bottom:16px"><span class="done">1. Cadastro ✓</span><span class="${sc.n<sc.tot||!sc.tot?'now':'done'}">2. Preencher as planilhas${sc.tot&&sc.n===sc.tot?' ✓':` (${sc.n}/${sc.tot})`}</span><span class="${sc.tot&&sc.n===sc.tot?'now':''}">3. Grau calculado</span></div>
  <div class="card">
@@ -1051,6 +1063,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='plOpen'){S.sel=b.dataset.id;startAval(S.res.find(x=>x.id===S.sel))}
  else if(a==='sair')sair();
  else if(a==='voltar'){S.sel=null;render()}
+ else if(a==='voltarTela'){try{history.back()}catch(e){voltarTela()}}
  else if(a==='novo')resForm(null);
  else if(a==='editar')resForm(r);
  else if(a==='tab'){S.tab=b.dataset.t;render()}
