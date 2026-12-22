@@ -78,7 +78,7 @@ main{padding:24px clamp(16px,3vw,36px) 110px;width:100%;min-width:0}
 .bar em{font-style:normal;font-weight:600;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 .hist{display:grid;gap:8px}
 .hist div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--hair);padding-top:8px;font-size:15px}
-.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .sheet{border-radius:20px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px;transition:transform .2s var(--ease),background-color .3s}
 .sheet[aria-pressed=true]{border-color:var(--g2);background:rgba(214,245,236,.85)}
 .sheet b{font-size:16px}.sheet small{color:var(--mut);font-size:14px}
@@ -208,6 +208,8 @@ dialog{max-height:92vh;overflow:auto}
 }
 @media (max-width:600px){
  .sheets,.grau,.mods{grid-template-columns:minmax(0,1fr)}
+ .sum{position:static;margin-top:14px}
+ .sheet{min-height:0;padding:12px 14px;align-self:start}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tile{min-height:112px;padding:14px}
  .hello img{width:52px}
