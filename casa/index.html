@@ -382,7 +382,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
 </div>
 
 
-<dialog id="gdlg"><form id="gForm" method="dialog"><h2 id="gT" style="font-size:22px;font-weight:600"></h2><div id="gBody"></div><p class="note" id="gNote" hidden></p><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="gDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="gX">Cancelar</button><button class="btn" id="gOk">Salvar</button></span></div></form></dialog>
+<dialog id="gdlg"><form id="gForm" method="dialog"><button type="button" class="voltar" id="gTop" aria-label="Voltar" style="margin:0 0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button><h2 id="gT" style="font-size:22px;font-weight:600"></h2><div id="gBody"></div><p class="note" id="gNote" hidden></p><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="gDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="gX">Cancelar</button><button class="btn" id="gOk">Salvar</button></span></div></form></dialog>
 <dialog id="mdlg" class="big"><form id="mdForm" method="dialog"><div id="mdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="mdDel" hidden style="color:var(--ri)">Excluir</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="mdX">Cancelar</button><button class="btn" id="mdOk">Salvar remédio</button></span></div></form></dialog>
 <dialog id="cdlg" class="big"><form id="cdForm" method="dialog"><div id="cdBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="cdDel" hidden style="color:var(--ri)">Apagar consulta</button><span class="row" style="margin-left:auto"><button type="button" class="btn line" id="cdX">Cancelar</button><button class="btn" id="cdOk">Salvar e programar o aviso</button></span></div></form></dialog>
 <dialog id="qdlg" class="big"><form method="dialog" id="qForm"><div id="qBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn line" id="qEdit">Editar quarto</button><button type="button" class="btn" id="qX" style="margin-left:auto">Fechar</button></div></form></dialog>
@@ -558,6 +558,7 @@ function form(title,fields,vals,onSave,o={}){
  $('gdlg').showModal();
 }
 $('gX').addEventListener('click',()=>$('gdlg').close());
+$('gTop').addEventListener('click',()=>$('gdlg').close());
 $('gDel').addEventListener('click',()=>{$('gdlg').close();gDelCb&&gDelCb();render();toast('Excluído')});
 $('gForm').addEventListener('submit',e=>{e.preventDefault();const v={};$('gBody').querySelectorAll('[id^=g_]').forEach(el=>v[el.id.slice(2)]=el.type==='checkbox'?el.checked:el.value.trim());
  const r=gCb?gCb(v):undefined;if(r===false)return;$('gdlg').close();if(r!=='keep')render()});
@@ -955,15 +956,6 @@ function viewCasa(){
    <div><label for="cRt">Responsável técnico(a)</label><input type="text" id="cRt" data-c="rt" value="${esc(C.rt)}"></div>
   </div>
   <div class="row" style="gap:14px;margin-top:14px;align-items:center"><img src="${logoDe()}" alt="Logo da casa" style="width:120px;height:auto;border-radius:16px;border:1px solid var(--hair)"><span><label for="cLogo" style="margin:0">Logo da casa</label><input type="file" id="cLogo" accept="image/*"><small class="meta" style="display:block">Aparece no menu e no Início. Abaixo dela fica "Desenvolvido por WePill".</small>${C.logo?'<button type="button" class="linkb" data-a="logoTira" style="margin:0">Voltar para o ícone padrão</button>':''}</span></div>
- </div>
- <div class="card">
-  <h2>Módulos WePill da casa</h2>
-  <p class="meta" style="margin-top:-4px">A avaliação é um módulo. Ligado ao app, cada residente leva junto os outros módulos do WePill.</p>
-  <div class="mods">
-   <div class="mod"><b>Avaliação de cuidados</b>Planilhas e grau de cada residente.<br><span class="chip">Neste protótipo</span></div>
-   <div class="mod"><b>Remédios e alarmes</b>Cadastro por residente e "Tomei" do dia. O alarme com app fechado vem do WePill.<br><span class="chip">Cadastro neste protótipo</span></div>
-   <div class="mod"><b>Consultas e família</b>Agenda e contatos ligados ao residente. O aviso por push vem do WePill.<br><span class="chip">Cadastro neste protótipo</span></div>
-  </div>
  </div>
  <div class="card">
   <h2>Graus que a casa atende</h2>
