@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WePill Casa · casas cadastradas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAF4EF">
+<link rel="icon" href="../app/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#EEF4F1;--card:#fff;--ink:#1E2335;--mut:#565C75;--line:rgba(40,48,80,.14);--g:#17775C;--gs:#DDF3EB;--as:#FFF3C9;--ai:#6F570F;--ri:#B23350;--fd:"Sora",system-ui,sans-serif;--fu:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fu)}
+h1,h2{font-family:var(--fd);letter-spacing:-.02em;line-height:1.2;margin:0;font-weight:600}h1{font-size:26px}h2{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid #5FD3B6;outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.top>div{flex:1 1 260px}.meta{color:var(--mut);font-size:14px;margin:4px 0 0}
+.btn{border:0;border-radius:14px;padding:11px 18px;min-height:44px;font-weight:700;background:var(--g);color:#fff;cursor:pointer}.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.6}
+.linkb{background:none;border:0;color:var(--g);font-weight:700;min-height:44px;cursor:pointer}
+.casa{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:8px 18px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px;cursor:pointer}
+.casa:hover{border-color:var(--g)}.casa b{display:block;overflow-wrap:anywhere}.casa small{color:var(--mut);display:block;font-size:14px;overflow-wrap:anywhere}
+.chip{justify-self:end;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--gs);color:var(--g);white-space:nowrap}.chip.w{background:var(--as);color:var(--ai)}.chip.x{background:#ECECF1;color:var(--mut)}
+.passou{color:var(--ai)!important;font-weight:700}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+textarea{resize:vertical}.ck{display:flex;gap:10px;align-items:center}.ck input{width:20px;height:20px;accent-color:var(--g)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}
+.login{max-width:400px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}.login .btn{width:100%;margin-top:16px}
+dialog{border:0;border-radius:22px;padding:24px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink)}dialog::backdrop{background:rgba(20,30,40,.45)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}.acts .esq{margin-right:auto;color:var(--ri)}
+.msg{min-height:1.5em;color:var(--ri);font-weight:600;margin:12px 0 0}.vazio{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mut)}
+@media(max-width:640px){.casa{grid-template-columns:minmax(0,1fr) auto}.casa .uso{grid-column:1/-1;grid-row:2}.two{grid-template-columns:1fr}.top .btn{width:100%}}
+</style>
+</head>
+<body>
+<main>
+ <form class="login" id="login" novalidate hidden>
+  <h1>WePill Casa</h1><p class="meta">Área do WePill para abrir e acompanhar casas</p>
+  <div id="p1"><label for="em">Seu e-mail</label><input type="email" id="em" autocomplete="email"><button class="btn" id="bCod">Receber código no e-mail</button></div>
+  <div id="p2" hidden><label for="cod">Código que chegou no e-mail</label><input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><button class="btn" id="bEnt">Entrar</button><button type="button" class="linkb" id="bVolta">Trocar e-mail</button></div>
+  <p class="msg" id="lmsg" role="status"></p>
+ </form>
+ <section id="painel" hidden>
+  <div class="top"><div><h1>Casas</h1><p class="meta" id="resumo"></p></div><button class="btn" id="bNova">+ Abrir casa</button><button class="btn line" id="bSair">Sair</button></div>
+  <div id="lista"></div>
+ </section>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><form id="f" novalidate>
+ <h2 id="dT"></h2><p class="meta" id="dS"></p>
+ <div class="two">
+  <div class="full"><label for="nome">Nome da casa</label><input id="nome" maxlength="120"></div>
+  <div><label for="cnpj">CNPJ</label><input id="cnpj" maxlength="20" placeholder="00.000.000/0000-00" autocapitalize="characters"></div>
+  <div id="cxCid"><label for="cidade">Cidade</label><input id="cidade" maxlength="80"></div>
+  <label class="ck full"><input type="checkbox" id="teste"> Casa de teste (pode ficar sem CNPJ)</label>
+  <div><label for="responsavel">Nome do responsável</label><input id="responsavel" maxlength="80"></div>
+  <div><label for="email">E-mail do responsável</label><input type="email" id="email"></div>
+  <div><label for="fone">WhatsApp do responsável</label><input type="tel" id="fone"></div>
+  <div><label for="capacidade">Residentes contratados</label><input type="number" id="capacidade" min="1" max="1000" inputmode="numeric"></div>
+  <div class="full"><label for="obs">Anotações do contrato (só o WePill vê)</label><textarea id="obs" rows="2"></textarea></div>
+ </div>
+ <p class="msg" id="fmsg" role="status"></p>
+ <div class="acts"><button type="button" class="btn line esq" id="bEnc"></button><button type="button" class="btn line" id="bFecha">Cancelar</button><button type="button" class="btn line" id="bMsg">Mensagem de acesso</button><button class="btn" id="bSalva"></button></div>
+</form></dialog>
+<dialog id="dm" aria-labelledby="mT"><h2 id="mT">Mensagem para o responsável</h2><p class="meta">Envie pelo WhatsApp ou copie. Ele entra com o próprio e-mail.</p>
+ <label for="mTx">Mensagem</label><textarea id="mTx" rows="9" readonly></textarea>
+ <div class="acts"><button type="button" class="btn line" id="mF">Fechar</button><button type="button" class="btn line" id="mC">Copiar</button><button type="button" class="btn" id="mW">Abrir no WhatsApp</button></div></dialog>
+<script src="nuvem.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIT={aguardando:['Aguardando 1º acesso','w'],ativa:['Ativa',''],encerrada:['Encerrada','x']};
+let L=[],A=null,EMAIL='',confirma=0;
+const fc=c=>c?c.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/,'$1.$2.$3/$4-$5'):'';
+const erro=e=>{const m=String(e&&e.message||e||'');return /expired|invalid.*token|token/i.test(m)?'Código errado ou vencido. Confira ou peça outro.':/rate|seconds/i.test(m)?'Espere um minuto e tente de novo.':/fetch|network|load failed/i.test(m)?'Sem internet. Tente de novo.':m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Não deu certo. Tente de novo.'};
+async function faz(b,msg,fn){if(b.disabled)return;b.disabled=true;$(msg).textContent='';try{await fn()}catch(e){$(msg).textContent=erro(e)}finally{b.disabled=false}}
+function entrada(m){$('painel').hidden=true;$('login').hidden=false;$('p1').hidden=false;$('p2').hidden=true;$('lmsg').textContent=m||''}
+async function abre(){
+ try{L=await Nuvem.wepill.casas()||[]}catch(e){if(/só do WePill|permission/i.test(e.message||'')){await Nuvem.sair();return entrada('Este e-mail não é do WePill.')}throw e}
+ $('login').hidden=true;$('painel').hidden=false;
+ const at=L.filter(c=>c.situacao==='ativa').length,ag=L.filter(c=>c.situacao==='aguardando').length;
+ $('resumo').textContent=`${at} ${at===1?'ativa':'ativas'} · ${ag} aguardando o primeiro acesso`;
+ $('lista').innerHTML=L.map(c=>{const p=c.residentes>c.capacidade;return `<button type="button" class="casa" data-id="${esc(c.id)}"><span><b>${esc(c.nome)}</b><small>${[c.cidade,c.cnpj?fc(c.cnpj):'',c.teste?'casa de teste':''].filter(Boolean).map(esc).join(' · ')}</small></span><span class="uso"><small class="${p?'passou':''}">${c.residentes} de ${c.capacidade} residentes${p?' · passou do plano':''}</small><small>${c.equipe} na equipe · código ${esc(c.codigo)}</small></span><span class="chip ${SIT[c.situacao][1]}">${SIT[c.situacao][0]}</span></button>`}).join('')||'<div class="vazio">Nenhuma casa ainda. Toque em "+ Abrir casa" depois da primeira venda.</div>'}
+function ficha(c){A=c;confirma=0;$('dT').textContent=c?c.nome:'Abrir casa';$('dS').textContent=c?`Código da casa: ${c.codigo}`:'O código da casa é criado na hora de salvar.';
+ ['nome','cnpj','cidade','responsavel','email','fone','capacidade','obs'].forEach(k=>$(k).value=c?(k==='cnpj'?fc(c.cnpj):c[k]??''):k==='capacidade'?10:'');
+ $('teste').checked=!!(c&&c.teste);$('nome').disabled=!!c;$('cidade').disabled=!!c;$('email').disabled=!!(c&&c.ativada_em);
+ $('bEnc').hidden=!c;if(c)$('bEnc').textContent=c.situacao==='encerrada'?'Reabrir casa':'Encerrar casa';$('bMsg').hidden=!c||c.situacao!=='aguardando';$('bSalva').textContent=c?'Salvar':'Abrir casa';$('fmsg').textContent='';if(!$('dlg').open)$('dlg').showModal()}
+function mensagem(c){const u=new URL('./',location.href);u.search='';$('mTx').value=`Olá, ${c.responsavel.split(' ')[0]}! O sistema da ${c.nome} está pronto.\n\n1. Abra ${u.href}\n2. Toque em "Sou o responsável pela casa"\n3. Digite o seu e-mail: ${c.email}\n4. Digite o código que chega no e-mail\n\nCódigo da casa, para a sua equipe entrar: ${c.codigo}`;
+ $('mW').hidden=!c.fone;$('mW').onclick=()=>{let n=c.fone.replace(/\D/g,'');if(n.length<=11)n='55'+n;open('https://wa.me/'+n+'?text='+encodeURIComponent($('mTx').value),'_blank','noopener')};$('dm').showModal()}
+$('login').addEventListener('submit',e=>{e.preventDefault();($('p1').hidden?$('bEnt'):$('bCod')).click()});
+$('bCod').addEventListener('click',e=>{e.preventDefault();faz($('bCod'),'lmsg',async()=>{EMAIL=$('em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(EMAIL))throw new Error('Escreva um e-mail válido');await Nuvem.enviarCodigo(EMAIL);$('p1').hidden=true;$('p2').hidden=false;$('cod').focus()})});
+$('bEnt').addEventListener('click',e=>{e.preventDefault();faz($('bEnt'),'lmsg',async()=>{await Nuvem.confirmar(EMAIL,$('cod').value.replace(/\D/g,''));$('cod').value='';await abre()})});
+$('bVolta').addEventListener('click',()=>entrada());
+$('bSair').addEventListener('click',async()=>{await Nuvem.sair();L=[];$('lista').innerHTML='';entrada()});
+$('bNova').addEventListener('click',()=>ficha(null));$('bFecha').addEventListener('click',()=>$('dlg').close());
+$('lista').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)ficha(L.find(c=>c.id===b.dataset.id))});
+$('f').addEventListener('submit',e=>{e.preventDefault();faz($('bSalva'),'fmsg',async()=>{
+ const v={};['nome','cnpj','cidade','responsavel','email','fone','capacidade','obs'].forEach(k=>v[k]=$(k).value.trim());v.teste=$('teste').checked;
+ const n=+v.capacidade;if(!(n>=1&&n<=1000))throw new Error('Preencha quantos residentes foram contratados');
+ if(A){await Nuvem.wepill.contrato(A.id,v);$('dlg').close();return abre()}
+ const r=await Nuvem.wepill.liberar({...v,config:{cap:0,graus:['I','II','III'],padrao:['A','B','C'],reav:90,rt:''}});await abre();$('dlg').close();mensagem(L.find(c=>c.id===r.id))})});
+$('bEnc').addEventListener('click',()=>faz($('bEnc'),'fmsg',async()=>{
+ if(A.situacao!=='encerrada'&&!confirma){confirma=1;$('bEnc').textContent='Toque de novo para encerrar';$('fmsg').textContent='Ninguém da casa vai conseguir entrar. Nada é apagado e dá para reabrir.';return}
+ await Nuvem.wepill.contrato(A.id,{situacao:A.situacao==='encerrada'?'reabrir':'encerrada'});$('dlg').close();await abre()}));
+$('bMsg').addEventListener('click',()=>{$('dlg').close();mensagem(A)});
+$('mF').addEventListener('click',()=>$('dm').close());
+$('mC').addEventListener('click',()=>{const t=$('mTx');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{$('mC').textContent='Copiado';setTimeout(()=>$('mC').textContent='Copiar',1800)}).catch(()=>t.select())});
+Nuvem.sessao().then(u=>u?abre():entrada()).catch(e=>entrada(erro(e)));
+</script>
+</body>
+</html>

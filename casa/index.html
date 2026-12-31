@@ -18,6 +18,7 @@
 --shadow:0 1px 1px rgba(30,35,60,.04),0 12px 32px -8px rgba(30,35,60,.14);--ease:cubic-bezier(.22,.8,.3,1);
 --fd:"Sora",system-ui,sans-serif;--fu:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 var(--fu);overflow-x:clip;min-height:100vh;position:relative}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:#E9DCC8 url(hero.jpg) 50% 50%/cover no-repeat}
@@ -345,9 +346,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
   <img src="logo-casa.webp" alt="" class="llogo">
   <h1 id="lName">WePill Casa</h1>
   <p class="meta" id="lSub">Acesso da equipe profissional</p>
-  <div id="lStep1">
+  <div id="lStep0">
+   <label for="lCod">Código da casa</label><input type="text" id="lCod" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Ex.: K7MP4X">
+   <label for="lNomeE">Seu nome</label><input type="text" id="lNomeE" autocomplete="username" maxlength="40" placeholder="Como o responsável cadastrou">
+   <label for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" maxlength="60">
+   <button class="btn" style="width:100%;margin-top:16px" id="lEntra">Entrar</button>
+   <button type="button" class="linkb" id="lResp">Sou o responsável pela casa</button>
+  </div>
+  <div id="lStep1" hidden>
    <label for="lUser">Seu e-mail</label><input type="email" id="lUser" autocomplete="email" inputmode="email" placeholder="voce@suacasa.com.br">
    <button class="btn" style="width:100%;margin-top:16px" id="lSend">Receber código no e-mail</button>
+   <button type="button" class="linkb" id="lEquipe">Entrar com nome e senha</button>
   </div>
   <div id="lStep2" hidden>
    <label for="lCode">Código que chegou no e-mail</label><input type="text" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="00000000">
@@ -355,11 +364,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
    <button type="button" class="linkb" id="lBack">Trocar e-mail</button>
   </div>
   <div id="lStep3" hidden>
-   <p class="note" style="text-align:left">Seu e-mail ainda não está na equipe de nenhuma casa. Se você é o responsável, crie a casa agora. Se trabalha numa casa, peça ao responsável para colocar seu e-mail em Equipe.</p>
-   <label for="lCasa">Nome da casa</label><input type="text" id="lCasa" maxlength="120" placeholder="Casa de Repouso ...">
-   <label for="lNome">Seu nome</label><input type="text" id="lNome" maxlength="80" placeholder="Como a equipe te chama">
-   <button class="btn" style="width:100%;margin-top:16px" id="lCreate">Criar a casa</button>
-   <button type="button" class="linkb" id="lOut">Entrar com outro e-mail</button>
+   <p class="note" style="text-align:left">Este e-mail não é responsável por nenhuma casa. Trabalha numa casa? Entre com o código da casa, seu nome e senha. Quer o sistema na sua casa? Fale com o WePill.</p>
+   <a class="btn" style="width:100%;margin-top:16px;justify-content:center;text-decoration:none" href="mailto:wepilladm@gmail.com?subject=WePill%20Casa">Falar com o WePill</a>
+   <button type="button" class="linkb" id="lOut">Voltar</button>
+  </div>
+  <div id="lStep4" hidden>
+   <p class="note" style="text-align:left">Primeiro acesso da casa. Confira os dados; dá para mudar depois em Perfil da casa.</p>
+   <label for="lCasa">Nome da casa</label><input type="text" id="lCasa" maxlength="120">
+   <label for="lCidade">Cidade</label><input type="text" id="lCidade" maxlength="80">
+   <label for="lRt">Responsável técnico(a)</label><input type="text" id="lRt" maxlength="80">
+   <button class="btn" style="width:100%;margin-top:16px" id="lAtiva">Confirmar e começar</button>
+  </div>
+  <div id="lStep5" hidden>
+   <p class="note" style="text-align:left">Crie uma senha só sua. Cada dose fica registrada no seu nome.</p>
+   <label for="lNova">Nova senha (6 ou mais letras ou números)</label><input type="password" id="lNova" autocomplete="new-password" maxlength="60">
+   <label for="lNova2">Repita a senha</label><input type="password" id="lNova2" autocomplete="new-password" maxlength="60">
+   <button class="btn" style="width:100%;margin-top:16px" id="lTroca">Salvar senha e entrar</button>
   </div>
   <div id="lPick" hidden></div>
   <p class="meta" id="lMsg" role="status" style="min-height:1.4em;margin-top:10px"></p>
@@ -582,7 +602,31 @@ const SUB={
 function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,item||(k==='cons'?{data:today(),hora:'09:00'}:{}),v=>{if(!v[c.f[0][0]]){toast('Preencha o primeiro campo');return false}
  if(k==='cont'&&v.resp)r.cont.forEach(x=>x.resp=false);
  if(item)Object.assign(item,v);else (r[k]=r[k]||[]).push({id:uid(),...v});toast('Salvo')},{del:item?()=>{r[k]=r[k].filter(x=>x!==item)}:null})}
-function eqForm(p){form(p?'Editar profissional':'Novo profissional',[['nome','Nome','text',null,true],['funcao','Função','select',FUNC],['turno','Turno','select',TURNOS],['fone','Telefone','tel'],['email','E-mail de acesso','email',null,true]],p||{},v=>{if(!v.nome){toast('Preencha o nome');return false}if(p)Object.assign(p,v);else S.equipe.push({id:uid(),...v});toast('Salvo')},{del:p?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:p?'':'Com o e-mail, a pessoa entra pela tela de login da casa.'})}
+/* profissional entra com código da casa + nome + senha; e-mail só para quem administra */
+function eqForm(p){const eu=p&&EU&&p.id===EU.id,pede=!DEMO&&!p?.login;
+ const f=[['nome','Nome completo','text',null,true],['funcao','Função','select',FUNC.includes(p?.funcao)||!p?.funcao?FUNC:[p.funcao,...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]];
+ if(!DEMO){f.push(['login',p?.login?'Nome para entrar':'Nome para entrar (deixe vazio se não vai usar o sistema)','text',null,true],['senha',p?.login?'Nova senha (só se for trocar)':'Senha provisória (6 ou mais letras ou números)','text',null,true]);
+  if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
+  if(p?.email)f.push(['email','E-mail de acesso do responsável','email',null,true])}
+ form(p?'Editar profissional':'Novo profissional',f,p?{...p,senha:''}:{},v=>{
+  if(!v.nome){toast('Preencha o nome');return false}
+  const lg=Nuvem.login(v.login),se=v.senha||'',em=(v.email||'').toLowerCase();
+  if(em&&S.equipe.some(x=>x!==p&&x.email===em)){toast('Já existe alguém na equipe com esse e-mail');return false}
+  if(!DEMO&&(lg!==(p?.login||'')||se)){
+   if(!lg){toast('Escreva o nome para entrar');return false}
+   if(S.equipe.some(x=>x!==p&&x.login===lg)){toast('Já existe alguém com esse nome para entrar. Use nome e sobrenome');return false}
+   if(se.length<6){toast(p?.login?'Para mudar o acesso, crie uma nova senha':'Crie uma senha com 6 ou mais letras ou números');return false}}
+  const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('admin' in v)d.admin=v.admin;if('email' in v)d.email=em;
+  let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
+  if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
+ {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':pede?'A pessoa entra com o código da casa, este nome e a senha. No primeiro acesso ela cria a própria senha. Não precisa de e-mail.':'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.'})}
+async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
+ try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
+  await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();acessoPronto(x,se)}
+ catch(er){toast(erroTxt(er))}}
+function acessoPronto(q,se){const cod=CATUAL?.codigo||'',link=location.origin+location.pathname+'?c='+cod;
+ const t=`Olá, ${q.nome.split(' ')[0]}! Seu acesso ao sistema da ${S.casa.nome}:\n${link}\nCódigo da casa: ${cod}\nNome: ${q.login}\nSenha provisória: ${se}\nNo primeiro acesso você cria a sua própria senha.`;
+ form('Acesso criado',[['msg','Entregue estes dados para '+q.nome,'textarea']],{msg:t},()=>{const c=navigator.clipboard;(c?c.writeText(t):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast('Selecione o texto e copie'));return 'keep'},{ok:'Copiar mensagem',note:'Anote agora: por segurança, a senha não aparece de novo.'});$('g_msg').readOnly=true;$('g_msg').rows=7}
 function qtForm(q){form(q?'Editar quarto':'Novo quarto',[['num','Número'],['leitos','Leitos','number'],['tipo','Tipo','text',null,true]],q||{leitos:2,tipo:'Duplo'},v=>{if(!v.num){toast('Preencha o número');return false}v.leitos=+v.leitos||1;if(q){S.res.forEach(r=>{if(String(r.quarto)===q.num)r.quarto=v.num});Object.assign(q,v)}else S.quartos.push({id:uid(),...v});toast('Salvo')},{del:q&&!occ(q).length?()=>{S.quartos=S.quartos.filter(x=>x!==q)}:null})}
 /* ===== Módulo WePill: remédios e consultas com o mesmo jeito de cadastrar, informar e avisar do app WePill ===== */
 const CATS={remedio:'Remédio',suplemento:'Suplemento',vitamina:'Vitamina',fito:'Fitoterápico'};
@@ -813,9 +857,9 @@ function viewFam(){
  <div class="card"><div class="rows">${L.map(({r,c})=>`<button class="it" data-a="editSub" data-k="cont" data-rid="${r.id}" data-id="${c.id}"><span><b>${esc(c.nome)} ${c.resp?'<span class="chip">Responsável</span>':''}</b><small>${esc(c.par)} de ${esc(r.nome)} · ${esc(c.fone)}</small></span><span class="chip n">Quarto ${esc(r.quarto)}</span></button>`).join('')||'<p class="meta">Nenhum familiar cadastrado.</p>'}</div></div>`;
 }
 function viewEquipe(){
- return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais · quem tem e-mail entra pela tela de login.</p></div><button class="btn" data-a="novoEq">+ Novo profissional</button></div>
+ return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div><button class="btn" data-a="novoEq">+ Novo profissional</button></div>
  <div class="stats">${TURNOS.map(t=>`<div class="stat"><b>${S.equipe.filter(p=>p.turno===t).length}</b><span>${t}</span></div>`).join('')}</div>
- <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${p.email?' · '+esc(p.email):''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
+ <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra como '+esc(p.login):p.email?' · entra pelo e-mail':' · sem acesso'}${p.admin?' · administra':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
 }
 function viewQuartos(){
  const tot=leitos(),oc=ocupados();
@@ -845,7 +889,7 @@ function avisosVer(){const A=alertas(),G=[['bad','Urgente'],['warn','Atenção']
  AV=A;$('adlg').showModal()}
 let AV=[];
 function viewMais(){
- const T=[['rem','Remédios do dia','meds','--c:var(--gs)'],['eq','Equipe','equipe','--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos','quartos','--c:var(--as);--ci:var(--ai)'],['fam','Familiares','fam','--c:var(--rs);--ci:var(--ri)'],['casa','Perfil da casa','casa','--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','guia','--c:var(--as);--ci:var(--ai)'],['out','Sair','sair','--c:var(--rs);--ci:var(--ri)']];
+ const T=[['rem','Remédios do dia','meds','--c:var(--gs)'],['eq','Equipe','equipe','--c:var(--lav);--ci:var(--lavi)'],['qt','Quartos','quartos','--c:var(--as);--ci:var(--ai)'],['fam','Familiares','fam','--c:var(--rs);--ci:var(--ri)'],['casa','Perfil da casa','casa','--c:var(--lav);--ci:var(--lavi)'],['guia','Orientações','guia','--c:var(--as);--ci:var(--ai)'],...(MINHAS.length>1?[['casa','Trocar de casa','trocar','--c:var(--sky);--ci:var(--skyi)']]:[]),['out','Sair','sair','--c:var(--rs);--ci:var(--ri)']];
  return `<div class="top"><div><h1>Mais</h1><p>${esc(S.casa.nome)}</p></div></div><div class="tiles">${T.map(t=>`<button class="tile" data-a="go" data-to="${t[2]}" style="${t[3]}"><span class="ic">${svg(t[0])}</span><b>${esc(t[1])}</b></button>`).join('')}</div>`;
 }
 function tabDados(r){const F=[['Idade',r.idade?r.idade+' anos':''],['Sexo',r.sexo==='M'?'Masculino':r.sexo==='F'?'Feminino':''],['Quarto',r.quarto],['Entrada',br(r.entrada)],['Convênio',r.conv],['CPF',r.cpf],['Alergias',r.alerg||'Nenhuma informada'],['Observações',r.obs]];
@@ -951,6 +995,7 @@ function viewCasa(){
  return `<div class="top"><div><h1>Perfil da casa</h1><p>Cada casa define como trabalha. Estas escolhas valem para todos os residentes.</p></div></div>
  <div class="card">
   <h2>Dados da casa</h2>
+  ${CATUAL?`<p class="meta" style="margin-top:-4px">Código da casa: <b>${esc(CATUAL.codigo)}</b>${CATUAL.capacidade?` · plano para ${CATUAL.capacidade} residentes, ${S.res.length} cadastrados`:''}${MINHAS.length>1?' · <button type="button" class="linkb" style="margin:0;min-height:0" data-a="go" data-to="trocar">Trocar de casa</button>':''}</p>${CATUAL.capacidade&&S.res.length>CATUAL.capacidade?`<p class="note">A casa passou dos ${CATUAL.capacidade} residentes do plano. Nada foi bloqueado; fale com o WePill para ajustar.</p>`:''}`:''}
   <div class="two">
    <div><label for="cNome">Nome da casa</label><input type="text" id="cNome" data-c="nome" value="${esc(C.nome)}"></div>
    <div><label for="cCid">Cidade</label><input type="text" id="cCid" data-c="cidade" value="${esc(C.cidade)}"></div>
@@ -970,7 +1015,7 @@ function viewCasa(){
   <label for="cReav">Reavaliar a cada (dias)</label><input type="number" id="cReav" data-c="reav" value="${esc(C.reav)}" style="max-width:200px">
   <p class="note">Além do prazo, reavalie sempre que houver queda, internação, mudança cognitiva, de mobilidade ou de condição clínica.</p>
  </div>
- <div class="card"><h2>Recomeçar a simulação</h2><p class="meta">Apaga o que foi feito neste navegador e volta aos residentes de exemplo.</p><button class="btn line" data-a="reset">Restaurar exemplo</button></div>`;
+ ${DEMO?`<div class="card"><h2>Recomeçar a simulação</h2><p class="meta">Apaga o que foi feito neste navegador e volta aos residentes de exemplo.</p><button class="btn line" data-a="reset">Restaurar exemplo</button></div>`:''}`;
 }
 
 function viewGuia(){
@@ -1008,24 +1053,34 @@ $('qEdit').addEventListener('click',()=>{$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 async function sair(){if(DEMO){S.user='';S.view='inicio';S.draft=null;render();return}
  if(PRONTO&&Nuvem.pendente(S)){toast('Salvando antes de sair...');try{await Nuvem.agora(S)}catch(e){}}
- PRONTO=false;try{await Nuvem.sair()}catch(e){}S=vazio();lStep(1);render()}
+ PRONTO=false;try{await Nuvem.sair()}catch(e){}S=vazio();MINHAS=[];lStep(0);render()}
 const lMsg=m=>{$('lMsg').textContent=m||''};
-function lStep(n){[1,2,3].forEach(i=>$('lStep'+i).hidden=i!==n);$('lPick').hidden=true;lMsg('')}
-const erroTxt=e=>{const m=String(e&&e.message||e||'');return /rate|seconds|60/i.test(m)?'Espere um minuto e peça outro código.':/expired|invalid|token/i.test(m)?'Código errado ou vencido. Confira o e-mail ou peça outro.':/fetch|network|Failed/i.test(m)?'Sem internet. Tente de novo.':m.replace(/^.*exception:?\s*/i,'')||'Não deu certo. Tente de novo.'};
-let LEMAIL='';
+function lStep(n){[0,1,2,3,4,5].forEach(i=>$('lStep'+i).hidden=i!==n);$('lPick').hidden=true;lMsg('')}
+const erroTxt=e=>{const m=String(e&&e.message||e||'');return /invalid login/i.test(m)?'Código da casa, nome ou senha não conferem.':/different from the old/i.test(m)?'Escolha uma senha diferente da atual.':/weak|password should/i.test(m)?'Escolha uma senha mais difícil.':/too many|rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':/rate|seconds|60/i.test(m)?'Espere um minuto e peça outro código.':/expired|invalid|token/i.test(m)?'Código errado ou vencido. Confira o e-mail ou peça outro.':/fetch|network|Failed/i.test(m)?'Sem internet. Tente de novo.':m.replace(/^.*exception:?\s*/i,'')||'Não deu certo. Tente de novo.'};
+let LEMAIL='',EU=null;
 async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
- const {S:D,me}=await Nuvem.abrir(c.id,email);
+ const {S:D,me}=await Nuvem.abrir(c.id,email);EU=me;CATUAL=c;
  D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cons=r.cons||[];r.cont=r.cont||[];r.planilhas=r.planilhas||['A','B','C']});
  D.casa={...CASA_PADRAO,...D.casa};
  Object.assign(S,D,{user:(me&&me.nome||email.split('@')[0]).split(' ')[0],view:'inicio',sel:null,draft:null});
  Nuvem.base(S);PRONTO=true;localStorage.setItem('wepill-casa-ultima',c.id);render();scrollTo(0,0)}
-async function depoisDoLogin(email){LEMAIL=email;const cs=await Nuvem.casas();
- if(!cs.length){lStep(3);$('lSub').textContent=email;return}
+let MINHAS=[],CATUAL=null;
+async function depoisDoLogin(email){LEMAIL=email;const cs=MINHAS=await Nuvem.casas();
+ if(!cs.length){lStep(3);return}
  const ult=localStorage.getItem('wepill-casa-ultima'),c=cs.find(x=>x.id===ult);
- if(cs.length===1||c)return abrirCasa(c||cs[0],email);
- [1,2,3].forEach(i=>$('lStep'+i).hidden=true);const P=$('lPick');P.hidden=false;
- P.innerHTML='<p class="note">Escolha a casa</p>'+cs.map(x=>`<button type="button" class="btn line" style="width:100%;margin-top:8px" data-casa="${esc(x.id)}">${esc(x.nome)}</button>`).join('');
- P.onclick=e=>{const b=e.target.closest('[data-casa]');if(b)abrirCasa(cs.find(x=>x.id===b.dataset.casa),email).catch(er=>lMsg(erroTxt(er)))}}
+ if(cs.length===1||c)return entrarNa(c||cs[0]);
+ escolheCasa()}
+function escolheCasa(){lStep(-1);const P=$('lPick');P.hidden=false;
+ P.innerHTML='<p class="note">Escolha a casa</p>'+MINHAS.map(x=>`<button type="button" class="btn line" style="width:100%;margin-top:8px" data-casa="${esc(x.id)}">${esc(x.nome)}</button>`).join('');
+ P.onclick=e=>{const b=e.target.closest('[data-casa]');if(b)entrarNa(MINHAS.find(x=>x.id===b.dataset.casa)).catch(er=>lMsg(erroTxt(er)))}}
+/* antes de abrir: senha provisória e primeiro acesso da casa */
+async function entrarNa(c){CATUAL=c;
+ if(c.senha_provisoria){lStep(5);$('lNova').focus();return}
+ if(c.situacao==='aguardando'&&c.admin){lStep(4);const {S:D}=await Nuvem.abrir(c.id,LEMAIL);$('lCasa').value=D.casa.nome||'';$('lCidade').value=D.casa.cidade||'';$('lRt').value=D.casa.rt||'';return}
+ return abrirCasa(c,LEMAIL)}
+async function trocarCasa(){if(Nuvem.pendente(S))try{await Nuvem.agora(S)}catch(e){}
+ if(Nuvem.pendente(S))return toast('Ainda há mudanças para enviar. Tente quando a internet voltar.');
+ PRONTO=false;S=vazio();render();escolheCasa()}
 $('loginForm').addEventListener('submit',e=>e.preventDefault());
 $('lSend').addEventListener('click',async e=>{e.preventDefault();
  if(DEMO){const u=$('lUser').value.trim()||'juliano@sagradocoracao.com.br',n=u.split('@')[0].split(/[._-]/)[0];S.user=n.charAt(0).toUpperCase()+n.slice(1);S.view='inicio';render();scrollTo(0,0);return}
@@ -1037,12 +1092,22 @@ $('lVerify').addEventListener('click',async e=>{e.preventDefault();const code=$(
  try{await Nuvem.confirmar(LEMAIL,code);$('lCode').value='';await depoisDoLogin(LEMAIL)}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
 $('lBack').addEventListener('click',()=>lStep(1));
 $('lOut').addEventListener('click',()=>sair());
-$('lCreate').addEventListener('click',async e=>{e.preventDefault();const nm=$('lCasa').value.trim(),eu=$('lNome').value.trim();if(nm.length<2)return lMsg('Escreva o nome da casa.');
- const b=$('lCreate');b.disabled=true;lMsg('Criando...');
- try{const id=await Nuvem.criarCasa(nm,eu,CASA_PADRAO);$('lSub').textContent='Acesso da equipe profissional';await abrirCasa({id,nome:nm},LEMAIL);toast('Casa criada. Agora cadastre os quartos, a equipe e os residentes')}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
-if(DEMO){$('lStep1').querySelector('label').textContent='E-mail ou usuário';$('lUser').placeholder='juliano@sagradocoracao.com.br';$('lSend').textContent='Entrar';$('lDemo').href='./';$('lDemo').textContent='Sair da demonstração';$('lSub').textContent='Demonstração com dados de exemplo'}
+const lBotao=(id,msg,fn)=>$(id).addEventListener('click',async e=>{e.preventDefault();const b=$(id);if(b.disabled)return;b.disabled=true;lMsg(msg);try{await fn()}catch(er){lMsg(erroTxt(er))}finally{b.disabled=false}});
+$('lResp').addEventListener('click',()=>{lStep(1);$('lUser').focus()});
+$('lEquipe').addEventListener('click',()=>lStep(0));
+lBotao('lEntra','Entrando...',async()=>{const cod=Nuvem.codigo($('lCod').value),nm=$('lNomeE').value.trim(),se=$('lSenha').value;
+ if(cod.length!==6)return lMsg('O código da casa tem 6 letras ou números. Peça ao responsável.');if(!Nuvem.login(nm)||!se)return lMsg('Preencha seu nome e a senha.');
+ const u=await Nuvem.entrarSenha(cod,nm,se);$('lSenha').value='';localStorage.setItem('wepill-casa-codigo',cod);await depoisDoLogin(u.email)});
+lBotao('lTroca','Salvando...',async()=>{const a=$('lNova').value;if(a.length<6)return lMsg('Use 6 ou mais letras ou números.');if(a!==$('lNova2').value)return lMsg('As duas senhas estão diferentes.');
+ await Nuvem.trocarSenha(a);$('lNova').value=$('lNova2').value='';CATUAL.senha_provisoria=false;await entrarNa(CATUAL)});
+lBotao('lAtiva','Abrindo a casa...',async()=>{const nm=$('lCasa').value.trim();if(nm.length<2)return lMsg('Escreva o nome da casa.');
+ const d={nome:nm,cidade:$('lCidade').value.trim(),rt:$('lRt').value.trim()};await Nuvem.ativar(CATUAL.id);CATUAL.situacao='ativa';await abrirCasa({...CATUAL,nome:nm},LEMAIL);
+ Object.assign(S.casa,d);save();render();toast('Casa pronta. Cadastre os quartos, a equipe e os residentes')});
+$('lCod').value=Nuvem.codigo(new URLSearchParams(location.search).get('c')||localStorage.getItem('wepill-casa-codigo')||'');
+if(DEMO){lStep(1);$('lEquipe').hidden=true;$('lStep1').querySelector('label').textContent='E-mail ou usuário';$('lUser').placeholder='juliano@sagradocoracao.com.br';$('lSend').textContent='Entrar';$('lDemo').href='./';$('lDemo').textContent='Sair da demonstração';$('lSub').textContent='Demonstração com dados de exemplo'}
 else{
- Nuvem.onState((st,er)=>{const b=$('brandName');if(b)b.title=st==='erro'?'Sem conexão: as mudanças serão enviadas quando a internet voltar':'';if(st==='erro'&&!onerr.t){toast('Sem conexão. Vamos enviar as mudanças quando a internet voltar.');onerr.t=setTimeout(()=>onerr.t=0,60000)}});
+ Nuvem.onState((st,er)=>{const rede=!er||/fetch|network|load failed/i.test(String(er.message||er)),m=rede?'Sem conexão. Vamos enviar as mudanças quando a internet voltar.':er.code==='23505'?'Já existe alguém na equipe com esse e-mail. Corrija em Equipe.':'Não deu para salvar a última mudança. Confira e tente de novo.';
+  const b=$('brandName');if(b)b.title=st==='erro'?m:'';if(st==='erro'&&!onerr.t){toast(m);onerr.t=setTimeout(()=>onerr.t=0,60000)}});
  function onerr(){}
  Nuvem.sessao().then(u=>{if(u)return depoisDoLogin(u.email)}).catch(er=>lMsg(erroTxt(er)));
  /* a cada minuto, se ninguém está mexendo, traz o que o resto da equipe gravou */
@@ -1059,7 +1124,7 @@ $('main').addEventListener('click',e=>{
  const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
  if(a==='buscaAbre'){S.sel=b.dataset.id;S.view='res';S.tab=b.dataset.t;render();scrollTo(0,0)}
  else if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
- else if(a==='go'){const t=b.dataset.to;if(t==='busca'){S.view='res';S.sel=null;render();scrollTo(0,0);return}if(t==='novo')return resForm(null);if(t==='sair'){sair();return}S.view=t;if(t==='res')S.sel=null;render();scrollTo(0,0)}
+ else if(a==='go'){const t=b.dataset.to;if(t==='busca'){S.view='res';S.sel=null;render();scrollTo(0,0);return}if(t==='novo')return resForm(null);if(t==='sair'){sair();return}if(t==='trocar'){trocarCasa();return}S.view=t;if(t==='res')S.sel=null;render();scrollTo(0,0)}
  else if(a==='plOpen'){S.sel=b.dataset.id;startAval(S.res.find(x=>x.id===S.sel))}
  else if(a==='sair')sair();
  else if(a==='voltar'){S.sel=null;render()}
@@ -1108,7 +1173,7 @@ $('main').addEventListener('click',e=>{
   rr.planilhas=[...D.planilhas];if(D.grau)rr.grau=D.grau;toast(D.grau?'Avaliação salva · Grau '+D.grau:'Avaliação salva');
   S.draft=null;S.view='res';S.sel=rr.id;render();scrollTo(0,0);
  }
- else if(a==='reset'){const v=S.view;S=seed();S.view=v;q='';render();toast('Simulação restaurada')}
+ else if(a==='reset'){if(!DEMO)return;const v=S.view;S=seed();S.view=v;q='';render();toast('Simulação restaurada')}
 });
 $('main').addEventListener('input',e=>{
  const t=e.target;
