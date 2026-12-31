@@ -23,7 +23,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.fill('#cnpj','');await p.check('#teste');await p.fill('#nome','Casa Dois');await p.fill('#email','rt@casa.com');await p.click('#bSalva');await W(400);await p.click('#mF');
  A((await txt('#lista')).includes('Aguardando 1º acesso'),'lista mostra a situação');
  await p.click('[data-id="casa-2"]');await p.click('#bEnc');A((await db()).tables.casa_contratos[1].situacao==='aguardando','encerrar pede confirmação');await p.click('#bEnc');await W(300);A((await txt('#lista')).includes('Encerrada'),'casa encerrada');
- await shot('wepill-1-casas');await p.click('#bSair');await W(200);
+ A((await txt('[data-id="casa-1"]')).includes('cópia de')&&(await txt('[data-id="casa-2"]')).includes('sem cópia'),'lista mostra a última cópia');await shot('wepill-1-casas');await p.click('#bSair');await W(200);
  // primeiro acesso do responsável
  await p.goto(base);await W(600);
  A(await p.isVisible('#lCod')&&await p.isVisible('#lSenha')&&!(await p.isVisible('#lUser')),'login pede código da casa, nome e senha');await shot('casa-1-login');
@@ -62,6 +62,8 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.ribeiro'&&!e.email&&!e.admin),'Ana na equipe, sem e-mail');
  await p.click('[data-a="novoEq"]');await p.fill('#g_nome','ANA RIBEIRO');await p.fill('#g_senha','outra2026');await p.fill('#g_senha2','outra2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('Use nome e sobrenome'),'nome repetido avisa');
  await p.fill('#g_nome','Ana Souza');await p.check('#g_admin');await p.click('#gOk');await W(1200);D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.souza'&&e.admin),'segundo administrador');
+ await p.click('nav button[data-v="mais"]');await W(200);await p.click('[data-to="casa"]');await W(200);await p.locator('[data-a="copia"]').scrollIntoViewIfNeeded();await shot('casa-9-copia');
+ {const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-a="copia"]')]);const j=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));A(/^copia-casa-teste-\d{4}/.test(dl.suggestedFilename())&&j.versao===1&&j.casas.length===1&&j.residentes[0].nome==='Maria Teste'&&j.casa_itens.length===1,'cópia baixada com os dados da casa')}
  await W(14500);D=await db();A((D.tables.casa_doses||[]).length===1,'dose da hora sem internet foi enviada depois');
  // sair e entrar como Ana, sem e-mail
  await p.click('nav button[data-v="inicio"]');await W(200);await p.click('#main [data-a="sair"]');await W(600);A(await p.isVisible('#lCod'),'saiu');
@@ -70,7 +72,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.click('nav button[data-v="mais"]').catch(()=>{});await W(200);await p.click('[data-to="equipe"]');await W(200);await p.click('[data-a="novoEq"]');await W(200);
  A(!(await p.isVisible('#g_nome'))&&(await txt('#toast')).includes('Só o responsável'),'Ana não mexe na equipe');
  await p.screenshot({path:OUT+'/casa-8-ana.png'});
- await p.click('nav button[data-v="mais"]');await W(200);await p.click('[data-to="casa"]');await W(200);A(!(await p.$('[data-a="reset"]')),'casa real não tem o botão de restaurar exemplo');
+ await p.click('nav button[data-v="mais"]');await W(200);await p.click('[data-to="casa"]');await W(200);A(!(await p.$('[data-a="reset"]'))&&!(await p.$('[data-a="copia"]')),'casa real não tem o botão de restaurar exemplo');
  // responsável com duas casas troca de uma para outra
  await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.user=null;d.tables.casa_contratos[1].situacao='ativa';localStorage.setItem('fake-casa-db',JSON.stringify(d))});
  await p.goto(base+'?c=k7mp4x');await W(600);A((await p.inputValue('#lCod'))==='K7MP4X','link já traz o código da casa');

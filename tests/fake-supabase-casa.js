@@ -3,15 +3,15 @@
 const K='fake-casa-db',load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}},db=load(),keep=()=>localStorage.setItem(K,JSON.stringify(db));
 db.tables=db.tables||{};db.user=db.user||null;window.__calls=[];window.__db=db;
 const T=t=>db.tables[t]=db.tables[t]||[];
-function q(t){const f=[];let op='select',payload=null,single=false;const o={
- select(){return o},eq(c,v){f.push(r=>String(r[c])===String(v));return o},gte(c,v){f.push(r=>r[c]>=v);return o},in(c,vs){f.push(r=>vs.includes(r[c]));return o},single(){single=true;return o},
+function q(t){const f=[];let op='select',payload=null,single=false,fatia=[0];const o={
+ select(){return o},eq(c,v){f.push(r=>String(r[c])===String(v));return o},gte(c,v){f.push(r=>r[c]>=v);return o},in(c,vs){f.push(r=>vs.includes(r[c]));return o},order(){return o},range(a,b){fatia=[a,b+1];return o},single(){single=true;return o},
  upsert(rows){op='upsert';payload=rows;return o},update(v){op='update';payload=v;return o},delete(){op='delete';return o},
  then(res,rej){return Promise.resolve().then(()=>{if(db.offline)return {data:null,error:{message:'Failed to fetch'}};const L=T(t);__calls.push(op+':'+t);
   if(op==='upsert'){payload.forEach(r=>{const i=L.findIndex(x=>x.casa_id===r.casa_id&&x.id===r.id);if(i>=0)L[i]={...L[i],...r};else L.push({...r})});keep();return {data:null,error:null}}
   const hit=L.filter(r=>f.every(fn=>fn(r)));
   if(op==='update'){hit.forEach(r=>Object.assign(r,payload));keep();return {data:null,error:null}}
   if(op==='delete'){db.tables[t]=L.filter(r=>!hit.includes(r));keep();return {data:null,error:null}}
-  return {data:single?hit[0]||null:hit.map(r=>JSON.parse(JSON.stringify(r))),error:null}}).then(res,rej)}};return o}
+  return {data:single?hit[0]||null:hit.slice(...fatia).map(r=>JSON.parse(JSON.stringify(r))),error:null}}).then(res,rej)}};return o}
 window.supabase={createClient(){return {
  auth:{getSession:async()=>({data:{session:db.user?{user:db.user}:null}}),
   signInWithOtp:async a=>{__calls.push('otp:'+a.email);return {data:{},error:null}},
@@ -30,6 +30,7 @@ window.supabase={createClient(){return {
   if(fn==='casa_ativar'){Object.assign(K(a.p_casa),{situacao:'ativa',ativada_em:'2026-12-30'});keep();return {data:null,error:null}}
   if(fn.startsWith('wepill_')&&!W)return no('acesso só do WePill');
   if(fn==='wepill_casas')return {data:T('casas').map(c=>({...K(c.id),id:c.id,nome:c.nome,codigo:c.codigo,cidade:c.config.cidade,residentes:T('residentes').filter(r=>r.casa_id===c.id).length,equipe:T('casa_equipe').filter(r=>r.casa_id===c.id).length})),error:null};
+  if(fn==='wepill_copias')return {data:{'casa-1':new Date().toISOString()},error:null};
   if(fn==='wepill_liberar'){const p=a.p,doc=p.cnpj.replace(/\W/g,'');if(!doc&&!p.teste)return no('preencha o CNPJ ou marque casa de teste');const o=T('casa_contratos').find(k=>doc&&k.cnpj===doc);if(o)return no('este CNPJ já está cadastrado: '+T('casas').find(c=>c.id===o.casa_id).nome);
    const n=T('casas').length+1,id='casa-'+n,codigo='K7MP4'+'XYZ'[n-1];T('casas').push({id,nome:p.nome,codigo,config:{...p.config,cidade:p.cidade}});T('casa_contratos').push({casa_id:id,cnpj:doc||null,teste:p.teste,capacidade:+p.capacidade,situacao:'aguardando',responsavel:p.responsavel,email:p.email,fone:p.fone,obs:p.obs,ativada_em:null});
    T('casa_equipe').push({casa_id:id,id:'eq'+n,nome:p.responsavel,funcao:'Responsável',turno:'Integral',fone:p.fone,email:p.email,admin:true,login:'',user_id:null});keep();return {data:{id,codigo},error:null}}
