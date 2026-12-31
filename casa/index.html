@@ -622,6 +622,10 @@ async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  catch(er){toast(erroTxt(er))}}
+async function baixaCopia(b){b.disabled=true;toast('Preparando o arquivo...');
+ try{const d=await Nuvem.copia(),u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download=`copia-${Nuvem.login(S.casa.nome).replace(/\./g,'-')||'casa'}-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Cópia baixada: '+d.residentes.length+' residentes')}
+ catch(er){toast(erroTxt(er))}finally{b.disabled=false}}
 function copiaAcesso(){const cod=CATUAL.codigo,t=`Sistema da ${S.casa.nome}: ${location.origin+location.pathname}?c=${cod}\nCódigo da casa: ${cod}\nEntre com o seu nome e a sua senha.`;
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copiado. Envie para a equipe')).catch(()=>toast('Código da casa: '+cod))}
 function qtForm(q){form(q?'Editar quarto':'Novo quarto',[['num','Número'],['leitos','Leitos','number'],['tipo','Tipo','text',null,true]],q||{leitos:2,tipo:'Duplo'},v=>{if(!v.num){toast('Preencha o número');return false}v.leitos=+v.leitos||1;if(q){S.res.forEach(r=>{if(String(r.quarto)===q.num)r.quarto=v.num});Object.assign(q,v)}else S.quartos.push({id:uid(),...v});toast('Salvo')},{del:q&&!occ(q).length?()=>{S.quartos=S.quartos.filter(x=>x!==q)}:null})}
@@ -1012,6 +1016,7 @@ function viewCasa(){
   <label for="cReav">Reavaliar a cada (dias)</label><input type="number" id="cReav" data-c="reav" value="${esc(C.reav)}" style="max-width:200px">
   <p class="note">Além do prazo, reavalie sempre que houver queda, internação, mudança cognitiva, de mobilidade ou de condição clínica.</p>
  </div>
+ ${!DEMO&&Nuvem.admin?`<div class="card"><h2>Cópia de segurança</h2><p class="meta">O sistema guarda uma cópia por dia, sozinho. Se quiser ter a sua, baixe o arquivo e guarde em lugar seguro: ele tem dados de saúde dos residentes. O WePill usa esse arquivo para recuperar a casa, se precisar.</p><button class="btn line" data-a="copia">Baixar cópia</button></div>`:''}
  ${DEMO?`<div class="card"><h2>Recomeçar a simulação</h2><p class="meta">Apaga o que foi feito neste navegador e volta aos residentes de exemplo.</p><button class="btn line" data-a="reset">Restaurar exemplo</button></div>`:''}`;
 }
 
@@ -1145,6 +1150,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='consNova')consForm(r,null);
  else if(a==='consNovaG')consForm(null,null);
  else if(a==='consEdit'){const rr=S.res.find(x=>x.id===b.dataset.rid);consForm(rr,rr.cons.find(x=>x.id===b.dataset.id))}
+ else if(a==='copia')baixaCopia(b);
  else if(a==='copiaAcesso')copiaAcesso();
  else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
  else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
