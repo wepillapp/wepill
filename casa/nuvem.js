@@ -7,6 +7,7 @@ const BANCOS={teste:{url:'https://tqitrquzeiotevlazpgl.supabase.co',key:'sb_publ
  wepill:{url:'https://bdltkeymohiegmiyneka.supabase.co',key:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'}};
 const BANCO='teste';
 const CFG=Object.assign({},BANCOS[BANCO],window.CASA_CFG||{});
+const DOMINIO='equipe.casa.wepill.com.br'; /* igual ao da função casa-equipe: identificador interno, não é e-mail de ninguém */
 let SB=null,SBP=null,CASA=null,ADMIN=false,LAST=new Map(),TIMER=null,BUSY=null,AGAIN=false,ONSTATE=()=>{};
 const TABS=['residentes','casa_avaliacoes','casa_itens','casa_consultas','casa_quartos','casa_doses','casa_equipe'];
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
@@ -48,23 +49,31 @@ async function flush(S){if(!CASA)return;if(BUSY){AGAIN=true;return BUSY}
  })().finally(()=>{BUSY=null;if(AGAIN){AGAIN=false;flush(window.__casaS||S)}});
  return BUSY}
 
+/* "Ana Ribeiro" e "ana ribeiro" viram ana.ribeiro */
+const login=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,40).replace(/\.+$/,'');
+const codigo=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const rpc=async(fn,a)=>chk(await (await sb()).rpc(fn,a));
+
 window.Nuvem={
- cfg:CFG,
+ cfg:CFG,login,codigo,
+ async entrarSenha(cod,nome,senha){const c=await sb();const r=await c.auth.signInWithPassword({email:login(nome)+'.'+codigo(cod).toLowerCase()+'@'+DOMINIO,password:senha});if(r.error)throw r.error;return r.data.user},
+ async darAcesso(equipeId,nome,senha){const c=await sb();const r=await c.functions.invoke('casa-equipe',{body:{casa:CASA,equipe_id:equipeId,login:login(nome),senha}});if(r.error)throw r.error;if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data},
+ async ativar(casaId){return rpc('casa_ativar',{p_casa:casaId})},
+ wepill:{casas:()=>rpc('wepill_casas'),liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},
  onState(fn){ONSTATE=fn},
  async sessao(){const c=await sb();const {data}=await c.auth.getSession();const u=data&&data.session&&data.session.user;return u&&!u.is_anonymous&&u.email?u:null},
  async enviarCodigo(email){const c=await sb();const r=await c.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(r.error)throw r.error},
  async confirmar(email,token){const c=await sb();const r=await c.auth.verifyOtp({email,token,type:'email'});if(r.error)throw r.error;return r.data.user},
  async casas(){const c=await sb();return chk(await c.rpc('minhas_casas'))||[]},
- async criarCasa(nome,meuNome,config){const c=await sb();return chk(await c.rpc('criar_casa',{p_nome:nome,p_meu_nome:meuNome||'',p_config:config||{}}))},
  async sair(){CASA=null;LAST=new Map();const c=await sb();await c.auth.signOut()},
  /* lê a casa inteira e monta o mesmo formato que a tela usa */
- async abrir(casaId,email,dias=3){const c=await sb();CASA=casaId;const q=t=>c.from(t).select('*').eq('casa_id',casaId);
+ async abrir(casaId,email,dias=3){const c=await sb();CASA=casaId;const ses=(await c.auth.getSession()).data.session,uid=ses&&ses.user&&ses.user.id;const q=t=>c.from(t).select('*').eq('casa_id',casaId);
   const d0=new Date();d0.setDate(d0.getDate()-dias);const desde=d0.toISOString().slice(0,10);
   const [casa,eq,res,av,it,cs,qt,ds]=await Promise.all([c.from('casas').select('*').eq('id',casaId).single(),q('casa_equipe'),q('residentes'),q('casa_avaliacoes'),q('casa_itens'),q('casa_consultas'),q('casa_quartos'),q('casa_doses').gte('dia',desde)].map(p=>p.then(chk)));
-  const me=(eq||[]).find(p=>p.email===(email||'').toLowerCase());ADMIN=!!(me&&me.admin);
+  const me=(eq||[]).find(p=>(uid&&p.user_id===uid)||(p.email&&p.email===(email||'').toLowerCase()));ADMIN=!!(me&&me.admin);
   const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id).map(x=>({...x.dados,id:x.id}));
   const S={casa:{...casa.config,nome:casa.nome},
-   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin})),
+   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin,login:p.login||''})),
    res:(res||[]).map(r=>({...r.dados,id:r.id,nome:r.nome||r.dados.nome||'',meds:by(it,r.id),cons:by(cs,r.id),avals:by(av,r.id).sort((a,b)=>(a.data||'')<(b.data||'')?-1:1)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),
    quartos:(qt||[]).map(x=>({id:x.id,num:x.num,leitos:x.leitos,tipo:x.tipo})).sort((a,b)=>a.num.localeCompare(b.num,'pt',{numeric:true})),
    dadas:{}};

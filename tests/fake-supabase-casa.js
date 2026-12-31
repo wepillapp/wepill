@@ -16,10 +16,23 @@ window.supabase={createClient(){return {
  auth:{getSession:async()=>({data:{session:db.user?{user:db.user}:null}}),
   signInWithOtp:async a=>{__calls.push('otp:'+a.email);return {data:{},error:null}},
   verifyOtp:async a=>{__calls.push('verify:'+a.token);if(a.token!=='12345678')return {data:{},error:{message:'Token has expired or is invalid'}};db.user={id:'u-'+a.email,email:a.email};keep();return {data:{user:db.user},error:null}},
+  signInWithPassword:async a=>{__calls.push('senha:'+a.email);const u=(db.usuarios||[]).find(x=>x.email===a.email&&x.senha===a.password);if(!u)return {data:{},error:{message:'Invalid login credentials'}};db.user={id:u.id,email:u.email};keep();return {data:{user:db.user},error:null}},
   signOut:async()=>{db.user=null;keep();return {error:null}}},
  from:q,
+ functions:{invoke:async(fn,{body:b})=>{__calls.push('fn:'+fn);const e=T('casa_equipe').find(x=>x.casa_id===b.casa&&x.id===b.equipe_id),c=T('casas').find(x=>x.id===b.casa);
+  if(!e)return {data:{erro:'Profissional não encontrado. Salve o cadastro e tente de novo.'},error:null};
+  db.usuarios=(db.usuarios||[]).filter(u=>u.id!==e.user_id);const u={id:'p-'+Math.random().toString(36).slice(2),email:b.login+'.'+c.codigo.toLowerCase()+'@equipe.casa.wepill.com.br',senha:b.senha};
+  db.usuarios.push(u);Object.assign(e,{login:b.login,user_id:u.id});keep();return {data:{ok:true},error:null}}},
  rpc:async(fn,a)=>{__calls.push('rpc:'+fn);const me=db.user&&db.user.email;
-  if(fn==='minhas_casas'){const eq=T('casa_equipe').filter(e=>e.email===me);return {data:eq.map(e=>({id:e.casa_id,nome:(T('casas').find(c=>c.id===e.casa_id)||{}).nome,admin:e.admin,nome_equipe:e.nome})),error:null}}
-  if(fn==='criar_casa'){const id='casa-'+(T('casas').length+1);T('casas').push({id,nome:a.p_nome,config:a.p_config,dono:db.user.id});T('casa_equipe').push({casa_id:id,id:'eq1',nome:a.p_meu_nome||me.split('@')[0],funcao:'Responsável',turno:'Integral',fone:'',email:me,admin:true});keep();return {data:id,error:null}}
+  const sou=e=>db.user&&(e.user_id===db.user.id||(e.email&&e.email===me)),no=m=>({data:null,error:{message:m}}),W=me==='jack@wepill.com';
+  const K=id=>T('casa_contratos').find(k=>k.casa_id===id);
+  if(fn==='minhas_casas')return {data:T('casa_equipe').filter(sou).filter(e=>K(e.casa_id).situacao!=='encerrada').map(e=>{const c=T('casas').find(c=>c.id===e.casa_id);return {id:c.id,nome:c.nome,codigo:c.codigo,admin:e.admin,nome_equipe:e.nome,situacao:K(c.id).situacao,capacidade:e.admin?K(c.id).capacidade:null}}),error:null};
+  if(fn==='casa_ativar'){Object.assign(K(a.p_casa),{situacao:'ativa',ativada_em:'2026-12-30'});keep();return {data:null,error:null}}
+  if(fn.startsWith('wepill_')&&!W)return no('acesso só do WePill');
+  if(fn==='wepill_casas')return {data:T('casas').map(c=>({...K(c.id),id:c.id,nome:c.nome,codigo:c.codigo,cidade:c.config.cidade,residentes:T('residentes').filter(r=>r.casa_id===c.id).length,equipe:T('casa_equipe').filter(r=>r.casa_id===c.id).length})),error:null};
+  if(fn==='wepill_liberar'){const p=a.p,doc=p.cnpj.replace(/\W/g,'');if(!doc&&!p.teste)return no('preencha o CNPJ ou marque casa de teste');const o=T('casa_contratos').find(k=>doc&&k.cnpj===doc);if(o)return no('este CNPJ já está cadastrado: '+T('casas').find(c=>c.id===o.casa_id).nome);
+   const n=T('casas').length+1,id='casa-'+n,codigo='K7MP4'+'XYZ'[n-1];T('casas').push({id,nome:p.nome,codigo,config:{...p.config,cidade:p.cidade}});T('casa_contratos').push({casa_id:id,cnpj:doc||null,teste:p.teste,capacidade:+p.capacidade,situacao:'aguardando',responsavel:p.responsavel,email:p.email,fone:p.fone,obs:p.obs,ativada_em:null});
+   T('casa_equipe').push({casa_id:id,id:'eq'+n,nome:p.responsavel,funcao:'Responsável',turno:'Integral',fone:p.fone,email:p.email,admin:true,login:'',user_id:null});keep();return {data:{id,codigo},error:null}}
+  if(fn==='wepill_contrato'){const k=K(a.p_casa);if(a.p.situacao)k.situacao=a.p.situacao==='reabrir'?(k.ativada_em?'ativa':'aguardando'):a.p.situacao;else Object.assign(k,{capacidade:+a.p.capacidade,obs:a.p.obs});keep();return {data:null,error:null}}
   return {data:null,error:null}}}}};
 })();
