@@ -57,7 +57,6 @@ const rpc=async(fn,a)=>chk(await (await sb()).rpc(fn,a));
 window.Nuvem={
  cfg:CFG,login,codigo,
  async entrarSenha(cod,nome,senha){const c=await sb();const r=await c.auth.signInWithPassword({email:login(nome)+'.'+codigo(cod).toLowerCase()+'@'+DOMINIO,password:senha});if(r.error)throw r.error;return r.data.user},
- async trocarSenha(nova){const c=await sb();const r=await c.auth.updateUser({password:nova});if(r.error)throw r.error;await rpc('casa_senha_trocada')},
  async darAcesso(equipeId,nome,senha){const c=await sb();const r=await c.functions.invoke('casa-equipe',{body:{casa:CASA,equipe_id:equipeId,login:login(nome),senha}});if(r.error)throw r.error;if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data},
  async ativar(casaId){return rpc('casa_ativar',{p_casa:casaId})},
  wepill:{casas:()=>rpc('wepill_casas'),liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},

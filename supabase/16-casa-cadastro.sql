@@ -4,8 +4,8 @@
 -- O que muda:
 --  1. Só o WePill abre casa (tela /casa/wepill.html), com CNPJ, plano e responsável. criar_casa deixa de ser pública.
 --  2. Cada casa tem um código curto (6 letras/números), que a equipe digita para entrar.
---  3. O profissional entra com código da casa + nome + senha. Não informa e-mail. Quem cria a senha é o responsável
---     (função supabase/functions/casa-equipe) e a pessoa troca no primeiro acesso.
+--  3. O profissional entra com código da casa + nome + senha. Não informa e-mail. Quem cria e troca a senha é o responsável
+--     (função supabase/functions/casa-equipe).
 --  4. O responsável continua entrando com o e-mail e o código de 8 números.
 --
 -- Depois de rodar, diga quem é do WePill (troque pelo e-mail certo; não deixe e-mail neste arquivo, o repositório é público):
@@ -33,7 +33,6 @@ create unique index if not exists casas_codigo on public.casas(codigo);
 -- ── acesso do profissional sem e-mail ──────────────────────────────────────
 alter table public.casa_equipe add column if not exists login text not null default '';
 alter table public.casa_equipe add column if not exists user_id uuid;
-alter table public.casa_equipe add column if not exists senha_provisoria boolean not null default false;
 create unique index if not exists casa_equipe_login on public.casa_equipe(casa_id, login) where login <> '';
 create unique index if not exists casa_equipe_user on public.casa_equipe(user_id) where user_id is not null;
 
@@ -123,8 +122,7 @@ create policy equipe_tirar on public.casa_equipe for delete
 create or replace function public.minhas_casas() returns json
 language sql security definer set search_path = public stable as $$
   select coalesce(json_agg(json_build_object('id', c.id, 'nome', c.nome, 'codigo', c.codigo, 'admin', e.admin,
-           'nome_equipe', e.nome, 'senha_provisoria', e.senha_provisoria and e.user_id = auth.uid(),
-           'situacao', coalesce(k.situacao,'ativa'), 'capacidade', case when e.admin then k.capacidade end) order by c.nome), '[]'::json)
+           'nome_equipe', e.nome, 'situacao', coalesce(k.situacao,'ativa'), 'capacidade', case when e.admin then k.capacidade end) order by c.nome), '[]'::json)
     from casas c join casa_equipe e on e.casa_id = c.id left join casa_contratos k on k.casa_id = c.id
    where public.casa_sou(e) and coalesce(k.situacao,'ativa') <> 'encerrada'
 $$;
@@ -138,10 +136,6 @@ begin
    where casa_id = p_casa and situacao = 'aguardando';
   update casas set dono = auth.uid() where id = p_casa and dono is null;
 end $$;
-
-create or replace function public.casa_senha_trocada() returns void
-language sql security definer set search_path = public as $$
-  update casa_equipe set senha_provisoria = false where user_id = auth.uid() $$;
 
 -- ── funções da tela do WePill ──────────────────────────────────────────────
 -- só números de uso: o WePill não vê nome nem saúde de residente por aqui
@@ -230,7 +224,7 @@ for each row execute function public.casa_limpa_usuario();
 revoke execute on function public.criar_casa(text, text, jsonb) from public, anon, authenticated;
 do $$ declare f text; begin
   foreach f in array array['casa_sou(public.casa_equipe)','eh_da_casa(uuid)','eh_admin_casa(uuid)','eh_wepill()','minhas_casas()','casa_ativar(uuid)',
-    'casa_senha_trocada()','wepill_casas()','wepill_liberar(jsonb)','wepill_contrato(uuid, jsonb)'] loop
+    'wepill_casas()','wepill_liberar(jsonb)','wepill_contrato(uuid, jsonb)'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

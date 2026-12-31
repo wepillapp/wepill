@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     }
     const { data: novo, error: e1 } = await adm.auth.admin.createUser({ email, password: senha, email_confirm: true });
     if (e1) return erro(/password/i.test(e1.message) ? "Escolha uma senha mais difícil." : "Não deu para criar o acesso. Tente de novo.");
-    const { error: e2 } = await adm.from("casa_equipe").update({ login, user_id: novo.user.id, senha_provisoria: true }).eq("casa_id", casa).eq("id", p.id);
+    const { error: e2 } = await adm.from("casa_equipe").update({ login, user_id: novo.user.id }).eq("casa_id", casa).eq("id", p.id);
     if (e2) { await adm.auth.admin.deleteUser(novo.user.id); return erro("Não deu para salvar o acesso. Tente de novo."); }
     return resp({ ok: true, codigo: c.codigo, login });
   } catch (_e) {

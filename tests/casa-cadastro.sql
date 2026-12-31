@@ -58,13 +58,11 @@ select pg_temp.nega($$update casa_equipe set user_id=auth.uid()$$,'permission de
 insert into residentes(casa_id,id,nome) values (current_setting('t.c1')::uuid,'r1','Maria');
 select pg_temp.nega($$insert into residentes(casa_id,id,nome) values (current_setting('t.c2')::uuid,'r1','X')$$,'row-level security','casa um não grava na casa dois');
 reset role;
-update casa_equipe set user_id='00000000-0000-0000-0000-0000000000c1', login='ana', senha_provisoria=true where id='e2';
+update casa_equipe set user_id='00000000-0000-0000-0000-0000000000c1', login='ana' where id='e2';
 set role authenticated;
 
 select pg_temp.como('c1','ana.x@equipe.casa.wepill.com.br');
-select pg_temp.ok((select count(*) from residentes)=1 and (minhas_casas()->0->>'senha_provisoria')::boolean and minhas_casas()->0->>'capacidade' is null,'profissional sem e-mail entra e é avisado para trocar a senha');
-select casa_senha_trocada();
-select pg_temp.ok(not (minhas_casas()->0->>'senha_provisoria')::boolean,'senha trocada');
+select pg_temp.ok((select count(*) from residentes)=1 and minhas_casas()->0->>'capacidade' is null,'profissional sem e-mail entra e vê a casa dele');
 select pg_temp.nega($$insert into casa_equipe(casa_id,id,nome,admin) values (current_setting('t.c1')::uuid,'e9','Z',true)$$,'row-level security','profissional não mexe na equipe');
 select pg_temp.nega($$select casa_uid_do_email('rita@um.com')$$,'permission denied','ninguém procura usuário por e-mail');
 

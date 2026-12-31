@@ -375,12 +375,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,247
    <label for="lRt">Responsável técnico(a)</label><input type="text" id="lRt" maxlength="80">
    <button class="btn" style="width:100%;margin-top:16px" id="lAtiva">Confirmar e começar</button>
   </div>
-  <div id="lStep5" hidden>
-   <p class="note" style="text-align:left">Crie uma senha só sua. Cada dose fica registrada no seu nome.</p>
-   <label for="lNova">Nova senha (6 ou mais letras ou números)</label><input type="password" id="lNova" autocomplete="new-password" maxlength="60">
-   <label for="lNova2">Repita a senha</label><input type="password" id="lNova2" autocomplete="new-password" maxlength="60">
-   <button class="btn" style="width:100%;margin-top:16px" id="lTroca">Salvar senha e entrar</button>
-  </div>
   <div id="lPick" hidden></div>
   <p class="meta" id="lMsg" role="status" style="min-height:1.4em;margin-top:10px"></p>
   <a class="linkb" id="lDemo" href="?demo" style="display:inline-block;text-decoration:none;line-height:44px">Ver a demonstração (nada é salvo)</a>
@@ -603,30 +597,33 @@ function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,
  if(k==='cont'&&v.resp)r.cont.forEach(x=>x.resp=false);
  if(item)Object.assign(item,v);else (r[k]=r[k]||[]).push({id:uid(),...v});toast('Salvo')},{del:item?()=>{r[k]=r[k].filter(x=>x!==item)}:null})}
 /* profissional entra com código da casa + nome + senha; e-mail só para quem administra */
-function eqForm(p){const eu=p&&EU&&p.id===EU.id,pede=!DEMO&&!p?.login;
- const f=[['nome','Nome completo','text',null,true],['funcao','Função','select',FUNC.includes(p?.funcao)||!p?.funcao?FUNC:[p.funcao,...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]];
- if(!DEMO){f.push(['login',p?.login?'Nome para entrar':'Nome para entrar (deixe vazio se não vai usar o sistema)','text',null,true],['senha',p?.login?'Nova senha (só se for trocar)':'Senha provisória (6 ou mais letras ou números)','text',null,true]);
-  if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
+function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
+ const f=[['nome','Nome (é com ele que a pessoa entra)','text',null,true]];
+ if(!DEMO)f.push(['senha',tem?'Nova senha (só se for trocar)':'Senha','password'],['senha2','Confirmar senha','password']);
+ f.push(['funcao','Função','select',FUNC.includes(p?.funcao)||!p?.funcao?FUNC:[p.funcao,...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]);
+ if(!DEMO){if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
   if(p?.email)f.push(['email','E-mail de acesso do responsável','email',null,true])}
- form(p?'Editar profissional':'Novo profissional',f,p?{...p,senha:''}:{},v=>{
+ form(p?'Editar profissional':'Novo profissional',f,p||{},v=>{
   if(!v.nome){toast('Preencha o nome');return false}
-  const lg=Nuvem.login(v.login),se=v.senha||'',em=(v.email||'').toLowerCase();
+  const lg=Nuvem.login(v.nome),se=v.senha||'',em=(v.email||'').toLowerCase();
   if(em&&S.equipe.some(x=>x!==p&&x.email===em)){toast('Já existe alguém na equipe com esse e-mail');return false}
-  if(!DEMO&&(lg!==(p?.login||'')||se)){
-   if(!lg){toast('Escreva o nome para entrar');return false}
-   if(S.equipe.some(x=>x!==p&&x.login===lg)){toast('Já existe alguém com esse nome para entrar. Use nome e sobrenome');return false}
-   if(se.length<6){toast(p?.login?'Para mudar o acesso, crie uma nova senha':'Crie uma senha com 6 ou mais letras ou números');return false}}
+  if(!DEMO&&(se||v.senha2||(tem&&lg!==p.login))){
+   if(!lg){toast('Escreva o nome com letras');return false}
+   if(S.equipe.some(x=>x!==p&&x.login===lg)){toast('Já existe alguém com esse nome. Use nome e sobrenome');return false}
+   if(!se){toast('Para mudar o nome, digite também a senha');return false}
+   if(se.length<6){toast('A senha precisa de 6 ou mais letras ou números');return false}
+   if(se!==v.senha2){toast('As duas senhas estão diferentes');return false}}
   const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('admin' in v)d.admin=v.admin;if('email' in v)d.email=em;
   let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
   if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
- {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':pede?'A pessoa entra com o código da casa, este nome e a senha. No primeiro acesso ela cria a própria senha. Não precisa de e-mail.':'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.'})}
+ {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 6 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
+ $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
 async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
-  await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();acessoPronto(x,se)}
+  await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  catch(er){toast(erroTxt(er))}}
-function acessoPronto(q,se){const cod=CATUAL?.codigo||'',link=location.origin+location.pathname+'?c='+cod;
- const t=`Olá, ${q.nome.split(' ')[0]}! Seu acesso ao sistema da ${S.casa.nome}:\n${link}\nCódigo da casa: ${cod}\nNome: ${q.login}\nSenha provisória: ${se}\nNo primeiro acesso você cria a sua própria senha.`;
- form('Acesso criado',[['msg','Entregue estes dados para '+q.nome,'textarea']],{msg:t},()=>{const c=navigator.clipboard;(c?c.writeText(t):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast('Selecione o texto e copie'));return 'keep'},{ok:'Copiar mensagem',note:'Anote agora: por segurança, a senha não aparece de novo.'});$('g_msg').readOnly=true;$('g_msg').rows=7}
+function copiaAcesso(){const cod=CATUAL.codigo,t=`Sistema da ${S.casa.nome}: ${location.origin+location.pathname}?c=${cod}\nCódigo da casa: ${cod}\nEntre com o seu nome e a sua senha.`;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link copiado. Envie para a equipe')).catch(()=>toast('Código da casa: '+cod))}
 function qtForm(q){form(q?'Editar quarto':'Novo quarto',[['num','Número'],['leitos','Leitos','number'],['tipo','Tipo','text',null,true]],q||{leitos:2,tipo:'Duplo'},v=>{if(!v.num){toast('Preencha o número');return false}v.leitos=+v.leitos||1;if(q){S.res.forEach(r=>{if(String(r.quarto)===q.num)r.quarto=v.num});Object.assign(q,v)}else S.quartos.push({id:uid(),...v});toast('Salvo')},{del:q&&!occ(q).length?()=>{S.quartos=S.quartos.filter(x=>x!==q)}:null})}
 /* ===== Módulo WePill: remédios e consultas com o mesmo jeito de cadastrar, informar e avisar do app WePill ===== */
 const CATS={remedio:'Remédio',suplemento:'Suplemento',vitamina:'Vitamina',fito:'Fitoterápico'};
@@ -857,9 +854,9 @@ function viewFam(){
  <div class="card"><div class="rows">${L.map(({r,c})=>`<button class="it" data-a="editSub" data-k="cont" data-rid="${r.id}" data-id="${c.id}"><span><b>${esc(c.nome)} ${c.resp?'<span class="chip">Responsável</span>':''}</b><small>${esc(c.par)} de ${esc(r.nome)} · ${esc(c.fone)}</small></span><span class="chip n">Quarto ${esc(r.quarto)}</span></button>`).join('')||'<p class="meta">Nenhum familiar cadastrado.</p>'}</div></div>`;
 }
 function viewEquipe(){
- return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div><button class="btn" data-a="novoEq">+ Novo profissional</button></div>
+ return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div>${DEMO||!CATUAL?'':'<button class="btn line" data-a="copiaAcesso">Copiar link da equipe</button>'}<button class="btn" data-a="novoEq">+ Novo profissional</button></div>
  <div class="stats">${TURNOS.map(t=>`<div class="stat"><b>${S.equipe.filter(p=>p.turno===t).length}</b><span>${t}</span></div>`).join('')}</div>
- <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra como '+esc(p.login):p.email?' · entra pelo e-mail':' · sem acesso'}${p.admin?' · administra':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
+ <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra com senha':p.email?' · entra pelo e-mail':' · sem senha'}${p.admin?' · administra':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
 }
 function viewQuartos(){
  const tot=leitos(),oc=ocupados();
@@ -1055,8 +1052,8 @@ async function sair(){if(DEMO){S.user='';S.view='inicio';S.draft=null;render();r
  if(PRONTO&&Nuvem.pendente(S)){toast('Salvando antes de sair...');try{await Nuvem.agora(S)}catch(e){}}
  PRONTO=false;try{await Nuvem.sair()}catch(e){}S=vazio();MINHAS=[];lStep(0);render()}
 const lMsg=m=>{$('lMsg').textContent=m||''};
-function lStep(n){[0,1,2,3,4,5].forEach(i=>$('lStep'+i).hidden=i!==n);$('lPick').hidden=true;lMsg('')}
-const erroTxt=e=>{const m=String(e&&e.message||e||'');return /invalid login/i.test(m)?'Código da casa, nome ou senha não conferem.':/different from the old/i.test(m)?'Escolha uma senha diferente da atual.':/weak|password should/i.test(m)?'Escolha uma senha mais difícil.':/too many|rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':/rate|seconds|60/i.test(m)?'Espere um minuto e peça outro código.':/expired|invalid|token/i.test(m)?'Código errado ou vencido. Confira o e-mail ou peça outro.':/fetch|network|Failed/i.test(m)?'Sem internet. Tente de novo.':m.replace(/^.*exception:?\s*/i,'')||'Não deu certo. Tente de novo.'};
+function lStep(n){[0,1,2,3,4].forEach(i=>$('lStep'+i).hidden=i!==n);$('lPick').hidden=true;lMsg('')}
+const erroTxt=e=>{const m=String(e&&e.message||e||'');return /invalid login/i.test(m)?'Código da casa, nome ou senha não conferem.':/weak|password should/i.test(m)?'Escolha uma senha mais difícil.':/too many|rate limit/i.test(m)?'Muitas tentativas. Espere alguns minutos.':/rate|seconds|60/i.test(m)?'Espere um minuto e peça outro código.':/expired|invalid|token/i.test(m)?'Código errado ou vencido. Confira o e-mail ou peça outro.':/fetch|network|Failed/i.test(m)?'Sem internet. Tente de novo.':m.replace(/^.*exception:?\s*/i,'')||'Não deu certo. Tente de novo.'};
 let LEMAIL='',EU=null;
 async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
  const {S:D,me}=await Nuvem.abrir(c.id,email);EU=me;CATUAL=c;
@@ -1073,9 +1070,8 @@ async function depoisDoLogin(email){LEMAIL=email;const cs=MINHAS=await Nuvem.cas
 function escolheCasa(){lStep(-1);const P=$('lPick');P.hidden=false;
  P.innerHTML='<p class="note">Escolha a casa</p>'+MINHAS.map(x=>`<button type="button" class="btn line" style="width:100%;margin-top:8px" data-casa="${esc(x.id)}">${esc(x.nome)}</button>`).join('');
  P.onclick=e=>{const b=e.target.closest('[data-casa]');if(b)entrarNa(MINHAS.find(x=>x.id===b.dataset.casa)).catch(er=>lMsg(erroTxt(er)))}}
-/* antes de abrir: senha provisória e primeiro acesso da casa */
+/* antes de abrir: primeiro acesso da casa */
 async function entrarNa(c){CATUAL=c;
- if(c.senha_provisoria){lStep(5);$('lNova').focus();return}
  if(c.situacao==='aguardando'&&c.admin){lStep(4);const {S:D}=await Nuvem.abrir(c.id,LEMAIL);$('lCasa').value=D.casa.nome||'';$('lCidade').value=D.casa.cidade||'';$('lRt').value=D.casa.rt||'';return}
  return abrirCasa(c,LEMAIL)}
 async function trocarCasa(){if(Nuvem.pendente(S))try{await Nuvem.agora(S)}catch(e){}
@@ -1098,8 +1094,6 @@ $('lEquipe').addEventListener('click',()=>lStep(0));
 lBotao('lEntra','Entrando...',async()=>{const cod=Nuvem.codigo($('lCod').value),nm=$('lNomeE').value.trim(),se=$('lSenha').value;
  if(cod.length!==6)return lMsg('O código da casa tem 6 letras ou números. Peça ao responsável.');if(!Nuvem.login(nm)||!se)return lMsg('Preencha seu nome e a senha.');
  const u=await Nuvem.entrarSenha(cod,nm,se);$('lSenha').value='';localStorage.setItem('wepill-casa-codigo',cod);await depoisDoLogin(u.email)});
-lBotao('lTroca','Salvando...',async()=>{const a=$('lNova').value;if(a.length<6)return lMsg('Use 6 ou mais letras ou números.');if(a!==$('lNova2').value)return lMsg('As duas senhas estão diferentes.');
- await Nuvem.trocarSenha(a);$('lNova').value=$('lNova2').value='';CATUAL.senha_provisoria=false;await entrarNa(CATUAL)});
 lBotao('lAtiva','Abrindo a casa...',async()=>{const nm=$('lCasa').value.trim();if(nm.length<2)return lMsg('Escreva o nome da casa.');
  const d={nome:nm,cidade:$('lCidade').value.trim(),rt:$('lRt').value.trim()};await Nuvem.ativar(CATUAL.id);CATUAL.situacao='ativa';await abrirCasa({...CATUAL,nome:nm},LEMAIL);
  Object.assign(S.casa,d);save();render();toast('Casa pronta. Cadastre os quartos, a equipe e os residentes')});
@@ -1151,6 +1145,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='consNova')consForm(r,null);
  else if(a==='consNovaG')consForm(null,null);
  else if(a==='consEdit'){const rr=S.res.find(x=>x.id===b.dataset.rid);consForm(rr,rr.cons.find(x=>x.id===b.dataset.id))}
+ else if(a==='copiaAcesso')copiaAcesso();
  else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
  else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
  else if(a==='novoQt')qtForm(null);

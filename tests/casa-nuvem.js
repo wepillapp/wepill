@@ -55,20 +55,18 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  // equipe: põe a Ana
  await p.click('nav button[data-v="mais"]').catch(()=>{});await W(200);await p.evaluate(()=>{__db.offline=false});
  await p.click('[data-to="equipe"]');await W(200);await p.click('[data-a="novoEq"]');A(!(await p.isVisible('#g_email')),'cadastro do profissional não pede e-mail');
- await p.fill('#g_nome','Ana Ribeiro');await p.fill('#g_login','Ana');await p.fill('#g_senha','123');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('6 ou mais'),'senha curta avisa');
- await p.fill('#g_senha','flor2026');await shot('casa-4-novo-profissional');await p.click('#gOk');await W(1500);
- A(await p.isVisible('#g_msg')&&(await p.inputValue('#g_msg')).includes('flor2026'),'mostra os dados para entregar');await shot('casa-5-acesso-criado');await p.click('#gX');
- D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana'&&!e.email&&!e.admin),'Ana na equipe, sem e-mail');await shot('casa-6-equipe');
- await p.click('[data-a="novoEq"]');await p.fill('#g_nome','Ana Souza');await p.fill('#g_login','ANA');await p.fill('#g_senha','outra2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('Use nome e sobrenome'),'nome repetido avisa');
- await p.fill('#g_login','Ana Souza');await p.check('#g_admin');await p.click('#gOk');await W(1200);await p.click('#gX');D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.souza'&&e.admin),'segundo administrador');
+ await p.fill('#g_nome','Ana Ribeiro');await p.fill('#g_senha','123');await p.fill('#g_senha2','123');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('6 ou mais'),'senha curta avisa');
+ await p.fill('#g_senha','flor2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('diferentes'),'senhas diferentes avisa');
+ await p.fill('#g_senha2','flor2026');await p.evaluate(()=>{const d=document.getElementById('gdlg');d.scrollTop=0;document.activeElement.blur();document.getElementById('toast').classList.remove('on')});await W(300);await shot('casa-4-novo-profissional');await p.click('#gOk');await W(1500);
+ A(!(await p.isVisible('#gdlg')),'cadastro em uma tela só');await W(2300);await shot('casa-6-equipe');
+ D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.ribeiro'&&!e.email&&!e.admin),'Ana na equipe, sem e-mail');
+ await p.click('[data-a="novoEq"]');await p.fill('#g_nome','ANA RIBEIRO');await p.fill('#g_senha','outra2026');await p.fill('#g_senha2','outra2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('Use nome e sobrenome'),'nome repetido avisa');
+ await p.fill('#g_nome','Ana Souza');await p.check('#g_admin');await p.click('#gOk');await W(1200);D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.souza'&&e.admin),'segundo administrador');
  await W(14500);D=await db();A((D.tables.casa_doses||[]).length===1,'dose da hora sem internet foi enviada depois');
  // sair e entrar como Ana, sem e-mail
  await p.click('nav button[data-v="inicio"]');await W(200);await p.click('#main [data-a="sair"]');await W(600);A(await p.isVisible('#lCod'),'saiu');
- await porSenha('k7mp4x','Ana','errada1');A((await txt('#lMsg')).includes('não conferem'),'senha errada avisa');
- await porSenha('k7mp4x','ANA','flor2026');A(await p.isVisible('#lNova'),'primeiro acesso pede senha nova');await shot('casa-7-senha-nova');
- await p.fill('#lNova','minha2026');await p.fill('#lNova2','outra');await p.click('#lTroca');await W(100);A((await txt('#lMsg')).includes('diferentes'),'senhas diferentes avisa');
- await p.fill('#lNova2','minha2026');await p.click('#lTroca');await W(900);
- A((await txt('#main')).includes('Ana'),'Ana entrou com a senha dela');
+ await porSenha('k7mp4x','Ana Ribeiro','errada1');A((await txt('#lMsg')).includes('não conferem'),'senha errada avisa');
+ await porSenha('k7mp4x','ana  ribeiro','flor2026');A(!(await p.isVisible('#login'))&&(await txt('#main')).includes('Ana'),'Ana entra direto com nome e senha, em maiúsculas ou minúsculas');
  await p.click('nav button[data-v="mais"]').catch(()=>{});await W(200);await p.click('[data-to="equipe"]');await W(200);await p.click('[data-a="novoEq"]');await W(200);
  A(!(await p.isVisible('#g_nome'))&&(await txt('#toast')).includes('Só o responsável'),'Ana não mexe na equipe');
  await p.screenshot({path:OUT+'/casa-8-ana.png'});
