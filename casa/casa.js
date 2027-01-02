@@ -100,7 +100,10 @@ function voltarTela(){const t=HIST.pop();if(!t)return;if(S.view==='aval')S.draft
  if(t.view==='aval'&&!S.draft){const r=S.res.find(x=>x.id===t.sel);if(r){VOLTANDO=true;S.sel=r.id;startAval(r);return}t.view='res'}
  S.view=t.view;S.sel=t.sel;if(t.view==='res'&&t.sel)S.tab=S.tab||'resumo';VOLTANDO=true;render();scrollTo(0,0)}
 addEventListener('popstate',()=>{if(HIST.length)voltarTela()});
-function render(){
+/* cada ficha aberta fica anotada uma vez, até a pessoa sair dela */
+let FICHA=null;
+function anotaFicha(){const f=(S.view==='res'||S.view==='aval')&&S.sel||null;if(f!==FICHA){FICHA=f;if(f&&!DEMO&&PRONTO)Nuvem.abriu('ficha',f)}}
+function render(){anotaFicha();
  $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;pintaLogo();
  document.body.classList.toggle('out',!S.user);
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
@@ -238,8 +241,13 @@ async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  catch(er){toast(erroTxt(er))}}
 function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
-async function histPessoa(id,nome){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
- try{const L=await Nuvem.historico(id);$('aBody').innerHTML=L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.texto)}</b><small>${esc(new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</small></span></div>`).join('')}</div>`:'<p class="meta">Nada anotado ainda.</p>'}
+const quando=d=>esc(new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}));
+async function histPessoa(id,nome,ac){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ const abas=`<div class="tabs" style="margin-bottom:12px">${[['','O que fez'],['1','O que abriu']].map(([v,t])=>`<button type="button" data-hid="${esc(id)}" data-hn="${esc(nome)}" data-ha="${v}" aria-pressed="${!!v===!!ac}">${t}</button>`).join('')}</div>`;
+ try{const L=ac?await Nuvem.acessos('equipe_id',id):await Nuvem.historico(id);$('aBody').innerHTML=abas+(L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.texto)}</b><small>${quando(x.em)}</small></span></div>`).join('')}</div>`:'<p class="meta">Nada anotado ainda.</p>')}
+ catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
+async function quemAbriu(r){$('aT').textContent='Quem abriu · '+r.nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ try{const L=await Nuvem.acessos('residente_id',r.id);$('aBody').innerHTML=L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.nome)}</b><small>${quando(x.em)}</small></span></div>`).join('')}</div>`:'<p class="meta">Ninguém abriu esta ficha desde que o registro começou.</p>'}
  catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
 async function histGeral(){$('aT').textContent='Histórico da equipe';$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
  const bot=(p,extra)=>`<button type="button" class="avr" data-hid="${esc(p.id)}" data-hn="${esc(p.nome)}"><i></i><span><b>${esc(p.nome)}</b><small>${esc(extra)}</small></span><span class="avg">›</span></button>`;
@@ -301,7 +309,20 @@ function consAvisos(c){const out=[],[y,mo,d]=c.data.split('-').map(Number),[hh,m
  if(c.d1!==false){const a=new Date(t);a.setDate(a.getDate()-1);a.setHours(9,0,0,0);out.push({k:'d1',when:a})}
  if(c.h2!==false)out.push({k:'h2',when:new Date(t-2*3600e3)});return{t,out}}
 const avisoTxt=w=>SEM[w.getDay()]+', '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+' às '+pad(w.getHours())+':'+pad(w.getMinutes());
-function alertas(){const A=[],D=dosesHoje();
+/* avisos entre a equipe: remédio suspenso (chega para quem administra) e pedido de suspensão (chega para a enfermagem e o médico) */
+function alertaDe(x){return x.tipo==='pedido'?{sev:'bad',t:`${x.nome} pede para suspender ${x.remedio}`,s:`${x.residente} · ${x.motivo}`,aviso:x.id}:{sev:'warn',t:`${x.nome} suspendeu ${x.remedio}`,s:`${x.residente} · ${quando(x.em)}`,aviso:x.id}}
+async function responde(x,msg){try{await Nuvem.responderAviso(x.id);S.avisos=S.avisos.filter(a=>a.id!==x.id);render();toast(msg)}catch(er){toast(erroTxt(er))}}
+function avisoAbre(id){const x=(S.avisos||[]).find(a=>a.id===id);if(!x)return;const r=S.res.find(r=>r.id===x.residente_id),m=r&&r.meds.find(m=>m.id===x.item_id),note=`${x.residente} · ${x.remedio} · ${x.nome}, ${quando(x.em)}${x.motivo?' · Motivo: '+x.motivo:''}`;
+ if(x.tipo==='suspenso')return form('Remédio suspenso',[],{},()=>{responde(x,'Registrado que você está ciente')},{ok:'Ciente',note});
+ if(!pode('prescricao'))return form('Pedido de suspensão',[],{},()=>{},{ok:'Entendi',note:note+'. Quem decide é a enfermagem ou o médico.'});
+ if(!m)return responde(x,'Este remédio já não está nos horários');
+ form('Pedido de suspensão',[],{},()=>{$('gdlg').close();suspender(r.id,m);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
+function suspender(rid,it){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')})}
+/* quem dá o remédio mas não muda a receita pede, e a enfermagem ou o médico decide */
+function pedeSuspensao(r,m){let indo=false;form('Pedir suspensão',[['motivo','O que aconteceu?','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo');return false}if(indo)return false;indo=true;
+ Nuvem.pedirSuspensao(m.id,v.motivo).then(x=>{$('gdlg').close();toast(x.ja?'Já existe um pedido para este remédio':'Pedido enviado à enfermagem')},er=>toast(erroTxt(er))).finally(()=>{indo=false});return false},
+ {ok:'Enviar pedido',note:`${m.nome} ${m.dose||''} · ${r.nome}. Até a resposta, o remédio continua nos horários. Se for urgente, avise a enfermagem agora.`})}
+function alertas(){const A=(S.avisos||[]).map(alertaDe),D=dosesHoje();
  const late=D.filter(d=>d.estado==='atrasada'),esq=D.filter(d=>d.estado==='esquecida');
  if(late.length)A.push({sev:'bad',t:`${late.length} ${late.length>1?'doses atrasadas':'dose atrasada'}`,s:late.slice(0,3).map(d=>`${d.h} ${d.m.nome} · ${d.r.nome.split(' ')[0]}`).join(' · ')+(late.length>3?' · …':''),to:'meds'});
  if(esq.length)A.push({sev:'bad',t:`${esq.length} ${esq.length>1?'doses passaram':'dose passou'} 2 horas sem "Tomei"`,s:'Marque se foi dada ou o motivo de não ter sido.',to:'meds'});
@@ -314,7 +335,7 @@ function alertas(){const A=[],D=dosesHoje();
   interRes(r).filter(x=>x.sev!=='leve').slice(0,2).forEach(x=>A.push({sev:x.sev==='grave'?'bad':'warn',t:`${x.t} · ${r.nome.split(' ')[0]}`,s:`${x.a.nome} com ${x.b.nome}. ${x.o}`,rid:r.id}))});
  return A}
 function alertBox(A,lim=6){if(!A.length)return '';
- return `<div class="alerts">${A.slice(0,lim).map(a=>`<button class="al ${a.sev}" data-a="alGo" ${a.to?`data-to="${esc(a.to)}"`:`data-rid="${esc(a.rid)}"`}><span class="ali">${a.sev==='bad'?'!':'i'}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}${A.length>lim?`<p class="meta">E mais ${A.length-lim} ${A.length-lim>1?'avisos':'aviso'}.</p>`:''}</div>`}
+ return `<div class="alerts">${A.slice(0,lim).map(a=>`<button class="al ${a.sev}" data-a="alGo" ${a.aviso?`data-av="${esc(a.aviso)}"`:a.to?`data-to="${esc(a.to)}"`:`data-rid="${esc(a.rid)}"`}><span class="ali">${a.sev==='bad'?'!':'i'}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}${A.length>lim?`<p class="meta">E mais ${A.length-lim} ${A.length-lim>1?'avisos':'aviso'}.</p>`:''}</div>`}
 
 /* ---- lista da Anvisa (CMED), a mesma do WePill ---- */
 let CMED=null,CMEDP=null,EAN=null;
@@ -556,7 +577,7 @@ function detail(r){
  const color=v=>v===1?'var(--g)':v===2?'var(--a)':'var(--r)';
  return `
  <div class="card">
-  <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${grauChip(r.grau)}</div>
+  <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${!DEMO&&Nuvem.admin?'<button class="btn line" data-a="quemAbriu">Quem abriu</button>':''}${grauChip(r.grau)}</div>
   ${r.alerg?`<p class="note" style="background:var(--rs);color:var(--ri)"><b>Alergia:</b> ${esc(r.alerg)}</p>`:''}
   <div class="tabs">${TABS.map(t=>`<button data-a="tab" data-t="${esc(t[0])}" aria-pressed="${(S.tab||'resumo')===t[0]}">${t[1]}${['cont','meds','cons'].includes(t[0])?` (${(r[t[0]]||[]).length})`:''}</button>`).join('')}</div>
  </div>
@@ -653,7 +674,7 @@ function viewGuia(){
 
 
 $('mdX').addEventListener('click',()=>{$('mdlg').close();MD=null});
-$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);render();toast('Remédio suspenso. O registro fica guardado')})});
+$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)suspender(rid,it)});
 $('mdForm').addEventListener('submit',e=>{e.preventDefault();mdSave()});
 $('mdlg').addEventListener('click',e=>{if(!MD)return;const b=e.target.closest('button');if(!b||b.type==='submit'||b.id)return;const d=MD.d,ds=b.dataset;
  if('madd' in ds){mdRead();d.horas.push('12:00');mdDraw()}
@@ -674,7 +695,7 @@ $('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(d
 document.querySelector('nav .sair').addEventListener('click',()=>sair());
 $('qX').addEventListener('click',()=>$('qdlg').close());
 $('aX').addEventListener('click',()=>$('adlg').close());
-$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
+$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn,h.dataset.ha);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.aviso)return avisoAbre(a.aviso);if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
 $('qEdit').addEventListener('click',()=>{if(!podeOuAvisa('quarto'))return;$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 /* aparelho compartilhado: sem uso, a casa sai da tela e o login é encerrado (5 min com senha, 15 min para quem entra por código no e-mail) */
@@ -700,7 +721,7 @@ async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
  D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cons=r.cons||[];r.cont=r.cont||[];r.planilhas=r.planilhas||['A','B','C']});
  D.casa={...CASA_PADRAO,...D.casa};
  Object.assign(S,D,{user:(me&&me.nome||email.split('@')[0]).split(' ')[0],view:'inicio',sel:null,draft:null});
- Nuvem.base(S);PRONTO=true;localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);
+ Nuvem.base(S);PRONTO=true;Nuvem.abriu('entrada');localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);
  if(GUARDA&&GUARDA.uid===Nuvem.uid&&GUARDA.casa===c.id&&S.res.some(r=>r.id===GUARDA.sel)){Object.assign(S,{draft:GUARDA.draft,sel:GUARDA.sel,view:GUARDA.view});toast('Sua avaliação continua de onde parou')}GUARDA=null;render();scrollTo(0,0)}
 let MINHAS=[],CATUAL=null;
 async function depoisDoLogin(email){LEMAIL=email;const cs=MINHAS=await Nuvem.casas();
@@ -752,7 +773,7 @@ else{
  Nuvem.sessao().then(async u=>{if(!u)return;if(localStorage.getItem(TRAVA)||parado()){LEMAIL=u.email;await Nuvem.sair();telaTravada('','Entre de novo para continuar.');return}return depoisDoLogin(u.email)}).catch(er=>lMsg(erroTxt(er)));
  /* a cada minuto, se ninguém está mexendo, traz o que o resto da equipe gravou */
  const recarrega=async()=>{try{const {S:D,me}=await Nuvem.abrir(Nuvem.casa,LEMAIL);if(Nuvem.pendente(S)&&!recarrega.forca)return;recarrega.forca=false;EU=me||EU;D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cont=r.cont||[]});D.casa={...CASA_PADRAO,...D.casa};
-   const ui={view:S.view,sel:S.sel,tab:S.tab,user:S.user,filter:S.filter,map:S.map,draft:S.draft};Object.assign(S,D,ui);Nuvem.base(S);const y=scrollY;render();scrollTo(0,y)}
+   const ui={view:S.view,sel:S.sel,tab:S.tab,user:S.user,filter:S.filter,map:S.map,draft:S.draft},vi=new Set((S.avisos||[]).map(a=>a.id)),novo=D.avisos.find(a=>!vi.has(a.id));Object.assign(S,D,ui);if(novo)toast(alertaDe(novo).t);Nuvem.base(S);const y=scrollY;render();scrollTo(0,y)}
   catch(e){if(e&&e.code==='PGRST116'){Nuvem.base(S);travar('Seu acesso terminou. Entre de novo.')}}};
  Nuvem.recarrega=()=>{recarrega.forca=true;return recarrega()};
  setInterval(()=>{if(!PRONTO||document.hidden||S.draft||document.querySelector('dialog[open]')||Nuvem.pendente(S))return;recarrega()},60000);
@@ -764,6 +785,7 @@ $('main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
+ if(a==='medEdit'&&!pode('prescricao')&&pode('dose')){const r=S.res.find(x=>x.id===(b.dataset.rid||S.sel)),m=r&&r.meds.find(x=>x.id===b.dataset.id);if(m)pedeSuspensao(r,m);return}
  if(EXIGE[a]&&!podeOuAvisa(EXIGE[a]))return;
  if(a==='buscaAbre'){S.sel=b.dataset.id;S.view='res';S.tab=b.dataset.t;render();scrollTo(0,0)}
  else if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
@@ -790,7 +812,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='logoTira'){delete S.casa.logo;render();toast('Logo removida')}
  else if(a==='mf'){S.mf=b.dataset.f;RECENT.clear();render()}
  else if(a==='qtVer')qtVer(S.quartos.find(x=>x.id===b.dataset.id));
- else if(a==='alGo'){if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
+ else if(a==='alGo'){if(b.dataset.av)return avisoAbre(+b.dataset.av);if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
  else if(a==='medNovo')medForm(r,null);
  else if(a==='medNovoG')medForm(null,null);
  else if(a==='medEdit')medForm(r,r.meds.find(x=>x.id===b.dataset.id));
@@ -800,6 +822,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='copia')baixaCopia(b);
  else if(a==='copiaAcesso')copiaAcesso();
  else if(a==='histGeral')histGeral();
+ else if(a==='quemAbriu'){const r=S.res.find(x=>x.id===S.sel);if(r&&Nuvem.admin)quemAbriu(r)}
     else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
  else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
  else if(a==='novoQt')qtForm(null);
