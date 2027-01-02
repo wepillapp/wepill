@@ -1216,7 +1216,7 @@ const PLANS=[
   {id:'destaque',nome:'Destaque',grupo:'par',preco:79,feat:true,inclui:'Topo da categoria, foto, selo Parceiro e uma oferta para quem usa o WePill'},
 ];
 const FREE_FEATS=['Até 3 itens na lista','Alarme na hora, mesmo com o app fechado','Alertas de alergia e de combinações','Ficha de emergência'];
-const PREM_FEATS=['Itens ilimitados e vários horários por item','Controle da caixa: reposição e aviso de "em falta"','Relatório em PDF para a consulta','Alarme que insiste até você confirmar','Cópia de segurança da lista na sua conta'];
+const PREM_FEATS=['Itens ilimitados e vários horários por item','Controle da caixa: reposição e aviso de "em falta"','Relatório em PDF para a consulta','Alarme que repete se você não confirmar','Cópia de segurança da lista na sua conta'];
 /* v97: plano Grátis = 3 itens. Lançamento: Premium de presente até 31/12/2026 (nada é apagado depois). */
 const FREE_MAX=3,GIFT_END=new Date('2027-01-01T00:00:00-03:00').getTime();
 function giftOn(){return false} /* v109: presente de lançamento cancelado (venda começa em 26/11) */
@@ -2063,7 +2063,7 @@ function planCard(){const ck='<svg viewBox="0 0 24 24" fill="none" stroke="curre
   const n=S.list.length,pct=Math.min(100,Math.round(n/FREE_MAX*100));
   return `<div class="plancard"><img class="pc-logo" src="capsula.webp" alt=""><span class="pc-tag">${giftOn()?'🎁 Premium de presente até 31/12':'Seu plano: Grátis'}</span><b class="pc-t">Libere o WePill completo</b>
     ${giftOn()?`<span class="pc-s">Depois de 31/12 o Grátis cobre ${FREE_MAX} itens. Nada do que você cadastrou será apagado.</span>`:`<div class="pc-bar"><i style="width:${pct}%"></i></div><span class="pc-s">${n} de ${FREE_MAX} itens usados</span>`}
-    ${li(['Itens sem limite','Relatório em PDF para a consulta','Alarme que insiste até você confirmar'])}
+    ${li(['Itens sem limite','Relatório em PDF para a consulta','Alarme que repete se você não confirmar'])}
     <button class="btn block tap" data-goplanos>Ver planos</button></div>`}
 /* v138: cartão do plano Família mostra quem está conectado; toque abre a lista de quem já tomou hoje */
 function pcFam(){const chev=`<span class="pcf-go">${sv('<path d="M9 6l6 6-6 6"/>',2.4)}</span>`;
