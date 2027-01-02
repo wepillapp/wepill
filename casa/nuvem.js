@@ -59,6 +59,10 @@ window.Nuvem={
  async entrarSenha(cod,nome,senha){const c=await sb();const r=await c.auth.signInWithPassword({email:login(nome)+'.'+codigo(cod).toLowerCase()+'@'+DOMINIO,password:senha});if(r.error)throw r.error;return r.data.user},
  async darAcesso(equipeId,nome,senha){const c=await sb();const r=await c.functions.invoke('casa-equipe',{body:{casa:CASA,equipe_id:equipeId,login:login(nome),senha}});if(r.error)throw r.error;if(r.data&&r.data.erro)throw new Error(r.data.erro);return r.data},
  async ativar(casaId){return rpc('casa_ativar',{p_casa:casaId})},
+ /* bloquear = sem acesso na hora; liberar = volta com a mesma senha. Fica anotado no histórico */
+ async bloquear(equipeId,ativo){const c=await sb();chk(await c.from('casa_equipe').update({ativo}).eq('casa_id',CASA).eq('id',equipeId))},
+ async historico(equipeId){const c=await sb();return chk(await c.from('casa_historico').select('em,texto').eq('casa_id',CASA).eq('equipe_id',equipeId).order('em',{ascending:false}).limit(300))||[]},
+ async exEquipe(){return rpc('casa_ex_equipe',{p_casa:CASA})||[]},
  /* arquivo com tudo da casa, no formato que copia.repor_arquivo (supabase/17-casa-copia.sql) sabe devolver ao banco */
  async copia(){const c=await sb(),d={versao:1,feita:new Date().toISOString(),casas:chk(await c.from('casas').select('*').eq('id',CASA))};
   for(const t of TABS){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
@@ -77,7 +81,7 @@ window.Nuvem={
   const me=(eq||[]).find(p=>(uid&&p.user_id===uid)||(p.email&&p.email===(email||'').toLowerCase()));ADMIN=!!(me&&me.admin);
   const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id).map(x=>({...x.dados,id:x.id}));
   const S={casa:{...casa.config,nome:casa.nome},
-   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin,login:p.login||''})),
+   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin,login:p.login||'',ativo:p.ativo!==false})),
    res:(res||[]).map(r=>({...r.dados,id:r.id,nome:r.nome||r.dados.nome||'',meds:by(it,r.id),cons:by(cs,r.id),avals:by(av,r.id).sort((a,b)=>(a.data||'')<(b.data||'')?-1:1)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),
    quartos:(qt||[]).map(x=>({id:x.id,num:x.num,leitos:x.leitos,tipo:x.tipo})).sort((a,b)=>a.num.localeCompare(b.num,'pt',{numeric:true})),
    dadas:{}};

@@ -617,11 +617,24 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
   let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
   if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
  {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 6 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
- $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
+ if(p&&!eu&&!DEMO&&podeEquipe()){$('gBody').insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn line sm" id="gBlq">'+(p.ativo===false?'Liberar acesso':'Bloquear acesso')+'</button><button type="button" class="btn line sm" id="gHist">Ver histórico</button></div>');
+  $('gBlq').addEventListener('click',async()=>{const novo=p.ativo===false,pn=p.nome.split(' ')[0];$('gdlg').close();
+   try{await Nuvem.bloquear(p.id,novo);p.ativo=novo;render();toast(novo?pn+' liberado. Entra de novo com a mesma senha':pn+' bloqueado. Sai dos aparelhos na hora')}catch(er){toast(erroTxt(er))}});
+  $('gHist').addEventListener('click',()=>{$('gdlg').close();histPessoa(p.id,p.nome)})}
+  $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
 async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  catch(er){toast(erroTxt(er))}}
+function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
+async function histPessoa(id,nome){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ try{const L=await Nuvem.historico(id);$('aBody').innerHTML=L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.texto)}</b><small>${esc(new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</small></span></div>`).join('')}</div>`:'<p class="meta">Nada anotado ainda.</p>'}
+ catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
+async function histGeral(){$('aT').textContent='Histórico da equipe';$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ const bot=(p,extra)=>`<button type="button" class="avr" data-hid="${esc(p.id)}" data-hn="${esc(p.nome)}"><i></i><span><b>${esc(p.nome)}</b><small>${esc(extra)}</small></span><span class="avg">›</span></button>`;
+ try{const ex=await Nuvem.exEquipe();$('aBody').innerHTML=`<div class="sec">Na equipe</div><div class="avl">${S.equipe.map(p=>bot(p,p.funcao||'')).join('')||'<p class="meta">Ninguém ainda.</p>'}</div>`+
+  (ex.length?`<div class="sec">Saíram da equipe</div><div class="avl">${ex.map(p=>bot(p,'Último registro '+new Date(p.ultimo).toLocaleDateString('pt-BR'))).join('')}</div>`:'')}
+ catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
 async function baixaCopia(b){b.disabled=true;toast('Preparando o arquivo...');
  try{const d=await Nuvem.copia(),u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),a=document.createElement('a');
   a.href=u;a.download=`copia-${Nuvem.login(S.casa.nome).replace(/\./g,'-')||'casa'}-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Cópia baixada: '+d.residentes.length+' residentes')}
@@ -858,9 +871,9 @@ function viewFam(){
  <div class="card"><div class="rows">${L.map(({r,c})=>`<button class="it" data-a="editSub" data-k="cont" data-rid="${r.id}" data-id="${c.id}"><span><b>${esc(c.nome)} ${c.resp?'<span class="chip">Responsável</span>':''}</b><small>${esc(c.par)} de ${esc(r.nome)} · ${esc(c.fone)}</small></span><span class="chip n">Quarto ${esc(r.quarto)}</span></button>`).join('')||'<p class="meta">Nenhum familiar cadastrado.</p>'}</div></div>`;
 }
 function viewEquipe(){
- return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div>${DEMO||!CATUAL?'':'<button class="btn line" data-a="copiaAcesso">Copiar link da equipe</button>'}<button class="btn" data-a="novoEq">+ Novo profissional</button></div>
+ return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div>${DEMO||!CATUAL?'':'<button class="btn line" data-a="copiaAcesso">Copiar link da equipe</button>'}${podeEquipe()&&!DEMO&&CATUAL?'<button class="btn line" data-a="histGeral">Histórico</button>':''}<button class="btn" data-a="novoEq">+ Novo profissional</button></div>
  <div class="stats">${TURNOS.map(t=>`<div class="stat"><b>${S.equipe.filter(p=>p.turno===t).length}</b><span>${t}</span></div>`).join('')}</div>
- <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra com senha':p.email?' · entra pelo e-mail':' · sem senha'}${p.admin?' · administra':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
+ <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${p.id}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra com senha':p.email?' · entra pelo e-mail':' · sem senha'}${p.admin?' · administra':''}${p.ativo===false?' · <b>bloqueado</b>':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
 }
 function viewQuartos(){
  const tot=leitos(),oc=ocupados();
@@ -1050,7 +1063,7 @@ $('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(d
 document.querySelector('nav .sair').addEventListener('click',()=>sair());
 $('qX').addEventListener('click',()=>$('qdlg').close());
 $('aX').addEventListener('click',()=>$('adlg').close());
-$('aBody').addEventListener('click',e=>{const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
+$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
 $('qEdit').addEventListener('click',()=>{$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 async function sair(){if(DEMO){S.user='';S.view='inicio';S.draft=null;render();return}
@@ -1152,7 +1165,8 @@ $('main').addEventListener('click',e=>{
  else if(a==='consEdit'){const rr=S.res.find(x=>x.id===b.dataset.rid);consForm(rr,rr.cons.find(x=>x.id===b.dataset.id))}
  else if(a==='copia')baixaCopia(b);
  else if(a==='copiaAcesso')copiaAcesso();
- else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
+ else if(a==='histGeral')histGeral();
+    else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
  else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
  else if(a==='novoQt')qtForm(null);
  else if(a==='editQt')qtForm(S.quartos.find(x=>x.id===b.dataset.id));
