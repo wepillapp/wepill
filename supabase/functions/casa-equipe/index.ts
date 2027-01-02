@@ -10,6 +10,16 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const resp = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const erro = (m) => resp({ erro: m });
 
+// senha que já apareceu em vazamentos: só os 5 primeiros caracteres do resumo (SHA-1) saem daqui, nunca a senha. Se o serviço não responder, segue.
+async function vazada(senha) {
+  try {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(senha)))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const r = await fetch("https://api.pwnedpasswords.com/range/" + h.slice(0, 5), { headers: { "Add-Padding": "true" }, signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return false;
+    return (await r.text()).split(/\r?\n/).some((l) => { const [f, n] = l.split(":"); return f === h.slice(5) && Number(n) > 0; });
+  } catch (_e) { return false; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -22,6 +32,8 @@ Deno.serve(async (req) => {
     if (e0 || ok !== true) return erro("Só o responsável da casa cria acessos.");
     if (!/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(login || "") || login.length < 2 || login.length > 40) return erro("Escreva um nome para entrar, com letras ou números.");
     if (typeof senha !== "string" || senha.length < 8 || senha.length > 60) return erro("A senha precisa de pelo menos 8 letras ou números.");
+
+    if (await vazada(senha)) return erro("Essa senha é muito conhecida e já apareceu em vazamentos. Escolha outra.");
 
     const { data: c } = await adm.from("casas").select("codigo").eq("id", casa).single();
     const { data: p } = await adm.from("casa_equipe").select("id,user_id,ativo").eq("casa_id", casa).eq("id", String(equipe_id)).maybeSingle();

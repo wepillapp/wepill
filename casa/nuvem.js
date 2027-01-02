@@ -83,7 +83,7 @@ async function flush(S){if(!CASA)return;if(BUSY){AGAIN=true;return BUSY}
    for(const t of ['casa_consultas','casa_quartos','casa_equipe']){if(del[t]&&del[t].length){chk(await c.from(t).delete().eq('casa_id',CASA).in('id',del[t]));del[t].forEach(id=>LAST.delete(t+'|'+id))}}
    ONSTATE('ok')}
   catch(e){if(e&&(e.negado||['42501','23514','P0001'].includes(e.code))){try{await mandaDoses()}catch(x){} /* uma mudança recusada não pode levar junto as doses */
-   ONSTATE('negado',e);return}ONSTATE('erro',e);clearTimeout(TIMER);TIMER=setTimeout(()=>flush(window.__casaS||S),15000)}
+   if(e.code==='42501')Nuvem.abriu('negado');ONSTATE('negado',e);return}ONSTATE('erro',e);clearTimeout(TIMER);TIMER=setTimeout(()=>flush(window.__casaS||S),15000)}
  })().finally(()=>{guardaFila(S);BUSY=null;if(AGAIN){AGAIN=false;flush(window.__casaS||S)}});
  return BUSY}
 
@@ -100,11 +100,16 @@ window.Nuvem={
  /* bloquear = sem acesso na hora; liberar = volta com a mesma senha. Fica anotado no histórico */
  async bloquear(equipeId,ativo){const c=await sb();chk(await c.from('casa_equipe').update({ativo}).eq('casa_id',CASA).eq('id',equipeId))},
  async historico(equipeId){const c=await sb();return chk(await c.from('casa_historico').select('em,texto').eq('casa_id',CASA).eq('equipe_id',equipeId).order('em',{ascending:false}).limit(300))||[]},
+ /* quem entrou, que ficha abriu e o que foi recusado. Anotar nunca atrapalha o uso: se falhar, segue */
+ abriu(tipo,residente){if(CASA)rpc('casa_abriu',{p_casa:CASA,p_tipo:tipo,p_residente:residente||''}).catch(()=>{})},
+ async acessos(campo,id){const c=await sb();return chk(await c.from('casa_acessos').select('em,nome,tipo,texto').eq('casa_id',CASA).eq(campo,id).order('em',{ascending:false}).limit(300))||[]},
  async exEquipe(){return await rpc('casa_ex_equipe',{p_casa:CASA})||[]},
  /* arquivo com tudo da casa, no formato que copia.repor_arquivo (supabase/17-casa-copia.sql) sabe devolver ao banco */
  async copia(){const c=await sb(),d={versao:1,feita:new Date().toISOString(),casas:chk(await c.from('casas').select('*').eq('id',CASA))};
   for(const t of TABS){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
-  return d},
+  /* histórico, registros de dose e acessos só crescem: vão inteiros, para a casa poder voltar com eles */
+  for(const t of ['casa_historico','casa_dose_eventos','casa_acessos']){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
+  this.abriu('copia');return d},
  wepill:{casas:()=>rpc('wepill_casas'),copias:()=>rpc('wepill_copias'),liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},
  onState(fn){ONSTATE=fn},
  async sessao(){const c=await sb();const {data}=await c.auth.getSession();const u=data&&data.session&&data.session.user;return u&&!u.is_anonymous&&u.email?u:null},

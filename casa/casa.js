@@ -100,7 +100,10 @@ function voltarTela(){const t=HIST.pop();if(!t)return;if(S.view==='aval')S.draft
  if(t.view==='aval'&&!S.draft){const r=S.res.find(x=>x.id===t.sel);if(r){VOLTANDO=true;S.sel=r.id;startAval(r);return}t.view='res'}
  S.view=t.view;S.sel=t.sel;if(t.view==='res'&&t.sel)S.tab=S.tab||'resumo';VOLTANDO=true;render();scrollTo(0,0)}
 addEventListener('popstate',()=>{if(HIST.length)voltarTela()});
-function render(){
+/* cada ficha aberta fica anotada uma vez, até a pessoa sair dela */
+let FICHA=null;
+function anotaFicha(){const f=(S.view==='res'||S.view==='aval')&&S.sel||null;if(f!==FICHA){FICHA=f;if(f&&!DEMO&&PRONTO)Nuvem.abriu('ficha',f)}}
+function render(){anotaFicha();
  $('brandName').textContent=S.casa.nome;$('lName').textContent=S.casa.nome;pintaLogo();
  document.body.classList.toggle('out',!S.user);
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===(S.view==='aval'?'pl':S.view))));
@@ -238,8 +241,13 @@ async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  catch(er){toast(erroTxt(er))}}
 function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
-async function histPessoa(id,nome){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
- try{const L=await Nuvem.historico(id);$('aBody').innerHTML=L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.texto)}</b><small>${esc(new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</small></span></div>`).join('')}</div>`:'<p class="meta">Nada anotado ainda.</p>'}
+const quando=d=>esc(new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}));
+async function histPessoa(id,nome,ac){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ const abas=`<div class="tabs" style="margin-bottom:12px">${[['','O que fez'],['1','O que abriu']].map(([v,t])=>`<button type="button" data-hid="${esc(id)}" data-hn="${esc(nome)}" data-ha="${v}" aria-pressed="${!!v===!!ac}">${t}</button>`).join('')}</div>`;
+ try{const L=ac?await Nuvem.acessos('equipe_id',id):await Nuvem.historico(id);$('aBody').innerHTML=abas+(L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.texto)}</b><small>${quando(x.em)}</small></span></div>`).join('')}</div>`:'<p class="meta">Nada anotado ainda.</p>')}
+ catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
+async function quemAbriu(r){$('aT').textContent='Quem abriu · '+r.nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
+ try{const L=await Nuvem.acessos('residente_id',r.id);$('aBody').innerHTML=L.length?`<div class="avl">${L.map(x=>`<div class="it"><span><b>${esc(x.nome)}</b><small>${quando(x.em)}</small></span></div>`).join('')}</div>`:'<p class="meta">Ninguém abriu esta ficha desde que o registro começou.</p>'}
  catch(er){$('aBody').innerHTML='<p class="meta">'+esc(erroTxt(er))+'</p>'}}
 async function histGeral(){$('aT').textContent='Histórico da equipe';$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
  const bot=(p,extra)=>`<button type="button" class="avr" data-hid="${esc(p.id)}" data-hn="${esc(p.nome)}"><i></i><span><b>${esc(p.nome)}</b><small>${esc(extra)}</small></span><span class="avg">›</span></button>`;
@@ -556,7 +564,7 @@ function detail(r){
  const color=v=>v===1?'var(--g)':v===2?'var(--a)':'var(--r)';
  return `
  <div class="card">
-  <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${grauChip(r.grau)}</div>
+  <div class="head"><span class="av">${esc(ini(r.nome))}</span><div style="flex:1"><h2>${esc(r.nome)}</h2><div class="meta">${esc(r.idade)} anos · Quarto ${esc(r.quarto)} · ${esc((r.cont||[]).find(c=>c.resp)?.nome||'sem familiar responsável')}</div></div>${!DEMO&&Nuvem.admin?'<button class="btn line" data-a="quemAbriu">Quem abriu</button>':''}${grauChip(r.grau)}</div>
   ${r.alerg?`<p class="note" style="background:var(--rs);color:var(--ri)"><b>Alergia:</b> ${esc(r.alerg)}</p>`:''}
   <div class="tabs">${TABS.map(t=>`<button data-a="tab" data-t="${esc(t[0])}" aria-pressed="${(S.tab||'resumo')===t[0]}">${t[1]}${['cont','meds','cons'].includes(t[0])?` (${(r[t[0]]||[]).length})`:''}</button>`).join('')}</div>
  </div>
@@ -674,7 +682,7 @@ $('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(d
 document.querySelector('nav .sair').addEventListener('click',()=>sair());
 $('qX').addEventListener('click',()=>$('qdlg').close());
 $('aX').addEventListener('click',()=>$('adlg').close());
-$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
+$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn,h.dataset.ha);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
 $('qEdit').addEventListener('click',()=>{if(!podeOuAvisa('quarto'))return;$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 /* aparelho compartilhado: sem uso, a casa sai da tela e o login é encerrado (5 min com senha, 15 min para quem entra por código no e-mail) */
@@ -700,7 +708,7 @@ async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
  D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cons=r.cons||[];r.cont=r.cont||[];r.planilhas=r.planilhas||['A','B','C']});
  D.casa={...CASA_PADRAO,...D.casa};
  Object.assign(S,D,{user:(me&&me.nome||email.split('@')[0]).split(' ')[0],view:'inicio',sel:null,draft:null});
- Nuvem.base(S);PRONTO=true;localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);
+ Nuvem.base(S);PRONTO=true;Nuvem.abriu('entrada');localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);
  if(GUARDA&&GUARDA.uid===Nuvem.uid&&GUARDA.casa===c.id&&S.res.some(r=>r.id===GUARDA.sel)){Object.assign(S,{draft:GUARDA.draft,sel:GUARDA.sel,view:GUARDA.view});toast('Sua avaliação continua de onde parou')}GUARDA=null;render();scrollTo(0,0)}
 let MINHAS=[],CATUAL=null;
 async function depoisDoLogin(email){LEMAIL=email;const cs=MINHAS=await Nuvem.casas();
@@ -800,6 +808,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='copia')baixaCopia(b);
  else if(a==='copiaAcesso')copiaAcesso();
  else if(a==='histGeral')histGeral();
+ else if(a==='quemAbriu'){const r=S.res.find(x=>x.id===S.sel);if(r&&Nuvem.admin)quemAbriu(r)}
     else if(a==='novoEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(null)}
  else if(a==='editEq'){if(!podeEquipe())return toast('Só o responsável da casa muda a equipe');eqForm(S.equipe.find(x=>x.id===b.dataset.id))}
  else if(a==='novoQt')qtForm(null);
