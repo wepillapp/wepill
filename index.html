@@ -458,10 +458,16 @@ const CHECKOUT = {
   anual: 'https://pay.cakto.com.br/jso88rc_1340597',  /* Premium Anual R$ 99, pagamento único (Cakto) */
   familia: 'https://pay.cakto.com.br/waxxkgx'
 };
+/* 02/01/2027: de qual rede social veio (só o nome da rede, anônimo). Links: wepill.com.br/?de=instagram · ?de=facebook. Ver supabase/18-eventos-rede.sql */
+function wpRede(){try{const M={ig:'instagram',instagram:'instagram',fb:'facebook',facebook:'facebook',wa:'whatsapp',whatsapp:'whatsapp',tt:'tiktok',tiktok:'tiktok',yt:'youtube',youtube:'youtube',google:'google'};
+  const q=new URLSearchParams(location.search),ua=navigator.userAgent,rf=(document.referrer||'').toLowerCase();let v=(q.get('de')||q.get('utm_source')||'').toLowerCase().trim(),r=v?(M[v]||'outro'):'';
+  if(!r){r=/Instagram/.test(ua)||/instagram\./.test(rf)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)||/facebook\.|fb\.me/.test(rf)?'facebook':/whatsapp|wa\.me/.test(rf)?'whatsapp':/tiktok\./.test(rf)?'tiktok':/youtube\.|youtu\.be/.test(rf)?'youtube':/google\./.test(rf)?'google':''}
+  if(r){localStorage.setItem('wepill-rede',JSON.stringify({r,t:Date.now()}));return r}
+  const s=JSON.parse(localStorage.getItem('wepill-rede')||'null');return s&&Date.now()-s.t<30*864e5?s.r:'direto'}catch(e){return 'direto'}}
 /* fluxo de uso ANÔNIMO (sem nome, e-mail ou cookies de terceiros). Ver supabase/10-eventos.sql */
 function trk(ev){try{const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let m={};try{m=JSON.parse(localStorage.getItem('wepill-ev')||'{}')}catch(e){}if(m.day!==day)m={day,s:{}};if(m.s[ev])return;m.s[ev]=1;
   let id=localStorage.getItem('wepill-aid');if(!id){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('wepill-aid',id)}localStorage.setItem('wepill-ev',JSON.stringify(m));
-  const ua=navigator.userAgent;fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:'site',p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id})}).catch(()=>{})}catch(e){}}
+  const ua=navigator.userAgent;fetch('https://bdltkeymohiegmiyneka.supabase.co/rest/v1/rpc/registrar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_bONMbFwORbfrHz1Fe3XUpQ_uStVdhhx'},body:JSON.stringify({p_evento:ev,p_origem:'site',p_sistema:/iPad|iPhone|iPod/.test(ua)?'iphone':/Android/.test(ua)?'android':'computador',p_aparelho:id,p_rede:wpRede()})}).catch(()=>{})}catch(e){}}
 trk('site');
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.checkout)trk('site_assinar');else if(a.getAttribute('href')==='app/')trk('site_app')},true);
 document.querySelectorAll('[data-checkout]').forEach(a=>{
