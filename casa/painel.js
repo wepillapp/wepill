@@ -1,4 +1,5 @@
 /* WePill Casa · tela do WePill para abrir e acompanhar casas (usado por wepill.html) */
+if(top!==self){document.documentElement.hidden=true;throw new Error('aberto dentro de outro site')}
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIT={aguardando:['Aguardando 1º acesso','w'],ativa:['Ativa',''],encerrada:['Encerrada','x']};
 let L=[],A=null,EMAIL='',confirma=0;

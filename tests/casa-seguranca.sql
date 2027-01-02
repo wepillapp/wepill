@@ -79,6 +79,11 @@ insert into casa_itens(casa_id,id,residente_id,dados) values (current_setting('t
 select pg_temp.ok((select dados->>'nome'='Y' and dados->>'estoque'='7' from casa_itens where id='est'),'editar a receita mantém o estoque do banco');
 update casa_itens set dados='{"nome":"Y","estoque":30}' where id='est';
 select pg_temp.ok((select dados->>'estoque'='30' from casa_itens where id='est'),'estoque novo digitado vale');
+update casa_itens set dados='{"nome":"Z","_antes":{"nome":"Y","estoque":7}}' where id='est';
+select pg_temp.ok((select dados='{"nome":"Z","estoque":30}' from casa_itens where id='est'),'receita igual à lida: grava, mesmo com estoque diferente');
+select pg_temp.nega($$update casa_itens set dados='{"nome":"W","_antes":{"nome":"Y"}}' where id='est'$$,'Outra pessoa mudou','receita mudada por outra pessoa não é sobrescrita');
+update casa_itens set dados='{"nome":"Z","_antes":{"nome":"Y"}}' where id='est';
+select pg_temp.ok((select not dados ? '_antes' and dados->>'nome'='Z' from casa_itens where id='est'),'reenvio da mesma mudança não dá conflito');
 
 -- formatos
 select pg_temp.eu(2);

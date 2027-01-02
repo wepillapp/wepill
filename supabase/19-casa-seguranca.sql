@@ -217,7 +217,12 @@ begin
   if current_user not in ('authenticated','anon') then return new; end if;
   if tg_op = 'INSERT' then new.dados := new.dados - k;
   elsif old.dados ? k then raise exception 'este registro está arquivado ou suspenso';
-  else new.dados := new.dados - k;
+  else
+    -- duas pessoas mudando a mesma receita: a segunda é avisada, em vez de apagar o que a primeira fez
+    if new.dados ? '_antes' and old.dados - 'estoque' is distinct from (new.dados->'_antes') - 'estoque' and old.dados - 'estoque' is distinct from new.dados - 'estoque' - '_antes' - k then
+      raise exception 'Outra pessoa mudou este remédio agora há pouco. Confira como ficou e refaça a sua mudança';
+    end if;
+    new.dados := new.dados - k - '_antes';
     -- quem edita o remédio sem mexer no estoque não o envia; vale o do banco, que pode ter mudado com uma dose
     if k = 'suspenso' and old.dados ? 'estoque' and not new.dados ? 'estoque' then new.dados := new.dados || jsonb_build_object('estoque', old.dados->'estoque'); end if;
   end if;

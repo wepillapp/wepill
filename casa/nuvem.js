@@ -56,7 +56,14 @@ function pack(S){const m=new Map(),c=CASA,put=(t,row)=>m.set(t+'|'+row.id,{t,row
 const key=o=>JSON.stringify(o.row);
 
 /* quem edita o remédio sem mexer no estoque não o envia: o banco mantém o dele, que pode ter mudado com uma dose */
-const semEstoque=r=>{const v=LAST.get('casa_itens|'+r.id);if(!v||JSON.parse(v).dados.estoque!==r.dados.estoque)return r;return {...r,dados:omit(r.dados,['estoque'])}};
+const CRU=new Map(); /* cada remédio como estava no banco: vai junto em _antes, e o banco recusa se outra pessoa mudou a receita no meio tempo */
+const semEstoque=r=>{const v=LAST.get('casa_itens|'+r.id);if(!v)return r;const d=JSON.parse(v).dados.estoque===r.dados.estoque?omit(r.dados,['estoque']):{...r.dados};if(CRU.has(r.id))d._antes=CRU.get(r.id);return {...r,dados:d}};
+/* doses que ainda não chegaram ao banco ficam no aparelho (só códigos, sem nome de residente nem de remédio) e seguem quando a mesma pessoa entrar de novo */
+const FILA='wepill-casa-fila',lerFila=()=>{try{return JSON.parse(localStorage.getItem(FILA))||{}}catch(e){return {}}},poeFila=(k,v)=>{const f=lerFila();if(v&&v.ops.length)f[k]=v;else delete f[k];try{localStorage.setItem(FILA,JSON.stringify(f))}catch(e){}};
+function guardaFila(S){if(!CASA||!UID)return;const ops=[];pack(S).forEach((v,k)=>{if(v.t==='casa_doses'&&!LAST.has(k)){const w=v.row;ops.push({p_item:w.item_id,p_dia:w.dia,p_hora:w.hora,p_status:w.status,p_motivo:w.motivo,p_hora_aparelho:w.feito_as})}});poeFila(CASA+'|'+UID,{nome:ME&&ME.nome||'',ops})}
+async function enviaFila(casa,uid){const f=lerFila(),k=casa+'|'+uid,ruins=[];if(f[k]){for(const o of f[k].ops){const r=await rpc('dose_registrar',{p_casa:casa,...o});if(r.erro)ruins.push(r.erro)}poeFila(k,null);
+  ONSTATE('aviso',ruins.length?ruins.length+' dose(s) guardada(s) neste aparelho não foram aceitas: '+ruins[0]+'. Confira em Remédios':'Doses guardadas neste aparelho foram enviadas')}
+ const outro=Object.keys(f).find(x=>x!==k&&x.startsWith(casa+'|'));if(outro&&UID!==uid)setTimeout(()=>ONSTATE('aviso','Há doses de '+(f[outro].nome||'outra pessoa')+' ainda não enviadas neste aparelho. Peça para essa pessoa entrar'),1500)}
 /* envia só o que mudou; se falhar, tenta de novo depois */
 async function flush(S){if(!CASA)return;if(BUSY){AGAIN=true;return BUSY}
  BUSY=(async()=>{const cur=pack(S),up={},del={};let casaRow=null;
@@ -69,14 +76,14 @@ async function flush(S){if(!CASA)return;if(BUSY){AGAIN=true;return BUSY}
    const fora=new Set(del.residentes||[]); /* arquivar o residente leva junto o que é dele, sem apagar */
    for(const t of ['casa_itens','casa_consultas','casa_avaliacoes'])if(del[t])del[t]=del[t].filter(id=>{const k=t+'|'+id;if(!fora.has(JSON.parse(LAST.get(k)).residente_id))return true;LAST.delete(k);return false});
    if(del.casa_avaliacoes)del.casa_avaliacoes.forEach(id=>LAST.delete('casa_avaliacoes|'+id));
-   for(const t of TABS){if(t==='casa_doses')continue;if(up[t]){for(let i=0;i<up[t].length;i+=200){const part=up[t].slice(i,i+200);chk(await c.from(t).upsert(t==='casa_itens'?part.map(semEstoque):part,{onConflict:'casa_id,id',ignoreDuplicates:t==='casa_avaliacoes'}));part.forEach(r=>{LAST.set(t+'|'+r.id,JSON.stringify(r));if(t==='casa_equipe'&&ME&&r.id===ME.id)ME={...ME,...r}})}}}
+   for(const t of TABS){if(t==='casa_doses')continue;if(up[t]){for(let i=0;i<up[t].length;i+=200){const part=up[t].slice(i,i+200);chk(await c.from(t).upsert(t==='casa_itens'?part.map(semEstoque):part,{onConflict:'casa_id,id',ignoreDuplicates:t==='casa_avaliacoes'}));part.forEach(r=>{LAST.set(t+'|'+r.id,JSON.stringify(r));if(t==='casa_itens')CRU.set(r.id,r.dados);if(t==='casa_equipe'&&ME&&r.id===ME.id)ME={...ME,...r}})}}}
    for(const [t,fn] of [['casa_itens','item_suspender'],['residentes','residente_arquivar']])for(const id of del[t]||[]){const r=await rpc(fn,{p_casa:CASA,p_id:id});if(r.erro)throw negado(r.erro);LAST.delete(t+'|'+id)}
    await mandaDoses();
    for(const t of ['casa_consultas','casa_quartos','casa_equipe']){if(del[t]&&del[t].length){chk(await c.from(t).delete().eq('casa_id',CASA).in('id',del[t]));del[t].forEach(id=>LAST.delete(t+'|'+id))}}
    ONSTATE('ok')}
   catch(e){if(e&&(e.negado||['42501','23514','P0001'].includes(e.code))){try{await mandaDoses()}catch(x){} /* uma mudança recusada não pode levar junto as doses */
    ONSTATE('negado',e);return}ONSTATE('erro',e);clearTimeout(TIMER);TIMER=setTimeout(()=>flush(window.__casaS||S),15000)}
- })().finally(()=>{BUSY=null;if(AGAIN){AGAIN=false;flush(window.__casaS||S)}});
+ })().finally(()=>{guardaFila(S);BUSY=null;if(AGAIN){AGAIN=false;flush(window.__casaS||S)}});
  return BUSY}
 
 /* "Ana Ribeiro" e "ana ribeiro" viram ana.ribeiro */
@@ -103,13 +110,13 @@ window.Nuvem={
  async enviarCodigo(email){const c=await sb();const r=await c.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(r.error)throw r.error},
  async confirmar(email,token){const c=await sb();const r=await c.auth.verifyOtp({email,token,type:'email'});if(r.error)throw r.error;return r.data.user},
  async casas(){const c=await sb();return chk(await c.rpc('minhas_casas'))||[]},
- async sair(){CASA=null;LAST=new Map();const c=await sb();await c.auth.signOut()},
+ async sair(){CASA=null;UID=null;LAST=new Map();const c=await sb();await c.auth.signOut()},
  /* lê a casa inteira e monta o mesmo formato que a tela usa */
- async abrir(casaId,email,dias=3){const c=await sb();CASA=casaId;const ses=(await c.auth.getSession()).data.session,uid=ses&&ses.user&&ses.user.id;const q=t=>c.from(t).select('*').eq('casa_id',casaId);
+ async abrir(casaId,email,dias=3){const c=await sb();CASA=casaId;const ses=(await c.auth.getSession()).data.session,uid=ses&&ses.user&&ses.user.id;await enviaFila(casaId,uid);const q=t=>c.from(t).select('*').eq('casa_id',casaId);
   const d0=new Date();d0.setDate(d0.getDate()-dias);const desde=d0.toISOString().slice(0,10);
   const [casa,eq,res,av,it,cs,qt,ds]=await Promise.all([c.from('casas').select('*').eq('id',casaId).single(),q('casa_equipe'),q('residentes'),q('casa_avaliacoes'),q('casa_itens'),q('casa_consultas'),q('casa_quartos'),q('casa_doses').gte('dia',desde)].map(p=>p.then(chk)));
   const me=(eq||[]).find(p=>(uid&&p.user_id===uid)||(p.email&&p.email===(email||'').toLowerCase()));ADMIN=!!(me&&me.admin);
-  ME=me||null;UID=uid;const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id&&!x.dados.suspenso).map(x=>({...x.dados,id:x.id}));
+  CRU.clear();(it||[]).forEach(x=>CRU.set(x.id,x.dados));ME=me||null;UID=uid;const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id&&!x.dados.suspenso).map(x=>({...x.dados,id:x.id}));
   const S={casa:{...casa.config,nome:casa.nome},
    equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin,login:p.login||'',ativo:p.ativo!==false})),
    res:(res||[]).filter(r=>!r.dados.arquivado).map(r=>({...r.dados,id:r.id,nome:r.nome||r.dados.nome||'',meds:by(it,r.id),cons:by(cs,r.id),avals:by(av,r.id).sort((a,b)=>(a.data||'')<(b.data||'')?-1:1)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),
@@ -119,7 +126,7 @@ window.Nuvem={
   return {S,me,admin:ADMIN}},
  /* depois de abrir: o que veio do servidor é o ponto de partida (não reenvia) */
  base(S){LAST=new Map();pack(S).forEach((v,k)=>LAST.set(k,key(v)))},
- salvar(S){window.__casaS=S;clearTimeout(TIMER);TIMER=setTimeout(()=>flush(S),700)},
+ salvar(S){window.__casaS=S;guardaFila(S);clearTimeout(TIMER);TIMER=setTimeout(()=>flush(S),700)},
  agora(S){clearTimeout(TIMER);return flush(S)},
  pendente(S){const cur=pack(S);if(cur.size!==LAST.size)return true;for(const [k,v] of cur)if(LAST.get(k)!==key(v))return true;return false},
  semEnvio,motivoDesfazer(id,m){MOTIVO.set(id,m)},pode(a){const p=PODE[a];return !!(p&&ME&&((p[0]&&ME.admin)||p[1].includes(ME.funcao)))},get uid(){return UID},

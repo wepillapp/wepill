@@ -1,4 +1,5 @@
 /* WePill Casa · telas do sistema da casa (usado por index.html). Fica em arquivo próprio por causa da política de conteúdo (CSP). */
+if(top!==self){document.documentElement.hidden=true;throw new Error('aberto dentro de outro site')}
 {
 const SHEETS=[
  {id:'A',nome:'Autocuidado e higiene',dims:[1,2,3,6,7]},
@@ -663,14 +664,13 @@ $('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');i
 $('qEdit').addEventListener('click',()=>{if(!podeOuAvisa('quarto'))return;$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 /* aparelho compartilhado: sem uso, a casa sai da tela e o login é encerrado (5 min com senha, 15 min para quem entra por código no e-mail) */
-const USO='wepill-casa-uso',TRAVA='wepill-casa-travado';let ENVIANDO=null,AVISOU=false;
+const USO='wepill-casa-uso',TRAVA='wepill-casa-travado';let ENVIANDO=null,AVISOU=false,GUARDA=null;
 const limiteUso=()=>(Nuvem.cfg.trava||300000)*(LEMAIL&&!/@equipe\.casa\./.test(LEMAIL)?3:1);
 const usou=()=>{AVISOU=false;try{localStorage.setItem(USO,JSON.stringify({t:Date.now(),l:limiteUso()}))}catch(e){}};
-/* com um cadastro ou avaliação aberto, espera o triplo para não perder o que está sendo escrito */
-const registrando=()=>PRONTO&&!!(S.draft||document.querySelector('dialog[open]'));
-const parado=()=>{try{const u=JSON.parse(localStorage.getItem(USO));return Date.now()-u.t>=u.l*(registrando()?3:1)}catch(e){return true}};
+const parado=()=>{try{const u=JSON.parse(localStorage.getItem(USO));return Date.now()-u.t>=u.l}catch(e){return true}};
 function telaTravada(nome,msg){const equipe=/@equipe\.casa\./.test(LEMAIL);lStep(equipe?0:1);if(equipe){$('lNomeE').value=nome||'';$('lSenha').value='';$('lSenha').focus()}else $('lUser').value=LEMAIL;lMsg(msg)}
-function travar(msg){if(!PRONTO)return;const velho=S,nome=EU&&EU.nome;localStorage.setItem(TRAVA,'1');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+function travar(msg){if(!PRONTO)return;const velho=S,nome=EU&&EU.nome;GUARDA=S.draft?{uid:Nuvem.uid,casa:Nuvem.casa,draft:S.draft,sel:S.sel,view:S.view}:null; /* avaliação pela metade: só na memória, só para a mesma pessoa */
+ localStorage.setItem(TRAVA,'1');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  PRONTO=false;S=vazio();MINHAS=[];HIST.length=0;render();telaTravada(nome,msg);
  ENVIANDO=(async()=>{while(Nuvem.pendente(velho)){await Nuvem.agora(velho).catch(()=>{});if(Nuvem.pendente(velho)){lMsg('Há registros esperando a internet. Não feche esta página.');await new Promise(r=>setTimeout(r,Nuvem.cfg.trava?300:10000))}}
   await Nuvem.sair().catch(()=>{});ENVIANDO=null;lMsg(msg)})()}
@@ -686,7 +686,8 @@ async function abrirCasa(c,email){lMsg('Abrindo '+c.nome+'...');
  D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cons=r.cons||[];r.cont=r.cont||[];r.planilhas=r.planilhas||['A','B','C']});
  D.casa={...CASA_PADRAO,...D.casa};
  Object.assign(S,D,{user:(me&&me.nome||email.split('@')[0]).split(' ')[0],view:'inicio',sel:null,draft:null});
- Nuvem.base(S);PRONTO=true;localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);render();scrollTo(0,0)}
+ Nuvem.base(S);PRONTO=true;localStorage.removeItem(TRAVA);usou();localStorage.setItem('wepill-casa-ultima',c.id);
+ if(GUARDA&&GUARDA.uid===Nuvem.uid&&GUARDA.casa===c.id&&S.res.some(r=>r.id===GUARDA.sel)){Object.assign(S,{draft:GUARDA.draft,sel:GUARDA.sel,view:GUARDA.view});toast('Sua avaliação continua de onde parou')}GUARDA=null;render();scrollTo(0,0)}
 let MINHAS=[],CATUAL=null;
 async function depoisDoLogin(email){LEMAIL=email;const cs=MINHAS=await Nuvem.casas();
  if(!cs.length){lStep(3);return}
@@ -732,7 +733,7 @@ else{
   const b=$('brandName');if(b)b.title=st==='erro'?m:'';if(st==='erro'&&!onerr.t){toast(m);onerr.t=setTimeout(()=>onerr.t=0,60000)}});
  function onerr(){}
  ['pointerdown','keydown','wheel','touchmove'].forEach(k=>addEventListener(k,()=>{if(PRONTO)usou()},{passive:true,capture:true}));
- const confere=()=>{if(!PRONTO)return;if(parado())return travar('Tela bloqueada por falta de uso. Entre de novo para continuar.');const u=JSON.parse(localStorage.getItem(USO));const l=u.l*(registrando()?3:1);if(!AVISOU&&l>60000&&Date.now()-u.t>l-30000){AVISOU=true;toast('A tela vai bloquear em 30 segundos. Toque para continuar')}};
+ const confere=()=>{if(!PRONTO)return;if(parado())return travar('Tela bloqueada por falta de uso. Entre de novo para continuar.');const u=JSON.parse(localStorage.getItem(USO));if(!AVISOU&&u.l>60000&&Date.now()-u.t>u.l-30000){AVISOU=true;toast('A tela vai bloquear em 30 segundos. Toque para continuar')}};
  setInterval(confere,Nuvem.cfg.trava?100:5000);addEventListener('visibilitychange',confere);addEventListener('pageshow',confere);
  Nuvem.sessao().then(async u=>{if(!u)return;if(localStorage.getItem(TRAVA)||parado()){LEMAIL=u.email;await Nuvem.sair();telaTravada('','Entre de novo para continuar.');return}return depoisDoLogin(u.email)}).catch(er=>lMsg(erroTxt(er)));
  /* a cada minuto, se ninguém está mexendo, traz o que o resto da equipe gravou */
