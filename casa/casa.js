@@ -201,11 +201,13 @@ function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,
  if(k==='cont'&&v.resp)r.cont.forEach(x=>x.resp=false);
  if(item)Object.assign(item,v);else (r[k]=r[k]||[]).push({id:uid(),...v});toast('Salvo')},{del:item?()=>{r[k]=r[k].filter(x=>x!==item)}:null})}
 /* ação séria (suspender, arquivar, desfazer dose antiga): passados 10 minutos do login, pede a senha de novo, ou o código do e-mail */
-async function confirma(t,note,f,fn){let rec=true;const senha=/@equipe\.casa\./.test(LEMAIL);
- if(!DEMO)try{rec=await Nuvem.recente();if(!rec&&!senha){await Nuvem.enviarCodigo(LEMAIL);toast('Mandamos um código para o seu e-mail')}}catch(er){return toast(erroTxt(er))}
+/* o.sempre: pede a senha mesmo com login recente; o.vals: o que já vem preenchido */
+async function confirma(t,note,f,fn,o={}){await null; /* deixa a janela anterior fechar antes de abrir esta */
+ let rec=true;const senha=/@equipe\.casa\./.test(LEMAIL);
+ if(!DEMO)try{rec=!o.sempre&&await Nuvem.recente();if(!rec&&!senha){await Nuvem.enviarCodigo(LEMAIL);toast('Mandamos um código para o seu e-mail')}}catch(er){return toast(erroTxt(er))}
  f=[...f];if(!rec)f.push(['prova',senha?'Sua senha, para confirmar que é você':'Código que chegou no seu e-mail',senha?'password':'text',null,true]);
  let indo=false; /* sem campos, ainda assim mostra a pergunta: um toque só não suspende nem arquiva */
- form(t,f,{},v=>{if('motivo' in v&&!v.motivo){toast('Escreva o motivo');return false}if(rec){fn(v);return}
+ form(t,f,o.vals||{},v=>{if('motivo' in v&&!v.motivo){toast('Escreva o motivo');return false}if(rec){fn(v);return}
   if(!v.prova){toast(senha?'Digite a sua senha':'Digite o código');return false}if(indo)return false;indo=true;
   Nuvem.provar(LEMAIL,v.prova,senha).then(()=>{if(!PRONTO)return;$('gdlg').close();fn(v);render()},er=>{const m=erroTxt(er);toast(/não conferem/.test(m)?'Senha errada. Tente de novo':m)}).finally(()=>{indo=false});return false},{ok:'Confirmar',note})}
 /* profissional entra com código da casa + nome + senha; e-mail só para quem administra */
@@ -312,14 +314,14 @@ function consAvisos(c){const out=[],[y,mo,d]=c.data.split('-').map(Number),[hh,m
  if(c.h2!==false)out.push({k:'h2',when:new Date(t-2*3600e3)});return{t,out}}
 const avisoTxt=w=>SEM[w.getDay()]+', '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+' às '+pad(w.getHours())+':'+pad(w.getMinutes());
 /* avisos entre a equipe: remédio suspenso (chega para quem administra) e pedido de suspensão (chega para a enfermagem e o médico) */
-function alertaDe(x){return x.tipo==='pedido'?{sev:'bad',t:`${x.nome} pede para suspender ${x.remedio}`,s:`${x.residente} · ${x.motivo}`,aviso:x.id}:{sev:'warn',t:`${x.nome} suspendeu ${x.remedio}`,s:`${x.residente} · ${quando(x.em)}`,aviso:x.id}}
+function alertaDe(x){return x.tipo==='pedido'?{sev:'bad',t:`${x.nome} pede para suspender ${x.remedio}`,s:`${x.residente} · ${x.motivo}`,aviso:x.id}:{sev:'warn',t:`${x.nome} suspendeu ${x.remedio}`,s:`${x.residente} · ${x.motivo||quando(x.em)}`,aviso:x.id}}
 async function responde(x,msg){try{await Nuvem.responderAviso(x.id);S.avisos=S.avisos.filter(a=>a.id!==x.id);render();toast(msg)}catch(er){toast(erroTxt(er))}}
 function avisoAbre(id){const x=(S.avisos||[]).find(a=>a.id===id);if(!x)return;const r=S.res.find(r=>r.id===x.residente_id),m=r&&r.meds.find(m=>m.id===x.item_id),note=`${x.residente} · ${x.remedio} · ${x.nome}, ${quando(x.em)}${x.motivo?' · Motivo: '+x.motivo:''}`;
  if(x.tipo==='suspenso')return form('Remédio suspenso',[],{},()=>{responde(x,'Registrado que você está ciente')},{ok:'Ciente',note});
  if(!pode('prescricao'))return form('Pedido de suspensão',[],{},()=>{},{ok:'Entendi',note:note+'. Quem decide é a enfermagem ou o médico.'});
  if(!m)return responde(x,'Este remédio já não está nos horários');
- form('Pedido de suspensão',[],{},()=>{$('gdlg').close();suspender(r.id,m);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
-function suspender(rid,it){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')})}
+ form('Pedido de suspensão',[],{},()=>{$('gdlg').close();suspender(r.id,m,`Pedido de ${x.nome}: ${x.motivo}`);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
+function suspender(rid,it,motivo=''){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[['motivo','Motivo','text',null,true]],v=>{const r=S.res.find(x=>x.id===rid);if(!r)return;Nuvem.motivoSuspender(it.id,v.motivo);r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')},{sempre:true,vals:{motivo}})}
 /* quem dá o remédio mas não muda a receita pede, e a enfermagem ou o médico decide */
 function pedeSuspensao(r,m){let indo=false;form('Pedir suspensão',[['motivo','O que aconteceu?','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo');return false}if(indo)return false;indo=true;
  Nuvem.pedirSuspensao(m.id,v.motivo).then(x=>{$('gdlg').close();toast(x.ja?'Já existe um pedido para este remédio':'Pedido enviado à enfermagem')},er=>toast(erroTxt(er))).finally(()=>{indo=false});return false},
