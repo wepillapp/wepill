@@ -112,7 +112,8 @@ window.Nuvem={
   /* histórico, registros de dose e acessos só crescem: vão inteiros, para a casa poder voltar com eles */
   for(const t of ['casa_historico','casa_dose_eventos','casa_acessos','casa_avisos']){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
   this.abriu('copia');return d},
- wepill:{casas:()=>rpc('wepill_casas'),copias:()=>rpc('wepill_copias'),liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},
+ wepill:{casas:()=>rpc('wepill_casas'),copias:()=>rpc('wepill_copias'),fora:()=>rpc('wepill_copias_fora'),chave:(p,d)=>rpc('wepill_chave',{p_publica:p,p_digital:d}),
+  async enviarFora(){const c=await sb(),r=await c.functions.invoke('casa-copia',{body:{}});if(r.error)throw new Error('Não deu para enviar agora. Tente de novo em alguns minutos');if(r.data.erro)throw new Error(r.data.erro);return r.data},liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},
  onState(fn){ONSTATE=fn},
  async sessao(){const c=await sb();const {data}=await c.auth.getSession();const u=data&&data.session&&data.session.user;return u&&!u.is_anonymous&&u.email?u:null},
  async enviarCodigo(email){const c=await sb();const r=await c.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(r.error)throw r.error},
