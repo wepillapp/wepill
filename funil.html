@@ -22,6 +22,7 @@ input{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1px so
 label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 4px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .seg button{flex:1;min-width:0;padding:8px 6px;font-size:14px}
+.seg.rd button{flex:1 1 auto;font-size:13px;padding:8px 8px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media (max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
@@ -68,19 +69,24 @@ const PATH=[['site','Visitou o site'],['site_app','Tocou em "Começar grátis" n
 const OTHER=[['alarme','Alarme tocou na tela'],['limite','Bateu no limite do Grátis (4º remédio)'],['voucher','Ativou um voucher'],['conta','Entrou com e-mail (conta)'],['site_assinar','Tocou em Assinar direto no site',1]];
 const DAYCOLS=[['site','Site'],['abriu','Abriu'],['perfil','Perfil'],['remedio1','1º rem.'],['tomei','Tomei'],['pagamento','Pagam.']];
 const ORIG={site:'Site',navegador:'Navegador',instalado:'App instalado',ios:'App Store',android:'Google Play'},SIS={iphone:'iPhone',android:'Android',computador:'Computador',outro:'Outro'};
-let ST={user:null,step:'email',email:'',dias:30,origem:'',data:null,msg:'',err:'',busy:false};
+const REDES=[['instagram','Instagram'],['facebook','Facebook'],['whatsapp','WhatsApp'],['tiktok','TikTok'],['youtube','YouTube'],['google','Google'],['outro','Outro link'],['direto','Direto (sem rede)']],REDE=Object.fromEntries(REDES);
+const RCOLS=[['site','Visitas'],['site_app','Começar grátis'],['abriu','Abriu o app'],['remedio1','1º remédio'],['pagamento','Foi pagar']];
+let ST={user:null,step:'email',email:'',dias:30,origem:'',rede:'',data:null,msg:'',err:'',busy:false};
 
 function demoData(){const ev={site:412,site_app:236,abriu:301,perfil:198,remedio1:151,tomei:117,planos:64,assinar:29,pagamento:17,alarme:96,limite:22,voucher:14,conta:41,site_assinar:9};
   const f=ST.origem==='instalado'?.45:ST.origem==='navegador'?.6:1,k=ST.dias/30;const resumo=Object.entries(ev).map(([e,a])=>({evento:e,aparelhos:Math.max(0,Math.round(a*k*(ST.origem==='instalado'&&/^site/.test(e)?0:f)))}));
   const dias=[];const n=Math.min(ST.dias,14);for(let i=n-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);DAYCOLS.forEach(([e],j)=>dias.push({dia:d,evento:e,aparelhos:Math.max(0,Math.round(ev[e]/30*f*(0.6+((i*7+j*3)%9)/10)))}))}
-  return {resumo,dias,origens:[{origem:'site',sistema:'iphone',aparelhos:180},{origem:'site',sistema:'android',aparelhos:150},{origem:'site',sistema:'computador',aparelhos:82},{origem:'navegador',sistema:'iphone',aparelhos:95},{origem:'navegador',sistema:'android',aparelhos:88},{origem:'instalado',sistema:'iphone',aparelhos:71},{origem:'instalado',sistema:'android',aparelhos:47}]}}
+  const RP={instagram:.46,facebook:.27,whatsapp:.09,direto:.18};const redes=[];Object.entries(RP).forEach(([r,p])=>RCOLS.forEach(([e])=>redes.push({rede:r,evento:e,aparelhos:Math.round(ev[e]*k*f*p*(r==='instagram'&&e!=='site'?.8:r==='facebook'&&e!=='site'?1.2:1))})));
+  const fr=ST.rede?(RP[ST.rede]||0):1;resumo.forEach(x=>x.aparelhos=Math.round(x.aparelhos*fr));
+  return {redes,resumo,dias,origens:[{origem:'site',sistema:'iphone',aparelhos:180},{origem:'site',sistema:'android',aparelhos:150},{origem:'site',sistema:'computador',aparelhos:82},{origem:'navegador',sistema:'iphone',aparelhos:95},{origem:'navegador',sistema:'android',aparelhos:88},{origem:'instalado',sistema:'iphone',aparelhos:71},{origem:'instalado',sistema:'android',aparelhos:47}]}}
 
 function view(){const A=$('#app');const M=(ST.msg?`<div class="msg">${esc(ST.msg)}</div>`:'')+(ST.err?`<div class="msg err">${esc(ST.err)}</div>`:'');
   if(!ST.user){A.innerHTML=M+(ST.step==='email'?`<div class="card"><label for="em">Seu e-mail da equipe</label><input id="em" type="email" autocomplete="email" value="${esc(ST.email)}"><div style="margin-top:10px"><button class="pri" data-a="send">Receber código</button></div></div>`
     :`<div class="card"><p class="sub">Mandamos um código para <b>${esc(ST.email)}</b>.</p><label for="cd">Código</label><input id="cd" inputmode="numeric" autocomplete="one-time-code"><div style="margin-top:10px;display:flex;gap:8px"><button class="pri" data-a="verify">Entrar</button><button data-a="back">Trocar e-mail</button></div></div>`);return}
   const seg1=`<div class="seg">${[[1,'Hoje'],[7,'7 dias'],[30,'30 dias'],[90,'90 dias']].map(([v,l])=>`<button class="${ST.dias===v?'on':''}" data-a="dias" data-v="${v}">${l}</button>`).join('')}</div>`;
   const seg2=`<div class="seg">${[['','Tudo'],['navegador','Site e navegador'],['instalado','App instalado']].map(([v,l])=>`<button class="${ST.origem===v?'on':''}" data-a="orig" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const D=ST.data;if(!D){A.innerHTML=M+seg1+seg2+`<p class="sub">${ST.busy?'Carregando…':''}</p>`;return}
+  const seg3=`<div class="seg rd">${[['','Todas'],['instagram','Instagram'],['facebook','Facebook'],['whatsapp','WhatsApp'],['direto','Direto']].map(([v,l])=>`<button class="${ST.rede===v?'on':''}" data-a="rede" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const D=ST.data;if(!D){A.innerHTML=M+seg1+seg2+seg3+`<p class="sub">${ST.busy?'Carregando…':''}</p>`;return}
   const R={};(D.resumo||[]).forEach(r=>R[r.evento]=+r.aparelhos||0);const g=e=>R[e]||0;
   const kpi=(e,l)=>`<div class="kpi"><b>${fmt(g(e))}</b><span>${l}</span></div>`;
   const pathRows=PATH.filter(([e])=>!(ST.origem==='instalado'&&/^site/.test(e)));
@@ -93,8 +99,13 @@ function view(){const A=$('#app');const M=(ST.msg?`<div class="msg">${esc(ST.msg
   const dfmt=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m};
   const table=days.length?`<div class="tw"><table><thead><tr><th>Dia</th>${DAYCOLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${days.map(d=>`<tr><td>${dfmt(d)}</td>${DAYCOLS.map(([e])=>`<td>${fmt(byDay[d][e]||0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<p class="sub" style="margin:0">Nenhum dado no período.</p>`;
   const orig=(D.origens||[]).sort((a,b)=>b.aparelhos-a.aparelhos).map(o=>`<span class="chip">${ORIG[o.origem]||o.origem} · ${SIS[o.sistema]||o.sistema}: ${fmt(o.aparelhos)}</span>`).join('')||'<span class="sub">Nada ainda.</span>';
-  A.innerHTML=M+(DEMO?'<div class="demo">Prévia com números inventados</div>':'')+seg1+seg2+
+  const RB={};(D.redes||[]).forEach(r=>{(RB[r.rede]=RB[r.rede]||{})[r.evento]=+r.aparelhos||0});
+  const rlist=REDES.filter(([r])=>RB[r]).sort((a,b)=>(RB[b[0]].site||0)-(RB[a[0]].site||0));
+  const rtop=Math.max(1,...rlist.map(([r])=>RB[r].site||0));
+  const rtable=rlist.length?rlist.map(([r,l])=>{const x=RB[r];return `<div class="step"><span class="nm">${l}</span><span class="n">${fmt(x.site||0)} visitas</span><div class="track"><div class="fill" style="width:${Math.max(x.site?2:0,(x.site||0)/rtop*100)}%"></div></div><span class="pc">${fmt(x.abriu||0)} abriram o app · ${fmt(x.remedio1||0)} cadastraram remédio · <b>${fmt(x.pagamento||0)} foram pagar</b></span></div>`}).join(''):`<p class="sub" style="margin:0">Nenhuma visita com rede identificada ainda.</p>`;
+  A.innerHTML=M+(DEMO?'<div class="demo">Prévia com números inventados</div>':'')+seg1+seg2+seg3+
     `<div class="kpis" style="margin-top:12px">${ST.origem==='instalado'?kpi('abriu','Abriram o app')+kpi('remedio1','Cadastraram remédio')+kpi('tomei','Marcaram "Tomei"')+kpi('pagamento','Foram pagar'):kpi('site','Visitas ao site')+kpi('abriu','Abriram o app')+kpi('remedio1','Cadastraram remédio')+kpi('pagamento','Foram pagar')}</div>
+    <h2>De qual rede social veio</h2><div class="card">${rtable}<p class="sub" style="margin:10px 0 0">Conta pelo link de cada rede (wepill.com.br/?de=instagram e ?de=facebook) e pelo navegador do próprio Instagram/Facebook. A rede acompanha a pessoa por 30 dias, então dá para ver quem abriu o app e cadastrou remédio depois.</p></div>
     <h2>Caminho principal</h2><div class="card">${steps}</div>
     <h2>Outros sinais</h2><div class="card">${others}</div>
     <h2>Dia a dia</h2><div class="card">${table}</div>
@@ -102,8 +113,8 @@ function view(){const A=$('#app');const M=(ST.msg?`<div class="msg">${esc(ST.msg
     <p class="foot">${DEMO?'':`Entrou como ${esc(ST.user.email)} · <a href="#" data-a="out">sair</a> · `}<a href="equipe.html">Pedidos de remédios</a> · Vendas confirmadas ficam na Cakto.</p>`}
 
 async function load(){ST.err='';ST.busy=true;view();
-  try{if(DEMO){ST.data=demoData()}else{const {data,error}=await sb.rpc('funil',{p_dias:ST.dias,p_origem:ST.origem||null});if(error)throw error;ST.data=data}}
-  catch(e){ST.data=null;const m=e.message||String(e);ST.err=/equipe/i.test(m)?'Este e-mail não está na equipe WePill.':/funil|function|does not exist/i.test(m)?'Falta rodar o arquivo 10-eventos.sql no Supabase.':'Não consegui carregar: '+m}
+  try{if(DEMO){ST.data=demoData()}else{const {data,error}=await sb.rpc('funil',{p_dias:ST.dias,p_origem:ST.origem||null,p_rede:ST.rede||null});if(error)throw error;ST.data=data}}
+  catch(e){ST.data=null;const m=e.message||String(e);ST.err=/equipe/i.test(m)?'Este e-mail não está na equipe WePill.':/funil|function|does not exist/i.test(m)?'Falta rodar o arquivo 18-eventos-rede.sql no Supabase.':'Não consegui carregar: '+m}
   ST.busy=false;view()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;ST.msg='';ST.err='';
@@ -112,7 +123,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='back'){ST.step='email';return view()}
   if(a==='out'){e.preventDefault();await sb.auth.signOut();ST.user=null;ST.step='email';ST.data=null;return view()}
   if(a==='dias'){ST.dias=+b.dataset.v;return load()}
-  if(a==='orig'){ST.origem=b.dataset.v;return load()}});
+  if(a==='orig'){ST.origem=b.dataset.v;return load()}
+  if(a==='rede'){ST.rede=b.dataset.v;return load()}});
 
 if(DEMO){ST.user={email:'demo'};load()}
 else sb.auth.getSession().then(({data})=>{ST.user=data.session&&data.session.user||null;ST.user?load():view()}).catch(()=>view());
