@@ -152,6 +152,10 @@ const FUNC=['Enfermeiro(a) RT','Enfermeiro(a)','Técnico(a) de enfermagem','Cuid
 const TURNOS=['Manhã','Tarde','Noite','Integral'];
 /* mostra a baixa na hora; quem grava o estoque da dose é o banco */
 const estoqueLocal=(r,m,n)=>{const x=(r.meds||[]).find(y=>y.id===m.id)||m,f=()=>{x.estoque=n;m.estoque=n};DEMO?f():Nuvem.semEnvio(S,'casa_itens',m.id,f)};
+/* dose marcada mais de 1 hora antes do horário: avisa e pede o motivo (o banco também confere) */
+const cedo=d=>toMin(d.h)-nowMin()>60;
+const pedeMotivo=(L,fn)=>{const C=L.filter(cedo);if(!C.length)return fn('');const hs=[...new Set(C.map(d=>d.h))].join(', ');
+ form('Ainda não está na hora',[['motivo','Por que vai dar antes da hora?','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo ou toque em Voltar');return false}fn(v.motivo);return 'keep'},{ok:'Marcar mesmo assim',note:`Agora são ${nowHM()}, e o horário é ${hs}. ${C.length>1?C.length+' doses':C[0].m.nome} · ${C[0].r.nome}`})};
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const occ=q=>S.res.filter(r=>String(r.quarto)===q.num);
 const ocupados=()=>S.res.filter(r=>S.quartos.some(q=>q.num===String(r.quarto))).length;
@@ -197,7 +201,7 @@ function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,
 async function confirma(t,note,f,fn){let rec=true;const senha=/@equipe\.casa\./.test(LEMAIL);
  if(!DEMO)try{rec=await Nuvem.recente();if(!rec&&!senha){await Nuvem.enviarCodigo(LEMAIL);toast('Mandamos um código para o seu e-mail')}}catch(er){return toast(erroTxt(er))}
  f=[...f];if(!rec)f.push(['prova',senha?'Sua senha, para confirmar que é você':'Código que chegou no seu e-mail',senha?'password':'text',null,true]);
- if(!f.length)return fn({});let indo=false;
+ let indo=false; /* sem campos, ainda assim mostra a pergunta: um toque só não suspende nem arquiva */
  form(t,f,{},v=>{if('motivo' in v&&!v.motivo){toast('Escreva o motivo');return false}if(rec){fn(v);return}
   if(!v.prova){toast(senha?'Digite a sua senha':'Digite o código');return false}if(indo)return false;indo=true;
   Nuvem.provar(LEMAIL,v.prova,senha).then(()=>{if(!PRONTO)return;$('gdlg').close();fn(v);render()},er=>{const m=erroTxt(er);toast(/não conferem/.test(m)?'Senha errada. Tente de novo':m)}).finally(()=>{indo=false});return false},{ok:'Confirmar',note})}
@@ -453,7 +457,7 @@ function viewMeds(){
  const F={dar:['Para dar agora',isDar],prox:['Próximas',isProx],feitas:['Registradas',isFeita],todas:['Todas',()=>true]};
  if(!F[S.mf])S.mf=D.some(isDar)?'dar':D.some(isProx)?'prox':'todas';
  const L=D.filter(d=>F[S.mf][1](d)||RECENT.has(d.k)),H=[...new Set(L.map(d=>d.h))];
- const stTxt=d=>{const s=d.st;return s?s.s==='tomada'?`<span class="dtag ok">✓ ${esc(s.por)}${s.em?' · '+esc(s.em):''}</span>`:`<span class="dtag pul">Não deu: ${esc(s.motivo||'pulado')}</span>`:d.estado==='esquecida'?'<span class="dtag bad">Passou 2 h</span>':d.estado==='atrasada'?'<span class="dtag bad">Atrasado</span>':d.estado==='agora'?'<span class="dtag now">Hora de dar</span>':''};
+ const stTxt=d=>{const s=d.st;return s?s.s==='tomada'?`<span class="dtag ok">✓ ${esc(s.por)}${s.em?' · '+esc(s.em):''}${s.motivo?' · antes da hora: '+esc(s.motivo):''}</span>`:`<span class="dtag pul">Não deu: ${esc(s.motivo||'pulado')}</span>`:d.estado==='esquecida'?'<span class="dtag bad">Passou 2 h</span>':d.estado==='atrasada'?'<span class="dtag bad">Atrasado</span>':d.estado==='agora'?'<span class="dtag now">Hora de dar</span>':''};
  const med=d=>`<div class="dm ${d.st?d.st.s:d.estado}"><i class="dot"></i><span class="dmn"><b>${esc(d.m.nome)}${d.m.dose?' '+esc(d.m.dose):''}</b> <small>${esc(qtdTxt(d.m))}${d.m.como?' · '+esc(d.m.como):''}</small></span>${stTxt(d)}<span class="dact">${d.st?`<button class="btn line sm" data-a="doseUndo" data-k="${esc(d.k)}">Desfazer</button>`:`<button class="btn sm" data-a="dose" data-k="${esc(d.k)}">Tomei</button><button class="btn line sm" data-a="dosePula" data-k="${esc(d.k)}">Não deu</button>`}</span></div>`;
  const bloco=h=>{const LH=L.filter(d=>d.h===h),R=[...new Set(LH.map(d=>d.r))],late=LH.some(d=>!d.st&&(d.estado==='atrasada'||d.estado==='esquecida'));
   return `<section class="dblk${late?' late':''}"><div class="dhr"><b>${esc(h)}</b><small>${LH.filter(isFeita).length}/${LH.length}</small></div><div class="drows">${R.map(r=>{const G=LH.filter(d=>d.r===r),pend=G.filter(d=>!d.st);
@@ -775,13 +779,13 @@ $('main').addEventListener('click',e=>{
  else if(a==='subEdit')subForm(r,b.dataset.k,r[b.dataset.k].find(x=>x.id===b.dataset.id));
  else if(a==='editSub'){const rr=S.res.find(x=>x.id===b.dataset.rid),k=b.dataset.k;subForm(rr,k,rr[k].find(x=>x.id===b.dataset.id))}
  else if(a==='dose'||a==='doseUndo'||a==='dosePula'){const t=today(),k=b.dataset.k;S.dadas[t]=S.dadas[t]||{};const d=dosesHoje().find(x=>x.k===k);if(!d)return;const q=num(d.m.qtd)||1,es=num(d.m.estoque),keep=()=>{const y=scrollY;render();scrollTo(0,y)};
-  RECENT.add(k);const est=n=>{if(es!=null)estoqueLocal(d.r,d.m,n)};if(a==='dose'){S.dadas[t][k]={s:'tomada',por:S.user||'equipe',em:nowHM()};est(Math.max(0,+(es-q).toFixed(2)));keep()}
+  RECENT.add(k);const est=n=>{if(es!=null)estoqueLocal(d.r,d.m,n)};if(a==='dose')pedeMotivo([d],motivo=>{if(stOf((S.dadas[t]=S.dadas[t]||{})[k]))return keep();S.dadas[t][k]={s:'tomada',por:S.user||'equipe',em:nowHM(),...(motivo?{motivo}:{})};est(Math.max(0,+(es-q).toFixed(2)));keep()});
   else if(a==='doseUndo'){const raw=S.dadas[t][k],st=stOf(raw);if(!st)return;const tira=()=>{delete S.dadas[t][k];if(st.s==='tomada'&&typeof raw!=='string'&&es!=null&&DEMO)d.m.estoque=+(es+q).toFixed(2)};
    const meu=DEMO||!st.t||(st.u===Nuvem.uid&&Date.now()-new Date(st.t)<15*60000);if(meu){tira();keep();return}
    if(!pode('desfazer'))return toast('Depois de 15 minutos, só a enfermagem ou o médico desfaz');
    confirma('Desfazer dose',`${d.h} · ${d.m.nome} · ${d.r.nome} · marcada por ${st.por}`,[['motivo','Motivo','text',null,true]],v=>{Nuvem.motivoDesfazer(t+'|'+k,v.motivo);tira();render();toast('Dose desfeita. O registro anterior fica guardado')})}
   else form('Dose não dada',[['motivo','Motivo','select',MOTIVOS,true],['obs','Observação','textarea']],{motivo:MOTIVOS[0]},v=>{S.dadas[t][k]={s:'pulada',motivo:v.motivo+(v.obs?': '+v.obs:''),por:S.user||'equipe',em:nowHM()};toast('Registrado')},{ok:'Registrar',note:`${d.h} · ${d.m.nome} · ${d.r.nome}`})}
- else if(a==='doseTodos'){const t=today();S.dadas[t]=S.dadas[t]||{};const ks=b.dataset.ks.split(',');ks.forEach(k=>RECENT.add(k));dosesHoje().filter(d=>ks.includes(d.k)&&!d.st).forEach(d=>{S.dadas[t][d.k]={s:'tomada',por:S.user||'equipe',em:nowHM()};const es=num(d.m.estoque);if(es!=null)estoqueLocal(d.r,d.m,Math.max(0,+(es-(num(d.m.qtd)||1)).toFixed(2)))});const y=scrollY;render();scrollTo(0,y);toast(ks.length+' doses marcadas')}
+ else if(a==='doseTodos'){const t=today();S.dadas[t]=S.dadas[t]||{};const ks=b.dataset.ks.split(',');ks.forEach(k=>RECENT.add(k));pedeMotivo(dosesHoje().filter(d=>ks.includes(d.k)&&!d.st),motivo=>{S.dadas[t]=S.dadas[t]||{};dosesHoje().filter(d=>ks.includes(d.k)&&!d.st).forEach(d=>{S.dadas[t][d.k]={s:'tomada',por:S.user||'equipe',em:nowHM(),...(motivo&&cedo(d)?{motivo}:{})};const es=num(d.m.estoque);if(es!=null)estoqueLocal(d.r,d.m,Math.max(0,+(es-(num(d.m.qtd)||1)).toFixed(2)))});const y=scrollY;render();scrollTo(0,y);toast(ks.length+' doses marcadas')})}
  else if(a==='avisos')avisosVer();
  else if(a==='logoTira'){delete S.casa.logo;render();toast('Logo removida')}
  else if(a==='mf'){S.mf=b.dataset.f;RECENT.clear();render()}
