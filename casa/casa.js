@@ -68,7 +68,8 @@ const LOGO0=DEMO?'logo-casa.webp':'../app/icon-192.png';
 const logoOk=u=>/^logos\/[a-z0-9-]+\.(webp|png)$|^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u||'');
 const logoDe=()=>(S&&S.casa&&logoOk(S.casa.logo)&&S.casa.logo)||LOGO0;const pintaLogo=()=>{const u=logoDe();document.querySelectorAll('.llogo,.clogo').forEach(i=>{if(i.getAttribute('src')!==u)i.src=u;i.classList.toggle('custom',u!==LOGO0)})};pintaLogo();
 let q='';
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=m=>{const t=$('toast');t.textContent=m;if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()} /* por cima de qualquer janela aberta */
+ t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),document.querySelector('dialog[open]')?4500:2200)};
 
 const dimsOf=pl=>SHEETS.filter(s=>pl.includes(s.id)).flatMap(s=>s.dims);
 function score(notas,pl){const d=dimsOf(pl),v=d.map(i=>+(notas||{})[i]).filter(x=>x===1||x===2||x===3);const sum=v.reduce((a,b)=>a+b,0);return{n:v.length,tot:d.length,sum,max:d.length*3,avg:v.length?sum/v.length:0}}
