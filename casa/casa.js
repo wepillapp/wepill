@@ -239,7 +239,8 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
 async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
- catch(er){toast(erroTxt(er))}}
+ /* sem acesso criado, a janela volta com o motivo: um aviso que some deixaria a pessoa sem senha sem ninguém perceber */
+ catch(er){const m=erroTxt(er),x=S.equipe.find(e=>e.id===q.id);if(!PRONTO||!x||document.querySelector('dialog[open]'))return toast(m);eqForm(x);$('gNote').hidden=false;$('gNote').innerHTML=`<b>${x.login?'A senha não foi trocada.':'O acesso ainda não foi criado.'}</b> ${esc(m)}`;$('g_senha').focus()}}
 function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
 const quando=d=>esc(new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}));
 async function histPessoa(id,nome,ac){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();

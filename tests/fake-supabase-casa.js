@@ -26,6 +26,7 @@ window.supabase={createClient(){return {
  from:q,
  functions:{invoke:async(fn,{body:b})=>{__calls.push('fn:'+fn);const e=T('casa_equipe').find(x=>x.casa_id===b.casa&&x.id===b.equipe_id),c=T('casas').find(x=>x.id===b.casa);
   if(!e)return {data:{erro:'Profissional não encontrado. Salve o cadastro e tente de novo.'},error:null};
+  if(b.senha==='12345678')return {data:{erro:'Essa senha é muito conhecida e já apareceu em vazamentos. Escolha outra.'},error:null};
   db.usuarios=(db.usuarios||[]).filter(u=>u.id!==e.user_id);const u={id:'p-'+Math.random().toString(36).slice(2),email:b.login+'.'+c.codigo.toLowerCase()+'@equipe.casa.wepill.com.br',senha:b.senha};
   db.usuarios.push(u);Object.assign(e,{login:b.login,user_id:u.id});keep();return {data:{ok:true},error:null}}},
  rpc:async(fn,a)=>{__calls.push('rpc:'+fn);const me=db.user&&db.user.email;
