@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     const { data: ok, error: e0 } = await eu.rpc("eh_admin_casa", { p_casa: casa });
     if (e0 || ok !== true) return erro("Só o responsável da casa cria acessos.");
     if (!/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(login || "") || login.length < 2 || login.length > 40) return erro("Escreva um nome para entrar, com letras ou números.");
-    if (typeof senha !== "string" || senha.length < 6 || senha.length > 60) return erro("A senha precisa de pelo menos 6 letras ou números.");
+    if (typeof senha !== "string" || senha.length < 8 || senha.length > 60) return erro("A senha precisa de pelo menos 8 letras ou números.");
 
     const { data: c } = await adm.from("casas").select("codigo").eq("id", casa).single();
     const { data: p } = await adm.from("casa_equipe").select("id,user_id,ativo").eq("casa_id", casa).eq("id", String(equipe_id)).maybeSingle();
