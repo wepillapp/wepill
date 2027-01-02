@@ -40,6 +40,9 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.fill('#g_nome','Maria Teste');await p.selectOption('#g_quarto','1');await p.fill('#g_alerg','Dipirona');await p.click('#gOk');await W(1500);
  let D=await db();A(D.tables.casa_quartos?.length===1,'quarto gravado na tabela');const R=(D.tables.residentes||[])[0];
  A(R&&R.nome==='Maria Teste'&&R.dados.alerg==='Dipirona'&&!R.dados.meds,'residente gravado (sem remédios dentro)');
+ // responsável sem função de saúde não mexe em remédio; muda a própria função em Equipe
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.a='medNovoG';b.id='zz';document.getElementById('main').append(b);b.click()});await W(150);A((await txt('#toast')).includes('Só para profissionais de saúde'),'administrador sem função de saúde é avisado');
+ await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.tables.casa_equipe[0].funcao='Enfermeiro(a) RT';localStorage.setItem('fake-casa-db',JSON.stringify(d))});
  // remédio vindo de outro aparelho + Tomei
  const hh=await p.evaluate(()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':00'});
  await p.evaluate(([rid,hh])=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.tables.casa_itens=[{casa_id:'casa-1',id:'m1',residente_id:rid,dados:{nome:'Losartana',dose:'50 mg',cat:'remedio',qtd:1,unid:'comprimidos',horas:[hh],dias:[1,1,1,1,1,1,1],estoque:10,emb:30}}];localStorage.setItem('fake-casa-db',JSON.stringify(d))},[R.id,hh]);
@@ -47,9 +50,10 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  await p.click('nav button[data-v="meds"]').catch(()=>p.click('[data-to="meds"]'));await W(300);
  A((await txt('#main')).includes('Losartana'),'remédio aparece nos Remédios do dia');await p.screenshot({path:OUT+'/casa-3-remedios.png'});
  await p.click('[data-a="dose"]');await W(1500);D=await db();
- const dz=(D.tables.casa_doses||[])[0];A(dz&&dz.status==='tomada'&&dz.dado_por==='Juliano'&&dz.item_id==='m1'&&dz.hora===hh,'dose gravada com quem deu: '+JSON.stringify(dz));
+ const dz=(D.tables.casa_doses||[])[0];A(dz&&dz.status==='tomada'&&dz.dado_por==='Juliano Mendes'&&dz.item_id==='m1'&&dz.hora===hh,'dose gravada com quem deu: '+JSON.stringify(dz));
  A(D.tables.casa_itens[0].dados.estoque===9,'estoque baixou para 9');
- await p.click('[data-a="doseUndo"]');await W(1500);D=await db();A(!(D.tables.casa_doses||[]).length&&D.tables.casa_itens[0].dados.estoque===10,'desfazer apaga a dose e devolve o estoque');
+ await p.click('[data-a="doseUndo"]');await W(1500);D=await db();A(!(D.tables.casa_doses||[]).length&&D.tables.casa_itens[0].dados.estoque===10,'desfazer tira a dose e devolve o estoque');A(D.tables.casa_dose_eventos.map(e=>e.tipo).join()==='registrada,desfeita','registro e desfazer ficam guardados');
+ A(!(await p.evaluate(()=>__calls.filter(c=>c.startsWith('negado')||c==='upsert:casa_itens'))).length,'a tela não tenta gravar dose nem estoque direto');
  // sem internet: avisa e envia depois
  await p.evaluate(()=>{__db.offline=true});await p.click('[data-a="dose"]');await W(1400);A((await txt('#toast')).includes('Sem conexão'),'sem internet avisa');
  // equipe: põe a Ana
