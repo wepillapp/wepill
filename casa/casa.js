@@ -212,11 +212,12 @@ async function confirma(t,note,f,fn){let rec=true;const senha=/@equipe\.casa\./.
 function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
  const f=[['nome','Nome (é com ele que a pessoa entra)','text',null,true]];
  if(!DEMO)f.push(['senha',tem?'Nova senha (só se for trocar)':'Senha','password'],['senha2','Confirmar senha','password']);
- f.push(['funcao','Função','select',FUNC.includes(p?.funcao)||!p?.funcao?FUNC:[p.funcao,...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]);
+ f.push(['funcao','Função','select',p?.funcao?(FUNC.includes(p.funcao)?FUNC:[p.funcao,...FUNC]):[['','Escolha a função'],...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]);
  if(!DEMO){f.push(['conselho','Registro no conselho: COREN, CRM... (se tiver)','text',null,true]);if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
   if(p?.email)f.push(['email','E-mail de acesso do responsável','email',null,true])}
  form(p?'Editar profissional':'Novo profissional',f,p||{},v=>{
   if(!v.nome){toast('Preencha o nome');return false}
+  if(!v.funcao){toast('Escolha a função');return false}
   if(!DEMO&&v.conselho&&!(/^[\p{L}\p{N} \/.-]{4,40}$/u.test(v.conselho)&&/\d.*\d.*\d/.test(v.conselho))){toast('Escreva o registro com letras e números. Ex.: COREN-PR 123456');return false}
   if(!DEMO&&!v.conselho&&(eu?p.admin:v.admin)&&Nuvem.temConselho(v.funcao)){toast('Quem administra a casa precisa do registro (COREN, CRM...) para usar a função de saúde');return false}
   const lg=Nuvem.login(v.nome),se=v.senha||'',em=(v.email||'').toLowerCase();
@@ -240,7 +241,7 @@ async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
   await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
  /* sem acesso criado, a janela volta com o motivo: um aviso que some deixaria a pessoa sem senha sem ninguém perceber */
- catch(er){const m=erroTxt(er),x=S.equipe.find(e=>e.id===q.id);if(!PRONTO||!x||document.querySelector('dialog[open]'))return toast(m);eqForm(x);$('gNote').hidden=false;$('gNote').innerHTML=`<b>${x.login?'A senha não foi trocada.':'O acesso ainda não foi criado.'}</b> ${esc(m)}`;$('g_senha').focus()}}
+ catch(er){const m=erroTxt(er),x=S.equipe.find(e=>e.id===q.id);if(!PRONTO||!x||document.querySelector('dialog[open]'))return toast(m);eqForm(x);$('gBody').insertAdjacentHTML('afterbegin',`<p class="note" id="gErro" role="alert" style="margin:0 0 12px;background:var(--rs);color:var(--ri)"><b>${x.login?'A senha não foi trocada.':'O acesso ainda não foi criado.'}</b> ${esc(m)}</p>`);$('g_senha').focus()}}
 function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
 const quando=d=>esc(new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}));
 async function histPessoa(id,nome,ac){$('aT').textContent='Histórico · '+nome;$('aBody').innerHTML='<p class="meta">Carregando...</p>';abreHist();
