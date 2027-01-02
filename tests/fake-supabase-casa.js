@@ -24,7 +24,7 @@ window.supabase={createClient(){return {
   signInWithPassword:async a=>{__calls.push('senha:'+a.email);const u=(db.usuarios||[]).find(x=>x.email===a.email&&x.senha===a.password);if(!u)return {data:{},error:{message:'Invalid login credentials'}};db.velho=false;db.user={id:u.id,email:u.email};keep();return {data:{user:db.user},error:null}},
   signOut:async()=>{db.user=null;keep();return {error:null}}},
  from:q,
- functions:{invoke:async(fn,{body:b})=>{__calls.push('fn:'+fn);const e=T('casa_equipe').find(x=>x.casa_id===b.casa&&x.id===b.equipe_id),c=T('casas').find(x=>x.id===b.casa);
+ functions:{invoke:async(fn,{body:b})=>{__calls.push('fn:'+fn);if(fn==='casa-copia'){db.fora=Object.fromEntries(T('casas').map(c=>[c.id,{ok:new Date().toISOString(),erro:''}]));keep();return {data:{ok:true,enviadas:T('casas').length,falhas:0},error:null}}const e=T('casa_equipe').find(x=>x.casa_id===b.casa&&x.id===b.equipe_id),c=T('casas').find(x=>x.id===b.casa);
   if(!e)return {data:{erro:'Profissional não encontrado. Salve o cadastro e tente de novo.'},error:null};
   if(b.senha==='12345678')return {data:{erro:'Essa senha é muito conhecida e já apareceu em vazamentos. Escolha outra.'},error:null};
   db.usuarios=(db.usuarios||[]).filter(u=>u.id!==e.user_id);const u={id:'p-'+Math.random().toString(36).slice(2),email:b.login+'.'+c.codigo.toLowerCase()+'@equipe.casa.wepill.com.br',senha:b.senha};
@@ -54,6 +54,8 @@ window.supabase={createClient(){return {
   if(fn==='casa_ativar'){Object.assign(K(a.p_casa),{situacao:'ativa',ativada_em:'2026-12-30'});keep();return {data:null,error:null}}
   if(fn.startsWith('wepill_')&&!W)return no('acesso só do WePill');
   if(fn==='wepill_casas')return {data:T('casas').map(c=>({...K(c.id),id:c.id,nome:c.nome,codigo:c.codigo,cidade:c.config.cidade,residentes:T('residentes').filter(r=>r.casa_id===c.id).length,equipe:T('casa_equipe').filter(r=>r.casa_id===c.id).length})),error:null};
+  if(fn==='wepill_copias_fora')return {data:{...(db.chave||{}),casas:Object.fromEntries(T('casas').map(c=>[c.id,(db.fora||{})[c.id]||{ok:null,erro:null}]))},error:null};
+  if(fn==='wepill_chave'){db.chave={digital:a.p_digital,publica:a.p_publica,criada:new Date().toISOString()};keep();return {data:null,error:null}}
   if(fn==='wepill_copias')return {data:{'casa-1':new Date().toISOString()},error:null};
   if(fn==='wepill_liberar'){const p=a.p,doc=p.cnpj.replace(/\W/g,'');if(!doc&&!p.teste)return no('preencha o CNPJ ou marque casa de teste');const o=T('casa_contratos').find(k=>doc&&k.cnpj===doc);if(o)return no('este CNPJ já está cadastrado: '+T('casas').find(c=>c.id===o.casa_id).nome);
    const n=T('casas').length+1,id='casa-'+n,codigo='K7MP4'+'XYZ'[n-1];T('casas').push({id,nome:p.nome,codigo,config:{...p.config,cidade:p.cidade}});T('casa_contratos').push({casa_id:id,cnpj:doc||null,teste:p.teste,capacidade:+p.capacidade,situacao:'aguardando',responsavel:p.responsavel,email:p.email,fone:p.fone,obs:p.obs,ativada_em:null});

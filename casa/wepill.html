@@ -26,6 +26,7 @@ main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
 .chip{justify-self:end;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--gs);color:var(--g);white-space:nowrap}.chip.w{background:var(--as);color:var(--ai)}.chip.x{background:#ECECF1;color:var(--mut)}
 .passou{color:var(--ai)!important;font-weight:700}
 label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.fora{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.fora>div{flex:1 1 260px}
 textarea{resize:vertical}.ck{display:flex;gap:10px;align-items:center}.ck input{width:20px;height:20px;accent-color:var(--g)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}
 .login{max-width:400px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}.login .btn{width:100%;margin-top:16px}
@@ -46,6 +47,7 @@ dialog{border:0;border-radius:22px;padding:24px;width:min(620px,calc(100vw - 24p
  <section id="painel" hidden>
   <div class="top"><div><h1>Casas</h1><p class="meta" id="resumo"></p></div><button class="btn" id="bNova">+ Abrir casa</button><button class="btn line" id="bSair">Sair</button></div>
   <div id="lista"></div>
+  <div class="fora"><div><h2>Cópia fora do servidor</h2><p class="meta" id="fS">Carregando...</p></div><button type="button" class="btn line" id="bFora">Abrir</button></div>
  </section>
 </main>
 <dialog id="dlg" aria-labelledby="dT"><form id="f" novalidate>
@@ -64,10 +66,20 @@ dialog{border:0;border-radius:22px;padding:24px;width:min(620px,calc(100vw - 24p
  <p class="msg" id="fmsg" role="status"></p>
  <div class="acts"><button type="button" class="btn line esq" id="bEnc"></button><button type="button" class="btn line" id="bFecha">Cancelar</button><button type="button" class="btn line" id="bMsg">Mensagem de acesso</button><button class="btn" id="bSalva"></button></div>
 </form></dialog>
+<dialog id="df" aria-labelledby="fT"><h2 id="fT">Cópia fora do servidor</h2><p class="meta">Toda noite, às 3h20, cada casa vai trancada para a Cloudflare. Só a sua chave abre.</p>
+ <div id="fCria"><p><b>1. Crie a sua chave.</b> O navegador baixa um arquivo. Guarde em dois lugares seguros, como um pendrive e um cofre de senhas. Sem ele, ninguém abre as cópias, nem o WePill.</p><button type="button" class="btn" id="bChave">Criar e baixar a chave</button></div>
+ <div id="fConf" hidden><label for="fArqC">2. Escolha o arquivo que acabou de baixar, para provar que ficou guardado</label><input type="file" id="fArqC" accept=".json"></div>
+ <div id="fUso" hidden><p id="fTem"></p><button type="button" class="btn" id="bEnvia">Enviar uma cópia agora</button>
+  <h2 style="margin-top:24px">Abrir uma cópia</h2><p class="meta">Tudo acontece neste computador. A chave não é enviada a lugar nenhum.</p>
+  <label for="fChave">Arquivo da chave</label><input type="file" id="fChave" accept=".json"><label for="fCopia">Arquivo da cópia (baixado da Cloudflare)</label><input type="file" id="fCopia">
+  <button type="button" class="btn line" id="bAbre" style="margin-top:14px">Conferir a cópia</button><p id="fRes" role="status"></p><button type="button" class="btn line" id="bBaixa" hidden>Baixar a cópia aberta</button>
+  <p style="margin-top:20px"><button type="button" class="linkb" id="bNovaCh" style="padding:0">Perdi a chave, criar outra</button></p></div>
+ <p class="msg" id="fM" role="status"></p><div class="acts"><button type="button" class="btn line" id="fF">Fechar</button></div></dialog>
 <dialog id="dm" aria-labelledby="mT"><h2 id="mT">Mensagem para o responsável</h2><p class="meta">Envie pelo WhatsApp ou copie. Ele entra com o próprio e-mail.</p>
  <label for="mTx">Mensagem</label><textarea id="mTx" rows="9" readonly></textarea>
  <div class="acts"><button type="button" class="btn line" id="mF">Fechar</button><button type="button" class="btn line" id="mC">Copiar</button><button type="button" class="btn" id="mW">Abrir no WhatsApp</button></div></dialog>
-<script src="nuvem.js?v=25"></script>
-<script src="painel.js?v=25"></script>
+<script src="nuvem.js?v=26"></script>
+<script src="copia-abrir.js?v=26"></script>
+<script src="painel.js?v=26"></script>
 </body>
 </html>

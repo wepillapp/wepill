@@ -11,6 +11,7 @@ async function abre(){
  try{L=await Nuvem.wepill.casas()||[]}catch(e){if(/só do WePill|permission/i.test(e.message||'')){await Nuvem.sair();return entrada('Este e-mail não é do WePill.')}throw e}
  const cp=await Nuvem.wepill.copias().catch(()=>null)||{};
  $('login').hidden=true;$('painel').hidden=false;usou();
+ fora().catch(()=>{$('fS').textContent='Não deu para conferir agora.'});
  const at=L.filter(c=>c.situacao==='ativa').length,ag=L.filter(c=>c.situacao==='aguardando').length;
  $('resumo').textContent=`${at} ${at===1?'ativa':'ativas'} · ${ag} aguardando o primeiro acesso`;
  $('lista').innerHTML=L.map(c=>{const p=c.residentes>c.capacidade;return `<button type="button" class="casa" data-id="${esc(c.id)}"><span><b>${esc(c.nome)}</b><small>${[c.cidade,c.cnpj?fc(c.cnpj):'',c.teste?'casa de teste':''].filter(Boolean).map(esc).join(' · ')}</small></span><span class="uso"><small class="${p?'passou':''}">${c.residentes} de ${c.capacidade} residentes${p?' · passou do plano':''}</small><small>${c.equipe} na equipe · código ${esc(c.codigo)}</small><small class="${cp[c.id]&&Date.now()-new Date(cp[c.id])<1728e5?'':'passou'}">${cp[c.id]?'cópia de '+new Date(cp[c.id]).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'sem cópia de segurança ainda'}</small></span><span class="chip ${SIT[c.situacao][1]}">${SIT[c.situacao][0]}</span></button>`}).join('')||'<div class="vazio">Nenhuma casa ainda. Toque em "+ Abrir casa" depois da primeira venda.</div>'}
@@ -38,6 +39,23 @@ $('bEnc').addEventListener('click',()=>faz($('bEnc'),'fmsg',async()=>{
 $('bMsg').addEventListener('click',()=>{$('dlg').close();mensagem(A)});
 $('mF').addEventListener('click',()=>$('dm').close());
 $('mC').addEventListener('click',()=>{const t=$('mTx');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{$('mC').textContent='Copiado';setTimeout(()=>$('mC').textContent='Copiar',1800)}).catch(()=>t.select())});
+/* cópia fora do servidor: a chave nasce e é usada só neste navegador (copia-abrir.js) */
+let F=null,NOVA=null,ABERTA=null;
+const dataH=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),baixa=(nome,t)=>{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+const ler=async i=>{const f=$(i).files[0];if(!f)throw new Error('Escolha o arquivo');if(f.size>2e8)throw new Error('Arquivo grande demais');return f.text()};
+async function fora(){F=await Nuvem.wepill.fora();const v=Object.values(F.casas||{}),boas=v.filter(x=>x.ok&&Date.now()-new Date(x.ok)<1728e5).length,er=v.find(x=>x.erro),ult=v.map(x=>x.ok).filter(Boolean).sort().pop();
+ const ruim=!F.digital||boas<v.length;$('fS').textContent=!F.digital?'Ainda não ligada. Comece criando a sua chave.':boas===v.length?`Em dia: ${boas} ${boas===1?'casa':'casas'}, última em ${dataH(ult)}.`:`${boas} de ${v.length} casas com cópia nos últimos 2 dias.${er?' Último erro: '+er.erro+'.':''}`;$('fS').classList.toggle('passou',ruim);
+ mostraFora(!F.digital)}
+function mostraFora(criar){$('fCria').hidden=!criar;$('fConf').hidden=true;$('fUso').hidden=criar;$('fTem').textContent=F&&F.digital?`Chave em uso: final ${F.digital.slice(-4)}, criada em ${dataH(F.criada)}.`:''}
+function limpaFora(){NOVA=ABERTA=null;['fArqC','fChave','fCopia'].forEach(i=>$(i).value='');$('fRes').textContent=$('fM').textContent='';$('bBaixa').hidden=true}
+$('bFora').addEventListener('click',()=>{limpaFora();mostraFora(!(F&&F.digital));$('df').showModal()});$('fF').addEventListener('click',()=>$('df').close());$('df').addEventListener('close',limpaFora);
+$('bChave').addEventListener('click',()=>faz($('bChave'),'fM',async()=>{NOVA=await Copia.criar();baixa('chave-wepill-casa-'+NOVA.digital.slice(-4)+'.json',NOVA.arquivo);$('fConf').hidden=false}));
+$('fArqC').addEventListener('change',async()=>{$('fM').textContent='';try{const k=Copia.lerChave(await ler('fArqC'));if(!NOVA||k.digital!==NOVA.digital||k.chave!==JSON.parse(NOVA.arquivo).chave)throw new Error('Este não é o arquivo que acabou de baixar');await Nuvem.wepill.chave(NOVA.publica,NOVA.digital);NOVA=null;await fora();$('fM').textContent='Chave guardada e ligada.'}catch(e){$('fM').textContent=erro(e)}});
+$('bEnvia').addEventListener('click',()=>faz($('bEnvia'),'fM',async()=>{$('fM').textContent='Enviando...';try{const r=await Nuvem.wepill.enviarFora();await fora();if(r.falhas)throw new Error(r.falhas+' de '+(r.falhas+r.enviadas)+' cópias falharam');$('fM').textContent=r.enviadas===1?'1 cópia enviada.':r.enviadas+' cópias enviadas.'}catch(e){throw e}}));
+$('bAbre').addEventListener('click',()=>faz($('bAbre'),'fM',async()=>{$('fRes').textContent='';$('bBaixa').hidden=true;ABERTA=null;const d=await Copia.abrir(await ler('fChave'),await ler('fCopia')),n=(k,a,b)=>`${(d[k]||[]).length} ${(d[k]||[]).length===1?a:b}`;
+ ABERTA=d;$('fRes').textContent=`Cópia íntegra de ${d.casas[0].nome}, feita em ${dataH(d.feita)}: ${n('residentes','residente','residentes')}, ${n('casa_itens','remédio','remédios')}, ${n('casa_doses','dose','doses')}, ${n('casa_equipe','pessoa na equipe','pessoas na equipe')}.`;$('bBaixa').hidden=false}));
+$('bBaixa').addEventListener('click',()=>{if(ABERTA)baixa('copia-aberta-'+ABERTA.casas[0].codigo+'.json',JSON.stringify(ABERTA))});
+$('bNovaCh').addEventListener('click',()=>{limpaFora();mostraFora(true);$('fM').textContent='As cópias já enviadas continuam precisando da chave antiga.'});
 /* 15 minutos sem uso: encerra o login */
 const USO='wepill-painel-uso',usou=()=>localStorage.setItem(USO,Date.now()),parado=()=>Date.now()-(+localStorage.getItem(USO)||0)>(Nuvem.cfg.trava||300000)*3;
 ['pointerdown','keydown','wheel','touchmove'].forEach(k=>addEventListener(k,()=>{if(!$('painel').hidden)usou()},{passive:true,capture:true}));
