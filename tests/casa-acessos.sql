@@ -22,6 +22,22 @@ select pg_temp.eu(1);
 select pg_temp.ok((select count(*) from casa_acessos)=4,'o administrador lê');
 select pg_temp.ok(pg_temp.n('delete from casa_acessos')=-1 and pg_temp.n('update casa_acessos set nome=''x''')=-1,'nem o administrador apaga ou muda');
 select pg_temp.eu(2);
+-- aviso e pedido de suspensão
+select pg_temp.eu(4);
+select pg_temp.ok(item_pedir_suspensao(current_setting('t.a')::uuid,'i1',' ')->>'erro' like 'escreva o motivo%','pedido sem motivo é recusado');
+select pg_temp.ok(item_pedir_suspensao(current_setting('t.a')::uuid,'i1','Manchas na pele')->>'ok'='true' and item_pedir_suspensao(current_setting('t.a')::uuid,'i1','De novo')->>'ja'='true','cuidador pede a suspensão uma vez');
+select pg_temp.ok((select not dados ? 'suspenso' from casa_itens where casa_id=current_setting('t.a')::uuid and id='i1') and (select count(*) from casa_avisos)=0,'pedir não suspende, e quem pediu não lê os avisos');
+select pg_temp.eu(7); select pg_temp.ok(item_pedir_suspensao(current_setting('t.a')::uuid,'i1','x')->>'erro' like 'sua função%' and aviso_responder(current_setting('t.a')::uuid,1)->>'erro' is not null and (select count(*) from casa_avisos)=0,'outra casa não pede, não responde e não lê');
+reset role; update casa_equipe set funcao='Enfermeiro(a)', admin=false, ativo=true where casa_id=current_setting('t.a')::uuid and id='enf'; select set_config('t.av',(select max(id) from casa_avisos)::text,false); set role authenticated;
+select pg_temp.eu(4); select pg_temp.ok(aviso_responder(current_setting('t.a')::uuid,current_setting('t.av')::bigint)->>'erro' like 'só a enfermagem%','quem pediu não responde o próprio pedido');
+select pg_temp.eu(2); select pg_temp.ok((select count(*) from casa_avisos where tipo='pedido' and motivo='Manchas na pele' and remedio like 'Losartana%')=1,'a enfermagem recebe o pedido');
+select pg_temp.ok(aviso_responder(current_setting('t.a')::uuid,(select max(id) from casa_avisos))->>'ok'='true','responde'); select pg_temp.ok((select resposta from casa_avisos order by id desc limit 1)='mantido','a enfermagem pode manter o remédio');
+select pg_temp.eu(4); select item_pedir_suspensao(current_setting('t.a')::uuid,'i1','Piorou');
+select pg_temp.eu(2); select pg_temp.ok(item_suspender(current_setting('t.a')::uuid,'i1')->>'ok'='true','enfermagem suspende'); select pg_temp.ok(not exists(select 1 from casa_avisos where tipo='pedido' and visto_em is null) and (select count(*) from casa_avisos where tipo='suspenso')=0,'suspender fecha o pedido; o aviso não é para a enfermagem');
+select pg_temp.eu(1); select pg_temp.ok((select count(*) from casa_avisos where tipo='suspenso' and nome<>'' and residente<>'' and visto_em is null)=1,'o administrador recebe o aviso com nome, remédio e residente');
+select pg_temp.ok(aviso_responder(current_setting('t.a')::uuid,(select id from casa_avisos where tipo='suspenso'))->>'ok'='true','dá ciência'); select pg_temp.ok((select visto_nome<>'' from casa_avisos where tipo='suspenso') and (select count(*) from casa_historico where texto like 'Ficou ciente da suspensão de Losartana%')=1,'ciente fica no histórico');
+select pg_temp.ok(pg_temp.n('delete from casa_avisos')=-1,'ninguém apaga avisos');
+reset role; update casa_itens set dados=dados-'suspenso' where casa_id=current_setting('t.a')::uuid; set role authenticated;
 -- desfazer antigo sem permissão devolve a dose junto, como antes
 reset role; update casa_doses set atualizado=now()-interval '1 hour', atualizado_por=pg_temp.u(2) where casa_id=current_setting('t.a')::uuid; set role authenticated;
 select pg_temp.eu(4); select pg_temp.ok((r->>'erro') like 'depois de 15%' and r->'dose'->>'item_id'='i1','recusa ao desfazer continua devolvendo a dose') from (select dose_desfazer(current_setting('t.a')::uuid,pg_temp.did('00:00')) r) x;

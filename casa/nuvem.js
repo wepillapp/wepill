@@ -103,12 +103,14 @@ window.Nuvem={
  /* quem entrou, que ficha abriu e o que foi recusado. Anotar nunca atrapalha o uso: se falhar, segue */
  abriu(tipo,residente){if(CASA)rpc('casa_abriu',{p_casa:CASA,p_tipo:tipo,p_residente:residente||''}).catch(()=>{})},
  async acessos(campo,id){const c=await sb();return chk(await c.from('casa_acessos').select('em,nome,tipo,texto').eq('casa_id',CASA).eq(campo,id).order('em',{ascending:false}).limit(300))||[]},
+ async pedirSuspensao(item,motivo){const r=await rpc('item_pedir_suspensao',{p_casa:CASA,p_id:item,p_motivo:motivo});if(r.erro)throw negado(r.erro);return r},
+ async responderAviso(id){const r=await rpc('aviso_responder',{p_casa:CASA,p_id:id});if(r.erro)throw negado(r.erro)},
  async exEquipe(){return await rpc('casa_ex_equipe',{p_casa:CASA})||[]},
  /* arquivo com tudo da casa, no formato que copia.repor_arquivo (supabase/17-casa-copia.sql) sabe devolver ao banco */
  async copia(){const c=await sb(),d={versao:1,feita:new Date().toISOString(),casas:chk(await c.from('casas').select('*').eq('id',CASA))};
   for(const t of TABS){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
   /* histórico, registros de dose e acessos só crescem: vão inteiros, para a casa poder voltar com eles */
-  for(const t of ['casa_historico','casa_dose_eventos','casa_acessos']){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
+  for(const t of ['casa_historico','casa_dose_eventos','casa_acessos','casa_avisos']){d[t]=[];for(let i=0;;i+=1000){const l=chk(await c.from(t).select('*').eq('casa_id',CASA).order('id').range(i,i+999))||[];d[t].push(...l);if(l.length<1000)break}}
   this.abriu('copia');return d},
  wepill:{casas:()=>rpc('wepill_casas'),copias:()=>rpc('wepill_copias'),liberar:p=>rpc('wepill_liberar',{p}),contrato:(id,p)=>rpc('wepill_contrato',{p_casa:id,p})},
  onState(fn){ONSTATE=fn},
@@ -120,14 +122,14 @@ window.Nuvem={
  /* lê a casa inteira e monta o mesmo formato que a tela usa */
  async abrir(casaId,email,dias=3){const c=await sb();CASA=casaId;const ses=(await c.auth.getSession()).data.session,uid=ses&&ses.user&&ses.user.id;await enviaFila(casaId,uid);const q=t=>c.from(t).select('*').eq('casa_id',casaId);
   const d0=new Date();d0.setDate(d0.getDate()-dias);const desde=d0.toISOString().slice(0,10);
-  const [casa,eq,res,av,it,cs,qt,ds]=await Promise.all([c.from('casas').select('*').eq('id',casaId).single(),q('casa_equipe'),q('residentes'),q('casa_avaliacoes'),q('casa_itens'),q('casa_consultas'),q('casa_quartos'),q('casa_doses').gte('dia',desde)].map(p=>p.then(chk)));
+  const [casa,eq,res,av,it,cs,qt,ds,an]=await Promise.all([c.from('casas').select('*').eq('id',casaId).single(),q('casa_equipe'),q('residentes'),q('casa_avaliacoes'),q('casa_itens'),q('casa_consultas'),q('casa_quartos'),q('casa_doses').gte('dia',desde),q('casa_avisos').is('visto_em',null).order('em',{ascending:false}).limit(100)].map(p=>p.then(chk)));
   const me=(eq||[]).find(p=>(uid&&p.user_id===uid)||(p.email&&p.email===(email||'').toLowerCase()));ADMIN=!!(me&&me.admin);
   CRU.clear();(it||[]).forEach(x=>CRU.set(x.id,x.dados));ME=me||null;UID=uid;const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id&&!x.dados.suspenso).map(x=>({...x.dados,id:x.id}));
   const S={casa:{...casa.config,nome:casa.nome},
    equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,conselho:p.conselho||'',email:p.email,admin:p.admin,login:p.login||'',ativo:p.ativo!==false})),
    res:(res||[]).filter(r=>!r.dados.arquivado).map(r=>({...r.dados,id:r.id,nome:r.nome||r.dados.nome||'',meds:by(it,r.id),cons:by(cs,r.id),avals:by(av,r.id).sort((a,b)=>(a.data||'')<(b.data||'')?-1:1)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),
    quartos:(qt||[]).map(x=>({id:x.id,num:x.num,leitos:x.leitos,tipo:x.tipo})).sort((a,b)=>a.num.localeCompare(b.num,'pt',{numeric:true})),
-   dadas:{}};
+   dadas:{},avisos:an||[]};
   (ds||[]).forEach(x=>{const k=x.id.slice(x.dia.length+1);(S.dadas[x.dia]=S.dadas[x.dia]||{})[k]=doseDe(x)});
   return {S,me,admin:ADMIN}},
  /* depois de abrir: o que veio do servidor é o ponto de partida (não reenvia) */

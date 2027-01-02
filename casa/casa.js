@@ -309,7 +309,20 @@ function consAvisos(c){const out=[],[y,mo,d]=c.data.split('-').map(Number),[hh,m
  if(c.d1!==false){const a=new Date(t);a.setDate(a.getDate()-1);a.setHours(9,0,0,0);out.push({k:'d1',when:a})}
  if(c.h2!==false)out.push({k:'h2',when:new Date(t-2*3600e3)});return{t,out}}
 const avisoTxt=w=>SEM[w.getDay()]+', '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+' às '+pad(w.getHours())+':'+pad(w.getMinutes());
-function alertas(){const A=[],D=dosesHoje();
+/* avisos entre a equipe: remédio suspenso (chega para quem administra) e pedido de suspensão (chega para a enfermagem e o médico) */
+function alertaDe(x){return x.tipo==='pedido'?{sev:'bad',t:`${x.nome} pede para suspender ${x.remedio}`,s:`${x.residente} · ${x.motivo}`,aviso:x.id}:{sev:'warn',t:`${x.nome} suspendeu ${x.remedio}`,s:`${x.residente} · ${quando(x.em)}`,aviso:x.id}}
+async function responde(x,msg){try{await Nuvem.responderAviso(x.id);S.avisos=S.avisos.filter(a=>a.id!==x.id);render();toast(msg)}catch(er){toast(erroTxt(er))}}
+function avisoAbre(id){const x=(S.avisos||[]).find(a=>a.id===id);if(!x)return;const r=S.res.find(r=>r.id===x.residente_id),m=r&&r.meds.find(m=>m.id===x.item_id),note=`${x.residente} · ${x.remedio} · ${x.nome}, ${quando(x.em)}${x.motivo?' · Motivo: '+x.motivo:''}`;
+ if(x.tipo==='suspenso')return form('Remédio suspenso',[],{},()=>{responde(x,'Registrado que você está ciente')},{ok:'Ciente',note});
+ if(!pode('prescricao'))return form('Pedido de suspensão',[],{},()=>{},{ok:'Entendi',note:note+'. Quem decide é a enfermagem ou o médico.'});
+ if(!m)return responde(x,'Este remédio já não está nos horários');
+ form('Pedido de suspensão',[],{},()=>{$('gdlg').close();suspender(r.id,m);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
+function suspender(rid,it){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')})}
+/* quem dá o remédio mas não muda a receita pede, e a enfermagem ou o médico decide */
+function pedeSuspensao(r,m){let indo=false;form('Pedir suspensão',[['motivo','O que aconteceu?','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo');return false}if(indo)return false;indo=true;
+ Nuvem.pedirSuspensao(m.id,v.motivo).then(x=>{$('gdlg').close();toast(x.ja?'Já existe um pedido para este remédio':'Pedido enviado à enfermagem')},er=>toast(erroTxt(er))).finally(()=>{indo=false});return false},
+ {ok:'Enviar pedido',note:`${m.nome} ${m.dose||''} · ${r.nome}. Até a resposta, o remédio continua nos horários. Se for urgente, avise a enfermagem agora.`})}
+function alertas(){const A=(S.avisos||[]).map(alertaDe),D=dosesHoje();
  const late=D.filter(d=>d.estado==='atrasada'),esq=D.filter(d=>d.estado==='esquecida');
  if(late.length)A.push({sev:'bad',t:`${late.length} ${late.length>1?'doses atrasadas':'dose atrasada'}`,s:late.slice(0,3).map(d=>`${d.h} ${d.m.nome} · ${d.r.nome.split(' ')[0]}`).join(' · ')+(late.length>3?' · …':''),to:'meds'});
  if(esq.length)A.push({sev:'bad',t:`${esq.length} ${esq.length>1?'doses passaram':'dose passou'} 2 horas sem "Tomei"`,s:'Marque se foi dada ou o motivo de não ter sido.',to:'meds'});
@@ -322,7 +335,7 @@ function alertas(){const A=[],D=dosesHoje();
   interRes(r).filter(x=>x.sev!=='leve').slice(0,2).forEach(x=>A.push({sev:x.sev==='grave'?'bad':'warn',t:`${x.t} · ${r.nome.split(' ')[0]}`,s:`${x.a.nome} com ${x.b.nome}. ${x.o}`,rid:r.id}))});
  return A}
 function alertBox(A,lim=6){if(!A.length)return '';
- return `<div class="alerts">${A.slice(0,lim).map(a=>`<button class="al ${a.sev}" data-a="alGo" ${a.to?`data-to="${esc(a.to)}"`:`data-rid="${esc(a.rid)}"`}><span class="ali">${a.sev==='bad'?'!':'i'}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}${A.length>lim?`<p class="meta">E mais ${A.length-lim} ${A.length-lim>1?'avisos':'aviso'}.</p>`:''}</div>`}
+ return `<div class="alerts">${A.slice(0,lim).map(a=>`<button class="al ${a.sev}" data-a="alGo" ${a.aviso?`data-av="${esc(a.aviso)}"`:a.to?`data-to="${esc(a.to)}"`:`data-rid="${esc(a.rid)}"`}><span class="ali">${a.sev==='bad'?'!':'i'}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}${A.length>lim?`<p class="meta">E mais ${A.length-lim} ${A.length-lim>1?'avisos':'aviso'}.</p>`:''}</div>`}
 
 /* ---- lista da Anvisa (CMED), a mesma do WePill ---- */
 let CMED=null,CMEDP=null,EAN=null;
@@ -661,7 +674,7 @@ function viewGuia(){
 
 
 $('mdX').addEventListener('click',()=>{$('mdlg').close();MD=null});
-$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);render();toast('Remédio suspenso. O registro fica guardado')})});
+$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)suspender(rid,it)});
 $('mdForm').addEventListener('submit',e=>{e.preventDefault();mdSave()});
 $('mdlg').addEventListener('click',e=>{if(!MD)return;const b=e.target.closest('button');if(!b||b.type==='submit'||b.id)return;const d=MD.d,ds=b.dataset;
  if('madd' in ds){mdRead();d.horas.push('12:00');mdDraw()}
@@ -682,7 +695,7 @@ $('cdlg').addEventListener('change',e=>{if(!CD)return;const t=e.target;if(/cd_(d
 document.querySelector('nav .sair').addEventListener('click',()=>sair());
 $('qX').addEventListener('click',()=>$('qdlg').close());
 $('aX').addEventListener('click',()=>$('adlg').close());
-$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn,h.dataset.ha);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
+$('aBody').addEventListener('click',e=>{const h=e.target.closest('[data-hid]');if(h){histPessoa(h.dataset.hid,h.dataset.hn,h.dataset.ha);return}const b=e.target.closest('.avr');if(!b)return;const a=AV[+b.dataset.i];$('adlg').close();if(!a)return;if(a.aviso)return avisoAbre(a.aviso);if(a.to){S.view=a.to}else{S.view='res';S.sel=a.rid;S.tab='meds'}render();scrollTo(0,0)});
 $('qEdit').addEventListener('click',()=>{if(!podeOuAvisa('quarto'))return;$('qdlg').close();if(QV)qtForm(QV)});
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-q=sel]');if(!b)return;$('qdlg').close();S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();scrollTo(0,0)});
 /* aparelho compartilhado: sem uso, a casa sai da tela e o login é encerrado (5 min com senha, 15 min para quem entra por código no e-mail) */
@@ -760,7 +773,7 @@ else{
  Nuvem.sessao().then(async u=>{if(!u)return;if(localStorage.getItem(TRAVA)||parado()){LEMAIL=u.email;await Nuvem.sair();telaTravada('','Entre de novo para continuar.');return}return depoisDoLogin(u.email)}).catch(er=>lMsg(erroTxt(er)));
  /* a cada minuto, se ninguém está mexendo, traz o que o resto da equipe gravou */
  const recarrega=async()=>{try{const {S:D,me}=await Nuvem.abrir(Nuvem.casa,LEMAIL);if(Nuvem.pendente(S)&&!recarrega.forca)return;recarrega.forca=false;EU=me||EU;D.res.forEach(r=>{r.meds=(r.meds||[]).map(normMed);r.cont=r.cont||[]});D.casa={...CASA_PADRAO,...D.casa};
-   const ui={view:S.view,sel:S.sel,tab:S.tab,user:S.user,filter:S.filter,map:S.map,draft:S.draft};Object.assign(S,D,ui);Nuvem.base(S);const y=scrollY;render();scrollTo(0,y)}
+   const ui={view:S.view,sel:S.sel,tab:S.tab,user:S.user,filter:S.filter,map:S.map,draft:S.draft},vi=new Set((S.avisos||[]).map(a=>a.id)),novo=D.avisos.find(a=>!vi.has(a.id));Object.assign(S,D,ui);if(novo)toast(alertaDe(novo).t);Nuvem.base(S);const y=scrollY;render();scrollTo(0,y)}
   catch(e){if(e&&e.code==='PGRST116'){Nuvem.base(S);travar('Seu acesso terminou. Entre de novo.')}}};
  Nuvem.recarrega=()=>{recarrega.forca=true;return recarrega()};
  setInterval(()=>{if(!PRONTO||document.hidden||S.draft||document.querySelector('dialog[open]')||Nuvem.pendente(S))return;recarrega()},60000);
@@ -772,6 +785,7 @@ $('main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
+ if(a==='medEdit'&&!pode('prescricao')&&pode('dose')){const r=S.res.find(x=>x.id===(b.dataset.rid||S.sel)),m=r&&r.meds.find(x=>x.id===b.dataset.id);if(m)pedeSuspensao(r,m);return}
  if(EXIGE[a]&&!podeOuAvisa(EXIGE[a]))return;
  if(a==='buscaAbre'){S.sel=b.dataset.id;S.view='res';S.tab=b.dataset.t;render();scrollTo(0,0)}
  else if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
@@ -798,7 +812,7 @@ $('main').addEventListener('click',e=>{
  else if(a==='logoTira'){delete S.casa.logo;render();toast('Logo removida')}
  else if(a==='mf'){S.mf=b.dataset.f;RECENT.clear();render()}
  else if(a==='qtVer')qtVer(S.quartos.find(x=>x.id===b.dataset.id));
- else if(a==='alGo'){if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
+ else if(a==='alGo'){if(b.dataset.av)return avisoAbre(+b.dataset.av);if(b.dataset.to){S.view=b.dataset.to}else{S.view='res';S.sel=b.dataset.rid;S.tab='meds'}render();scrollTo(0,0)}
  else if(a==='medNovo')medForm(r,null);
  else if(a==='medNovoG')medForm(null,null);
  else if(a==='medEdit')medForm(r,r.meds.find(x=>x.id===b.dataset.id));

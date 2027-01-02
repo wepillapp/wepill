@@ -1,7 +1,8 @@
 -- WePill · 22 · Módulo Casa: quem abriu cada ficha, tentativas recusadas e cópia completa · 02/01/2027
 -- Rode DEPOIS do 21, no banco das casas. Pode rodar mais de uma vez. Se rodar de novo o 17, 19, 20 ou 21, rode este depois.
 --  1. casa_acessos guarda quem entrou, que ficha abriu, quem baixou cópia e o que foi recusado. Só quem administra a casa lê; ninguém muda nem apaga pelo site.
---  2. A cópia de segurança passa a levar também o histórico, os registros de dose e os acessos.
+--  2. Suspender um remédio avisa o administrador; quem só dá remédio pode pedir a suspensão à enfermagem ou ao médico.
+--  3. A cópia de segurança passa a levar também o histórico, os registros de dose e os acessos.
 
 create table if not exists public.casa_acessos (
   id           bigint generated always as identity primary key,
@@ -58,9 +59,90 @@ begin
 end $$;
 revoke execute on function public.casa_recusa(uuid, text, text, jsonb) from public, anon, authenticated;
 
--- as quatro funções continuam iguais; só a resposta de erro passa pela casa_recusa
+-- ── avisos: remédio suspenso (para quem administra) e pedido de suspensão (para a enfermagem e o médico) ──
+create table if not exists public.casa_avisos (
+  id           bigint generated always as identity primary key,
+  casa_id      uuid not null references public.casas(id) on delete cascade,
+  tipo         text not null check (tipo in ('suspenso','pedido')),
+  item_id      text not null,
+  residente_id text not null default '',
+  remedio      text not null default '',
+  residente    text not null default '',
+  por          uuid, nome text not null default '',
+  motivo       text not null default '',
+  em           timestamptz not null default now(),
+  visto_em     timestamptz, visto_nome text not null default '', resposta text not null default ''
+);
+create index if not exists casa_avisos_abertos on public.casa_avisos(casa_id, em desc) where visto_em is null;
+create unique index if not exists casa_avisos_um_pedido on public.casa_avisos(casa_id, item_id) where tipo = 'pedido' and visto_em is null;
+alter table public.casa_avisos enable row level security;
+drop policy if exists ler on public.casa_avisos;
+create policy ler on public.casa_avisos for select using (public.eh_admin_casa(casa_id) or (tipo = 'pedido' and public.casa_pode(casa_id,'prescricao')));
+revoke all on public.casa_avisos from anon, authenticated;
+grant select on public.casa_avisos to authenticated;
+
+create or replace function public.item_suspender(p_casa uuid, p_id text) returns json
+language plpgsql security definer set search_path = public as $$
+declare i casa_itens%rowtype; q casa_equipe%rowtype;
+begin
+  if not public.casa_pode(p_casa,'prescricao') then return public.casa_recusa(p_casa, 'só a enfermagem ou o médico suspende um remédio'); end if;
+  if not public.casa_recente() then return public.casa_recusa(p_casa, 'confirme que é você: digite a senha de novo'); end if;
+  update casa_itens set dados = dados || jsonb_build_object('suspenso', jsonb_build_object('em', now(), 'por', auth.uid())) where casa_id = p_casa and id = p_id and not dados ? 'suspenso' returning * into i;
+  if not found then return json_build_object('ok', true); end if;
+  select * into q from casa_equipe e where e.casa_id = p_casa and public.casa_sou(e) limit 1;
+  update casa_avisos set visto_em = now(), visto_nome = q.nome, resposta = 'suspenso' where casa_id = p_casa and item_id = p_id and tipo = 'pedido' and visto_em is null;
+  if not q.admin then   -- quem administra não precisa ser avisado do que fez
+    insert into casa_avisos(casa_id, tipo, item_id, residente_id, remedio, residente, por, nome)
+      values (p_casa, 'suspenso', p_id, i.residente_id, left(trim(coalesce(i.dados->>'nome','') || ' ' || coalesce(i.dados->>'dose','')),200),
+        coalesce((select r.nome from residentes r where r.casa_id = p_casa and r.id = i.residente_id),''), auth.uid(), q.nome);
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.item_pedir_suspensao(p_casa uuid, p_id text, p_motivo text) returns json
+language plpgsql security definer set search_path = public as $$
+declare i casa_itens%rowtype; q casa_equipe%rowtype; r text; m text := left(trim(coalesce(p_motivo,'')),300);
+begin
+  if not public.casa_pode(p_casa,'dose') then return public.casa_recusa(p_casa, 'sua função não pede suspensão de remédio'); end if;
+  if m = '' then return json_build_object('erro','escreva o motivo do pedido'); end if;
+  select * into i from casa_itens where casa_id = p_casa and id = p_id and not dados ? 'suspenso';
+  if not found then return json_build_object('erro','este remédio já foi suspenso'); end if;
+  select * into q from casa_equipe e where e.casa_id = p_casa and public.casa_sou(e) limit 1;
+  select nome into r from residentes where casa_id = p_casa and id = i.residente_id;
+  insert into casa_avisos(casa_id, tipo, item_id, residente_id, remedio, residente, por, nome, motivo)
+    values (p_casa, 'pedido', p_id, i.residente_id, left(trim(coalesce(i.dados->>'nome','') || ' ' || coalesce(i.dados->>'dose','')),200), coalesce(r,''), auth.uid(), q.nome, m)
+    on conflict do nothing;
+  if not found then return json_build_object('ok', true, 'ja', true); end if;
+  insert into casa_historico(casa_id, equipe_id, nome, tipo, texto) values (p_casa, q.id, q.nome, 'remedio', left('Pediu para suspender ' || coalesce(i.dados->>'nome','o remédio') || ' · ' || coalesce(r,'residente') || ' · ' || m, 400));
+  return json_build_object('ok', true);
+end $$;
+
+-- "Ciente" no aviso de suspensão (quem administra) ou "Não suspender" no pedido (enfermagem ou médico)
+create or replace function public.aviso_responder(p_casa uuid, p_id bigint) returns json
+language plpgsql security definer set search_path = public as $$
+declare a casa_avisos%rowtype; q casa_equipe%rowtype;
+begin
+  select * into a from casa_avisos where casa_id = p_casa and id = p_id and visto_em is null for update;
+  if not public.eh_da_casa(p_casa) then return json_build_object('erro','aviso não encontrado'); end if;
+  if a.id is null then return json_build_object('ok', true); end if;
+  if a.tipo = 'suspenso' and not public.eh_admin_casa(p_casa) then return public.casa_recusa(p_casa, 'só quem administra a casa dá ciência'); end if;
+  if a.tipo = 'pedido' and not public.casa_pode(p_casa,'prescricao') then return public.casa_recusa(p_casa, 'só a enfermagem ou o médico responde a um pedido de suspensão'); end if;
+  select * into q from casa_equipe e where e.casa_id = p_casa and public.casa_sou(e) limit 1;
+  update casa_avisos set visto_em = now(), visto_nome = q.nome, resposta = case when a.tipo = 'pedido' then 'mantido' else 'ciente' end where id = a.id;
+  insert into casa_historico(casa_id, equipe_id, nome, tipo, texto) values (p_casa, q.id, q.nome, 'remedio',
+    left(case when a.tipo = 'pedido' then 'Manteve ' || a.remedio || ' · ' || a.residente || ' · pedido de ' || a.nome else 'Ficou ciente da suspensão de ' || a.remedio || ' · ' || a.residente || ' · por ' || a.nome end, 400));
+  return json_build_object('ok', true);
+end $$;
+do $$ declare f text; begin
+  foreach f in array array['item_suspender(uuid,text)','item_pedir_suspensao(uuid,text,text)','aviso_responder(uuid,bigint)'] loop
+    execute 'revoke execute on function public.' || f || ' from public, anon';
+    execute 'grant execute on function public.' || f || ' to authenticated';
+  end loop;
+end $$;
+
+-- as outras três funções continuam iguais; só a resposta de erro passa pela casa_recusa
 do $$ declare f text; d text; begin
-  foreach f in array array['dose_registrar(uuid,text,date,text,text,text,text)','dose_desfazer(uuid,text,text)','item_suspender(uuid,text)','residente_arquivar(uuid,text)'] loop
+  foreach f in array array['dose_registrar(uuid,text,date,text,text,text,text)','dose_desfazer(uuid,text,text)','residente_arquivar(uuid,text)'] loop
     d := pg_get_functiondef(('public.' || f)::regprocedure);
     if position('json_build_object(''erro'',' in d) > 0 then execute replace(d, 'json_build_object(''erro'',', 'public.casa_recusa(p_casa, '); end if;
   end loop;
@@ -69,7 +151,7 @@ end $$;
 -- ── cópia completa ─────────────────────────────────────────────────────────
 -- registros que só crescem: a cópia diária leva os últimos 35 dias, como as doses; o arquivo baixado leva tudo
 create or replace function copia.registros() returns text[] language sql immutable set search_path = '' as
-$$ select array['casa_historico','casa_dose_eventos','casa_acessos'] $$;
+$$ select array['casa_historico','casa_dose_eventos','casa_acessos','casa_avisos'] $$;
 create or replace function copia.tabelas() returns text[] language sql immutable set search_path = '' as
 $$ select array['casa_equipe','residentes','casa_avaliacoes','casa_itens','casa_consultas','casa_quartos','casa_doses'] $$;
 
