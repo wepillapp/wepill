@@ -1,5 +1,5 @@
 -- WePill · 22 · Módulo Casa: quem abriu cada ficha, tentativas recusadas e cópia completa · 02/01/2027
--- Rode DEPOIS do 21, no banco das casas. Pode rodar mais de uma vez. Se rodar de novo o 17, 19, 20 ou 21, rode este depois.
+-- Rode DEPOIS do 21, no banco das casas. Pode rodar mais de uma vez. Se rodar de novo o 17, 19, 20 ou 21, rode este e o 23 depois.
 --  1. casa_acessos guarda quem entrou, que ficha abriu, quem baixou cópia e o que foi recusado. Só quem administra a casa lê; ninguém muda nem apaga pelo site.
 --  2. Suspender um remédio avisa o administrador; quem só dá remédio pode pedir a suspensão à enfermagem ou ao médico.
 --  3. A cópia de segurança passa a levar também o histórico, os registros de dose e os acessos.

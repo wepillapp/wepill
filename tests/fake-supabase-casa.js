@@ -26,6 +26,7 @@ window.supabase={createClient(){return {
  from:q,
  functions:{invoke:async(fn,{body:b})=>{__calls.push('fn:'+fn);const e=T('casa_equipe').find(x=>x.casa_id===b.casa&&x.id===b.equipe_id),c=T('casas').find(x=>x.id===b.casa);
   if(!e)return {data:{erro:'Profissional não encontrado. Salve o cadastro e tente de novo.'},error:null};
+  if(b.senha==='12345678')return {data:{erro:'Essa senha é muito conhecida e já apareceu em vazamentos. Escolha outra.'},error:null};
   db.usuarios=(db.usuarios||[]).filter(u=>u.id!==e.user_id);const u={id:'p-'+Math.random().toString(36).slice(2),email:b.login+'.'+c.codigo.toLowerCase()+'@equipe.casa.wepill.com.br',senha:b.senha};
   db.usuarios.push(u);Object.assign(e,{login:b.login,user_id:u.id});keep();return {data:{ok:true},error:null}}},
  rpc:async(fn,a)=>{__calls.push('rpc:'+fn);const me=db.user&&db.user.email;
@@ -45,7 +46,7 @@ window.supabase={createClient(){return {
   if(fn==='dose_desfazer'){const d=D.find(x=>x.id===a.p_id);if(!d)return r({ok:true,ja:true});const rec=d.atualizado_por===db.user.id&&Date.now()-new Date(d.atualizado)<9e5;if(!pode(a.p_casa,'dose')||(!rec&&!pode(a.p_casa,'desfazer')))return r({erro:'depois de 15 minutos, só a enfermagem ou o médico desfaz',dose:d});if(!rec&&db.velho)return r({erro:'confirme que é você: digite a senha de novo',dose:d});if(!rec&&!a.p_motivo)return r({erro:'escreva o motivo para desfazer',dose:d});
    const i=IT(d.item_id);D.splice(D.indexOf(d),1);if(d.status==='tomada')i.dados.estoque+=(i.dados.qtd||1);EV.push({tipo:'desfeita',motivo:a.p_motivo,dose:d});return r({ok:true,estoque:i.dados.estoque})}
   if(db.velho&&(fn==='item_suspender'||fn==='residente_arquivar'))return r({erro:'confirme que é você: digite a senha de novo'});
-  if(fn==='item_suspender'){if(!pode(a.p_casa,'prescricao'))return r({erro:'sua função não suspende remédios'});IT(a.p_id).dados.suspenso={em:'x'};AVS.filter(x=>x.tipo==='pedido'&&x.item_id===a.p_id).forEach(x=>x.visto_em='x');if(!eu(a.p_casa).admin)AVS.push({...NM(IT(a.p_id)),tipo:'suspenso',motivo:''});return r({ok:true})}
+  if(fn==='item_suspender'){if(!pode(a.p_casa,'prescricao'))return r({erro:'sua função não suspende remédios'});if(!a.p_motivo)return r({erro:'escreva o motivo para suspender'});IT(a.p_id).dados.suspenso={em:'x',motivo:a.p_motivo};AVS.filter(x=>x.tipo==='pedido'&&x.item_id===a.p_id).forEach(x=>x.visto_em='x');if(!eu(a.p_casa).admin)AVS.push({...NM(IT(a.p_id)),tipo:'suspenso',motivo:a.p_motivo});return r({ok:true})}
   if(fn==='residente_arquivar'){if(!pode(a.p_casa,'arquivar'))return r({erro:'só o responsável arquiva residentes'});T('residentes').find(x=>x.id===a.p_id).dados.arquivado={em:'x'};return r({ok:true})}
   if(fn==='casa_recente')return r(!db.velho);
   if(fn==='casa_ex_equipe')return r([]);
