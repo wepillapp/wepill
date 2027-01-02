@@ -201,7 +201,7 @@ function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,
 async function confirma(t,note,f,fn){let rec=true;const senha=/@equipe\.casa\./.test(LEMAIL);
  if(!DEMO)try{rec=await Nuvem.recente();if(!rec&&!senha){await Nuvem.enviarCodigo(LEMAIL);toast('Mandamos um código para o seu e-mail')}}catch(er){return toast(erroTxt(er))}
  f=[...f];if(!rec)f.push(['prova',senha?'Sua senha, para confirmar que é você':'Código que chegou no seu e-mail',senha?'password':'text',null,true]);
- if(!f.length)return fn({});let indo=false;
+ let indo=false; /* sem campos, ainda assim mostra a pergunta: um toque só não suspende nem arquiva */
  form(t,f,{},v=>{if('motivo' in v&&!v.motivo){toast('Escreva o motivo');return false}if(rec){fn(v);return}
   if(!v.prova){toast(senha?'Digite a sua senha':'Digite o código');return false}if(indo)return false;indo=true;
   Nuvem.provar(LEMAIL,v.prova,senha).then(()=>{if(!PRONTO)return;$('gdlg').close();fn(v);render()},er=>{const m=erroTxt(er);toast(/não conferem/.test(m)?'Senha errada. Tente de novo':m)}).finally(()=>{indo=false});return false},{ok:'Confirmar',note})}
