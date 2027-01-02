@@ -60,7 +60,7 @@ const save=()=>{if(DEMO){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e
 const podeEquipe=()=>DEMO||Nuvem.admin;
 /* a tela só avisa; quem decide é o banco (supabase/19-casa-seguranca.sql) */
 const pode=a=>DEMO||Nuvem.pode(a);
-const podeOuAvisa=a=>{if(pode(a))return true;toast(Nuvem.admin&&/prescricao|dose|avaliacao/.test(a)?'Só para profissionais de saúde. Se for o seu caso, mude a sua função em Equipe':'Sua função não permite isso. Fale com o responsável da casa');return false};
+const podeOuAvisa=a=>{if(pode(a))return true;toast(Nuvem.faltaConselho&&/prescricao|dose|avaliacao|desfazer/.test(a)?'Informe o seu registro (COREN, CRM...) em Equipe para usar esta parte':Nuvem.admin&&/prescricao|dose|avaliacao/.test(a)?'Só para profissionais de saúde. Se for o seu caso, mude a sua função em Equipe':'Sua função não permite isso. Fale com o responsável da casa');return false};
 const EXIGE={novo:'residente',editar:'residente',subNovo:'residente',subEdit:'residente',plOpen:'avaliacao',avaliar:'avaliacao',salvarAval:'avaliacao',medNovo:'prescricao',medNovoG:'prescricao',medEdit:'prescricao',novoQt:'quarto',editQt:'quarto',dose:'dose',dosePula:'dose',doseUndo:'dose',doseTodos:'dose'};
 /* a logo do Sagrado Coração é só da demonstração; casa real usa o ícone do WePill */
 const LOGO0=DEMO?'logo-casa.webp':'../app/icon-192.png';
@@ -171,7 +171,7 @@ function form(title,fields,vals,onSave,o={}){
 }
 $('gX').addEventListener('click',()=>$('gdlg').close());
 $('gTop').addEventListener('click',()=>$('gdlg').close());
-$('gDel').addEventListener('click',()=>{$('gdlg').close();gDelCb&&gDelCb();render();toast(gDelOk)});
+$('gDel').addEventListener('click',()=>{$('gdlg').close();if(gDelCb&&gDelCb()==='keep')return;render();toast(gDelOk)});
 let gDelOk='';
 $('gForm').addEventListener('submit',e=>{e.preventDefault();const v={};$('gBody').querySelectorAll('[id^=g_]').forEach(el=>v[el.id.slice(2)]=el.type==='checkbox'?el.checked:el.value.trim());
  const r=gCb?gCb(v):undefined;if(r===false)return;$('gdlg').close();if(r!=='keep')render()});
@@ -184,7 +184,7 @@ function resForm(r){
   if(r){Object.assign(r,d);toast('Dados atualizados');return}
   const n={id:uid(),grau:'',avals:[],planilhas:S.casa.padrao.length?[...S.casa.padrao]:['A','B','C'],meds:[],cons:[],cont:v.cn?[{id:uid(),nome:v.cn,par:v.cp,fone:v.cf,resp:true}]:[],...d};
   S.res.push(n);S.sel=n.id;S.tab='resumo';$('gdlg').close();if(!pode('avaliacao')){S.view='res';render();toast('Residente cadastrado. A enfermagem preenche as planilhas');return 'keep'}startAval(n);toast('Residente cadastrado. Agora preencha as planilhas');return 'keep'},
-  {ok:r?'Salvar dados':pode('avaliacao')?'Salvar e abrir planilhas':'Salvar',note:r||!pode('avaliacao')?'':'Depois de salvar, as planilhas abrem na hora. Ao terminar, o grau aparece calculado.',delTxt:'Arquivar',delOk:'Residente arquivado. O histórico fica guardado',del:r&&pode('arquivar')?()=>{S.res=S.res.filter(x=>x!==r);S.sel=null}:null});
+  {ok:r?'Salvar dados':pode('avaliacao')?'Salvar e abrir planilhas':'Salvar',note:r||!pode('avaliacao')?'':'Depois de salvar, as planilhas abrem na hora. Ao terminar, o grau aparece calculado.',delTxt:'Arquivar',del:r&&pode('arquivar')?()=>{confirma('Arquivar residente',r.nome+' sai das telas. O histórico fica guardado.',[],()=>{S.res=S.res.filter(x=>x.id!==r.id);S.sel=null;render();toast('Residente arquivado. O histórico fica guardado')});return 'keep'}:null});
 }
 const SUB={
  cont:{t:'familiar',f:[['nome','Nome'],['par','Parentesco'],['fone','Telefone','tel'],['resp','Responsável principal','check']]},
@@ -193,27 +193,37 @@ const SUB={
 function subForm(r,k,item){const c=SUB[k];form((item?'Editar ':'Novo ')+c.t,c.f,item||(k==='cons'?{data:today(),hora:'09:00'}:{}),v=>{if(!v[c.f[0][0]]){toast('Preencha o primeiro campo');return false}
  if(k==='cont'&&v.resp)r.cont.forEach(x=>x.resp=false);
  if(item)Object.assign(item,v);else (r[k]=r[k]||[]).push({id:uid(),...v});toast('Salvo')},{del:item?()=>{r[k]=r[k].filter(x=>x!==item)}:null})}
+/* ação séria (suspender, arquivar, desfazer dose antiga): passados 10 minutos do login, pede a senha de novo, ou o código do e-mail */
+async function confirma(t,note,f,fn){let rec=true;const senha=/@equipe\.casa\./.test(LEMAIL);
+ if(!DEMO)try{rec=await Nuvem.recente();if(!rec&&!senha){await Nuvem.enviarCodigo(LEMAIL);toast('Mandamos um código para o seu e-mail')}}catch(er){return toast(erroTxt(er))}
+ f=[...f];if(!rec)f.push(['prova',senha?'Sua senha, para confirmar que é você':'Código que chegou no seu e-mail',senha?'password':'text',null,true]);
+ if(!f.length)return fn({});let indo=false;
+ form(t,f,{},v=>{if('motivo' in v&&!v.motivo){toast('Escreva o motivo');return false}if(rec){fn(v);return}
+  if(!v.prova){toast(senha?'Digite a sua senha':'Digite o código');return false}if(indo)return false;indo=true;
+  Nuvem.provar(LEMAIL,v.prova,senha).then(()=>{if(!PRONTO)return;$('gdlg').close();fn(v);render()},er=>{const m=erroTxt(er);toast(/não conferem/.test(m)?'Senha errada. Tente de novo':m)}).finally(()=>{indo=false});return false},{ok:'Confirmar',note})}
 /* profissional entra com código da casa + nome + senha; e-mail só para quem administra */
 function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
  const f=[['nome','Nome (é com ele que a pessoa entra)','text',null,true]];
  if(!DEMO)f.push(['senha',tem?'Nova senha (só se for trocar)':'Senha','password'],['senha2','Confirmar senha','password']);
  f.push(['funcao','Função','select',FUNC.includes(p?.funcao)||!p?.funcao?FUNC:[p.funcao,...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]);
- if(!DEMO){if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
+ if(!DEMO){f.push(['conselho','Registro no conselho: COREN, CRM... (se tiver)','text',null,true]);if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
   if(p?.email)f.push(['email','E-mail de acesso do responsável','email',null,true])}
  form(p?'Editar profissional':'Novo profissional',f,p||{},v=>{
   if(!v.nome){toast('Preencha o nome');return false}
+  if(!DEMO&&v.conselho&&!(/^[\p{L}\p{N} \/.-]{4,40}$/u.test(v.conselho)&&/\d.*\d.*\d/.test(v.conselho))){toast('Escreva o registro com letras e números. Ex.: COREN-PR 123456');return false}
+  if(!DEMO&&!v.conselho&&(eu?p.admin:v.admin)&&Nuvem.temConselho(v.funcao)){toast('Quem administra a casa precisa do registro (COREN, CRM...) para usar a função de saúde');return false}
   const lg=Nuvem.login(v.nome),se=v.senha||'',em=(v.email||'').toLowerCase();
   if(em&&S.equipe.some(x=>x!==p&&x.email===em)){toast('Já existe alguém na equipe com esse e-mail');return false}
   if(!DEMO&&(se||v.senha2||(tem&&lg!==p.login))){
    if(!lg){toast('Escreva o nome com letras');return false}
    if(S.equipe.some(x=>x!==p&&x.login===lg)){toast('Já existe alguém com esse nome. Use nome e sobrenome');return false}
    if(!se){toast('Para mudar o nome, digite também a senha');return false}
-   if(se.length<6){toast('A senha precisa de 6 ou mais letras ou números');return false}
+   if(se.length<8){toast('A senha precisa de 8 ou mais letras ou números');return false}
    if(se!==v.senha2){toast('As duas senhas estão diferentes');return false}}
-  const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('admin' in v)d.admin=v.admin;if('email' in v)d.email=em;
+  const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('conselho' in v)d.conselho=v.conselho;if('admin' in v)d.admin=v.admin;if('email' in v)d.email=em;
   let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
   if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
- {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 6 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
+ {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 8 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
  if(p&&!eu&&!DEMO&&podeEquipe()){$('gBody').insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn line sm" id="gBlq">'+(p.ativo===false?'Liberar acesso':'Bloquear acesso')+'</button><button type="button" class="btn line sm" id="gHist">Ver histórico</button></div>');
   $('gBlq').addEventListener('click',async()=>{const novo=p.ativo===false,pn=p.nome.split(' ')[0];$('gdlg').close();
    try{await Nuvem.bloquear(p.id,novo);p.ativo=novo;render();toast(novo?pn+' liberado. Entra de novo com a mesma senha':pn+' bloqueado. Sai dos aparelhos na hora')}catch(er){toast(erroTxt(er))}});
@@ -470,7 +480,7 @@ function viewFam(){
 function viewEquipe(){
  return `<div class="top"><div><h1>Equipe</h1><p>${S.equipe.length} profissionais${DEMO||!CATUAL?'':` · código da casa <b>${esc(CATUAL.codigo)}</b>`}</p></div>${DEMO||!CATUAL?'':'<button class="btn line" data-a="copiaAcesso">Copiar link da equipe</button>'}${podeEquipe()&&!DEMO&&CATUAL?'<button class="btn line" data-a="histGeral">Histórico</button>':''}<button class="btn" data-a="novoEq">+ Novo profissional</button></div>
  <div class="stats">${TURNOS.map(t=>`<div class="stat"><b>${S.equipe.filter(p=>p.turno===t).length}</b><span>${t}</span></div>`).join('')}</div>
- <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${esc(p.id)}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra com senha':p.email?' · entra pelo e-mail':' · sem senha'}${p.admin?' · administra':''}${p.ativo===false?' · <b>bloqueado</b>':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
+ <div class="card"><div class="rows">${S.equipe.map(p=>`<button class="it" data-a="editEq" data-id="${esc(p.id)}"><span><b>${esc(p.nome)}</b><small>${esc(p.funcao)} · ${esc(p.fone||'sem telefone')}${DEMO?(p.email?' · '+esc(p.email):''):p.login?' · entra com senha':p.email?' · entra pelo e-mail':' · sem senha'}${p.admin?' · administra':''}${p.conselho?' · '+esc(p.conselho):''}${p.ativo===false?' · <b>bloqueado</b>':''}</small></span><span class="chip ${p.turno==='Noite'?'gIII':p.turno==='Tarde'?'gII':''}">${esc(p.turno)}</span></button>`).join('')}</div></div>`;
 }
 function viewQuartos(){
  const tot=leitos(),oc=ocupados();
@@ -639,7 +649,7 @@ function viewGuia(){
 
 
 $('mdX').addEventListener('click',()=>{$('mdlg').close();MD=null});
-$('mdDel').addEventListener('click',()=>{const r=S.res.find(x=>x.id===MD.rid);if(r&&MD.item){r.meds=r.meds.filter(x=>x!==MD.item);toast('Remédio suspenso. O registro fica guardado')}$('mdlg').close();MD=null;render()});
+$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[],()=>{const r=S.res.find(x=>x.id===rid);if(!r)return;r.meds=r.meds.filter(x=>x.id!==it.id);render();toast('Remédio suspenso. O registro fica guardado')})});
 $('mdForm').addEventListener('submit',e=>{e.preventDefault();mdSave()});
 $('mdlg').addEventListener('click',e=>{if(!MD)return;const b=e.target.closest('button');if(!b||b.type==='submit'||b.id)return;const d=MD.d,ds=b.dataset;
  if('madd' in ds){mdRead();d.horas.push('12:00');mdDraw()}
@@ -769,7 +779,7 @@ $('main').addEventListener('click',e=>{
   else if(a==='doseUndo'){const raw=S.dadas[t][k],st=stOf(raw);if(!st)return;const tira=()=>{delete S.dadas[t][k];if(st.s==='tomada'&&typeof raw!=='string'&&es!=null&&DEMO)d.m.estoque=+(es+q).toFixed(2)};
    const meu=DEMO||!st.t||(st.u===Nuvem.uid&&Date.now()-new Date(st.t)<15*60000);if(meu){tira();keep();return}
    if(!pode('desfazer'))return toast('Depois de 15 minutos, só a enfermagem ou o médico desfaz');
-   form('Desfazer dose',[['motivo','Motivo','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo');return false}Nuvem.motivoDesfazer(t+'|'+k,v.motivo);tira();toast('Dose desfeita. O registro anterior fica guardado')},{ok:'Desfazer',note:`${d.h} · ${d.m.nome} · ${d.r.nome} · marcada por ${st.por}`})}
+   confirma('Desfazer dose',`${d.h} · ${d.m.nome} · ${d.r.nome} · marcada por ${st.por}`,[['motivo','Motivo','text',null,true]],v=>{Nuvem.motivoDesfazer(t+'|'+k,v.motivo);tira();render();toast('Dose desfeita. O registro anterior fica guardado')})}
   else form('Dose não dada',[['motivo','Motivo','select',MOTIVOS,true],['obs','Observação','textarea']],{motivo:MOTIVOS[0]},v=>{S.dadas[t][k]={s:'pulada',motivo:v.motivo+(v.obs?': '+v.obs:''),por:S.user||'equipe',em:nowHM()};toast('Registrado')},{ok:'Registrar',note:`${d.h} · ${d.m.nome} · ${d.r.nome}`})}
  else if(a==='doseTodos'){const t=today();S.dadas[t]=S.dadas[t]||{};const ks=b.dataset.ks.split(',');ks.forEach(k=>RECENT.add(k));dosesHoje().filter(d=>ks.includes(d.k)&&!d.st).forEach(d=>{S.dadas[t][d.k]={s:'tomada',por:S.user||'equipe',em:nowHM()};const es=num(d.m.estoque);if(es!=null)estoqueLocal(d.r,d.m,Math.max(0,+(es-(num(d.m.qtd)||1)).toFixed(2)))});const y=scrollY;render();scrollTo(0,y);toast(ks.length+' doses marcadas')}
  else if(a==='avisos')avisosVer();

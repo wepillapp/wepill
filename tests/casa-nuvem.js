@@ -42,7 +42,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  A(R&&R.nome==='Maria Teste'&&R.dados.alerg==='Dipirona'&&!R.dados.meds,'residente gravado (sem remédios dentro)');
  // responsável sem função de saúde não mexe em remédio; muda a própria função em Equipe
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.a='medNovoG';b.id='zz';document.getElementById('main').append(b);b.click()});await W(150);A((await txt('#toast')).includes('Só para profissionais de saúde'),'administrador sem função de saúde é avisado');
- await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.tables.casa_equipe[0].funcao='Enfermeiro(a) RT';localStorage.setItem('fake-casa-db',JSON.stringify(d))});
+ await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.tables.casa_equipe[0].funcao='Enfermeiro(a) RT';d.tables.casa_equipe[0].conselho='COREN-PR 123456';localStorage.setItem('fake-casa-db',JSON.stringify(d))});
  // remédio vindo de outro aparelho + Tomei
  const hh=await p.evaluate(()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':00'});
  await p.evaluate(([rid,hh])=>{const d=JSON.parse(localStorage.getItem('fake-casa-db'));d.tables.casa_itens=[{casa_id:'casa-1',id:'m1',residente_id:rid,dados:{nome:'Losartana',dose:'50 mg',cat:'remedio',qtd:1,unid:'comprimidos',horas:[hh],dias:[1,1,1,1,1,1,1],estoque:10,emb:30}}];localStorage.setItem('fake-casa-db',JSON.stringify(d))},[R.id,hh]);
@@ -59,13 +59,13 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  // equipe: põe a Ana
  await p.click('nav button[data-v="mais"]').catch(()=>{});await W(200);await p.evaluate(()=>{__db.offline=false});
  await p.click('[data-to="equipe"]');await W(200);await p.click('[data-a="novoEq"]');A(!(await p.isVisible('#g_email')),'cadastro do profissional não pede e-mail');
- await p.fill('#g_nome','Ana Ribeiro');await p.fill('#g_senha','123');await p.fill('#g_senha2','123');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('6 ou mais'),'senha curta avisa');
+ await p.fill('#g_nome','Ana Ribeiro');await p.fill('#g_senha','123');await p.fill('#g_senha2','123');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('8 ou mais'),'senha curta avisa');
  await p.fill('#g_senha','flor2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('diferentes'),'senhas diferentes avisa');
  await p.fill('#g_senha2','flor2026');await p.evaluate(()=>{const d=document.getElementById('gdlg');d.scrollTop=0;document.activeElement.blur();document.getElementById('toast').classList.remove('on')});await W(300);await shot('casa-4-novo-profissional');await p.click('#gOk');await W(1500);
  A(!(await p.isVisible('#gdlg')),'cadastro em uma tela só');await W(2300);await shot('casa-6-equipe');
  D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.ribeiro'&&!e.email&&!e.admin),'Ana na equipe, sem e-mail');
  await p.click('[data-a="novoEq"]');await p.fill('#g_nome','ANA RIBEIRO');await p.fill('#g_senha','outra2026');await p.fill('#g_senha2','outra2026');await p.click('#gOk');await W(100);A((await txt('#toast')).includes('Use nome e sobrenome'),'nome repetido avisa');
- await p.fill('#g_nome','Ana Souza');await p.check('#g_admin');await p.click('#gOk');await W(1200);D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.souza'&&e.admin),'segundo administrador');
+ await p.fill('#g_nome','Ana Souza');await p.check('#g_admin');await p.click('#gOk');await W(60);A((await txt('#toast')).includes('precisa do registro'),'administrador com função de saúde precisa do registro');await p.fill('#g_conselho','12');await p.click('#gOk');await W(60);A((await txt('#toast')).includes('Ex.: COREN'),'registro sem número avisa');await p.fill('#g_conselho','COREN-PR 654321');await p.click('#gOk');await W(1200);D=await db();A(D.tables.casa_equipe.some(e=>e.login==='ana.souza'&&e.admin),'segundo administrador');
  await p.click('nav button[data-v="mais"]');await W(200);await p.click('[data-to="casa"]');await W(200);await p.locator('[data-a="copia"]').scrollIntoViewIfNeeded();await shot('casa-9-copia');
  {const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-a="copia"]')]);const j=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));A(/^copia-casa-teste-\d{4}/.test(dl.suggestedFilename())&&j.versao===1&&j.casas.length===1&&j.residentes[0].nome==='Maria Teste'&&j.casa_itens.length===1,'cópia baixada com os dados da casa')}
  await W(14500);D=await db();A((D.tables.casa_doses||[]).length===1,'dose da hora sem internet foi enviada depois');

@@ -16,9 +16,10 @@ function sb(){if(SB)return Promise.resolve(SB);if(SBP)return SBP;
   SB=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'wepill-casa-auth',detectSessionInUrl:false,lock:async(n,t,fn)=>await fn()}});return SB}).catch(e=>{SBP=null;throw e});
  return SBP}
 const chk=r=>{if(r.error)throw r.error;return r.data};
-/* o que cada função pode fazer: igual a casa_pode em supabase/19-casa-seguranca.sql, que é quem decide */
+/* o que cada função pode fazer: igual a casa_pode em supabase/20-casa-liberacao.sql, que é quem decide */
 const CLIN=['Enfermeiro(a) RT','Enfermeiro(a)','Médico(a)'],ADMF=[...CLIN,'Administrativo'];
 const PODE={prescricao:[0,CLIN],desfazer:[0,CLIN],dose:[0,[...CLIN,'Técnico(a) de enfermagem','Cuidador(a)']],avaliacao:[0,[...CLIN,'Fisioterapeuta','Nutricionista']],residente:[1,ADMF],consulta_apaga:[1,ADMF],quarto:[1,['Administrativo']],arquivar:[1,[]]};
+const COM_CONSELHO=[...CLIN,'Técnico(a) de enfermagem','Fisioterapeuta','Nutricionista'],falta=p=>!!(p&&p.admin&&COM_CONSELHO.includes(p.funcao)&&!p.conselho);
 let ME=null,UID=null;const MOTIVO=new Map();
 const doseDe=x=>({s:x.status,por:x.dado_por,em:x.feito_as,u:x.atualizado_por,t:x.atualizado,...(x.motivo?{motivo:x.motivo}:{})});
 const negado=m=>Object.assign(new Error(m.charAt(0).toUpperCase()+m.slice(1)),{negado:true});
@@ -50,7 +51,7 @@ function pack(S){const m=new Map(),c=CASA,put=(t,row)=>m.set(t+'|'+row.id,{t,row
  (S.quartos||[]).forEach(q=>put('casa_quartos',{id:q.id,num:String(q.num??''),leitos:+q.leitos||0,tipo:q.tipo||''}));
  Object.entries(S.dadas||{}).forEach(([dia,D])=>Object.entries(D||{}).forEach(([k,v])=>{const st=typeof v==='string'?{s:'tomada',por:v}:v||{};const [item,hora]=k.split('|');
   put('casa_doses',{id:dia+'|'+k,dia,item_id:item||'',hora:hora||'',status:st.s==='pulada'?'pulada':'tomada',dado_por:st.por||'',motivo:st.motivo||'',feito_as:st.em||''})}));
- if(ADMIN){(S.equipe||[]).forEach(p=>put('casa_equipe',{id:p.id,nome:p.nome||'',funcao:p.funcao||'',turno:p.turno||'',fone:p.fone||'',email:(p.email||'').trim().toLowerCase(),admin:!!p.admin}));
+ if(ADMIN){(S.equipe||[]).forEach(p=>put('casa_equipe',{id:p.id,nome:p.nome||'',funcao:p.funcao||'',turno:p.turno||'',fone:p.fone||'',conselho:p.conselho||'',email:(p.email||'').trim().toLowerCase(),admin:!!p.admin}));
   m.set('casas|'+c,{t:'casas',row:{id:c,nome:(S.casa&&S.casa.nome)||'Casa',config:S.casa||{}}})}
  return m}
 const key=o=>JSON.stringify(o.row);
@@ -118,7 +119,7 @@ window.Nuvem={
   const me=(eq||[]).find(p=>(uid&&p.user_id===uid)||(p.email&&p.email===(email||'').toLowerCase()));ADMIN=!!(me&&me.admin);
   CRU.clear();(it||[]).forEach(x=>CRU.set(x.id,x.dados));ME=me||null;UID=uid;const by=(rows,id)=>(rows||[]).filter(x=>x.residente_id===id&&!x.dados.suspenso).map(x=>({...x.dados,id:x.id}));
   const S={casa:{...casa.config,nome:casa.nome},
-   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,email:p.email,admin:p.admin,login:p.login||'',ativo:p.ativo!==false})),
+   equipe:(eq||[]).map(p=>({id:p.id,nome:p.nome,funcao:p.funcao,turno:p.turno,fone:p.fone,conselho:p.conselho||'',email:p.email,admin:p.admin,login:p.login||'',ativo:p.ativo!==false})),
    res:(res||[]).filter(r=>!r.dados.arquivado).map(r=>({...r.dados,id:r.id,nome:r.nome||r.dados.nome||'',meds:by(it,r.id),cons:by(cs,r.id),avals:by(av,r.id).sort((a,b)=>(a.data||'')<(b.data||'')?-1:1)})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),
    quartos:(qt||[]).map(x=>({id:x.id,num:x.num,leitos:x.leitos,tipo:x.tipo})).sort((a,b)=>a.num.localeCompare(b.num,'pt',{numeric:true})),
    dadas:{}};
@@ -129,7 +130,10 @@ window.Nuvem={
  salvar(S){window.__casaS=S;guardaFila(S);clearTimeout(TIMER);TIMER=setTimeout(()=>flush(S),700)},
  agora(S){clearTimeout(TIMER);return flush(S)},
  pendente(S){const cur=pack(S);if(cur.size!==LAST.size)return true;for(const [k,v] of cur)if(LAST.get(k)!==key(v))return true;return false},
- semEnvio,motivoDesfazer(id,m){MOTIVO.set(id,m)},pode(a){const p=PODE[a];return !!(p&&ME&&((p[0]&&ME.admin)||p[1].includes(ME.funcao)))},get uid(){return UID},
+ semEnvio,motivoDesfazer(id,m){MOTIVO.set(id,m)},pode(a){const p=PODE[a];return !!(p&&ME&&((p[0]&&ME.admin)||(!falta(ME)&&p[1].includes(ME.funcao))))},get faltaConselho(){return falta(ME)},temConselho:f=>COM_CONSELHO.includes(f),
+ /* ação séria: o banco pede login de menos de 10 minutos; senão, a pessoa prova de novo que é ela */
+ async recente(){return !!(await rpc('casa_recente'))},
+ async provar(email,v,porSenha){const c=await sb();const r=porSenha?await c.auth.signInWithPassword({email,password:v}):await c.auth.verifyOtp({email,token:v.replace(/\D/g,''),type:'email'});if(r.error)throw r.error},get uid(){return UID},
  get admin(){return ADMIN},get casa(){return CASA},
  _pack:pack};
 })();
