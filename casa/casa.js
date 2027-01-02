@@ -216,7 +216,7 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
  const f=[['nome','Nome (é com ele que a pessoa entra)','text',null,true]];
  if(!DEMO)f.push(['senha',tem?'Nova senha (só se for trocar)':'Senha','password'],['senha2','Confirmar senha','password']);
  f.push(['funcao','Função','select',p?.funcao?(FUNC.includes(p.funcao)?FUNC:[p.funcao,...FUNC]):[['','Escolha a função'],...FUNC]],['turno','Turno','select',TURNOS],['fone','Telefone (opcional)','tel',null,true]);
- if(!DEMO){f.push(['conselho','Registro no conselho: COREN, CRM... (se tiver)','text',null,true]);if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
+ if(!DEMO){f.push(['conselho','Registro no conselho: COREN, CRM... (se tiver)','text',null,true],['suspende','Pode suspender remédios, com motivo e a própria senha','check',null,true]);if(!eu)f.push(['admin','Também administra a casa (equipe e perfil)','check',null,true]);
   if(p?.email)f.push(['email','E-mail de acesso do responsável','email',null,true])}
  form(p?'Editar profissional':'Novo profissional',f,p||{},v=>{
   if(!v.nome){toast('Preencha o nome');return false}
@@ -231,7 +231,7 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
    if(!se){toast('Para mudar o nome, digite também a senha');return false}
    if(se.length<8){toast('A senha precisa de 8 ou mais letras ou números');return false}
    if(se!==v.senha2){toast('As duas senhas estão diferentes');return false}}
-  const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('conselho' in v)d.conselho=v.conselho;if('admin' in v)d.admin=v.admin;if('email' in v)d.email=em;
+  const d={nome:v.nome,funcao:v.funcao,turno:v.turno,fone:v.fone};if('conselho' in v)d.conselho=v.conselho;if('admin' in v)d.admin=v.admin;if('suspende' in v)d.suspende=v.suspende;if('email' in v)d.email=em;
   let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
   if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
  {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 8 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
@@ -240,6 +240,8 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
    try{await Nuvem.bloquear(p.id,novo);p.ativo=novo;render();toast(novo?pn+' liberado. Entra de novo com a mesma senha':pn+' bloqueado. Sai dos aparelhos na hora')}catch(er){toast(erroTxt(er))}});
   if(tem)$('gSen').addEventListener('click',()=>{$('gdlg').close();senhaForm(p)});
   $('gHist').addEventListener('click',()=>{$('gdlg').close();histPessoa(p.id,p.nome)})}
+  /* enfermagem e médicos já vêm marcados; quem administra pode desmarcar */
+  if(!DEMO)$('g_funcao').addEventListener('change',e=>{$('g_suspende').checked=/^(Enfermeiro|Médico)/.test(e.target.value)});
   $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
 function senhaForm(p){form('Trocar a senha de '+p.nome,[['senha','Nova senha','password',null,true],['senha2','Confirmar senha','password',null,true]],{},v=>{const se=v.senha||'';
   if(se.length<8){toast('A senha precisa de 8 ou mais letras ou números');return false}
@@ -320,18 +322,19 @@ function consAvisos(c){const out=[],[y,mo,d]=c.data.split('-').map(Number),[hh,m
  if(c.d1!==false){const a=new Date(t);a.setDate(a.getDate()-1);a.setHours(9,0,0,0);out.push({k:'d1',when:a})}
  if(c.h2!==false)out.push({k:'h2',when:new Date(t-2*3600e3)});return{t,out}}
 const avisoTxt=w=>SEM[w.getDay()]+', '+pad(w.getDate())+'/'+pad(w.getMonth()+1)+' às '+pad(w.getHours())+':'+pad(w.getMinutes());
-/* avisos entre a equipe: remédio suspenso (chega para quem administra) e pedido de suspensão (chega para a enfermagem e o médico) */
+/* avisos entre a equipe: remédio suspenso (chega para quem administra) e pedido de suspensão (chega para quem tem a permissão de suspender) */
 function alertaDe(x){return x.tipo==='pedido'?{sev:'bad',t:`${x.nome} pede para suspender ${x.remedio}`,s:`${x.residente} · ${x.motivo}`,aviso:x.id}:{sev:'warn',t:`${x.nome} suspendeu ${x.remedio}`,s:`${x.residente} · ${x.motivo||quando(x.em)}`,aviso:x.id}}
 async function responde(x,msg){try{await Nuvem.responderAviso(x.id);S.avisos=S.avisos.filter(a=>a.id!==x.id);render();toast(msg)}catch(er){toast(erroTxt(er))}}
 function avisoAbre(id){const x=(S.avisos||[]).find(a=>a.id===id);if(!x)return;const r=S.res.find(r=>r.id===x.residente_id),m=r&&r.meds.find(m=>m.id===x.item_id),note=`${x.residente} · ${x.remedio} · ${x.nome}, ${quando(x.em)}${x.motivo?' · Motivo: '+x.motivo:''}`;
  if(x.tipo==='suspenso')return form('Remédio suspenso',[],{},()=>{responde(x,'Registrado que você está ciente')},{ok:'Ciente',note});
- if(!pode('prescricao'))return form('Pedido de suspensão',[],{},()=>{},{ok:'Entendi',note:note+'. Quem decide é a enfermagem ou o médico.'});
+ if(!pode('suspender'))return form('Pedido de suspensão',[],{},()=>{},{ok:'Entendi',note:note+'. Quem decide é quem tem permissão para suspender remédios. Para decidir você mesmo, marque a permissão no seu cadastro, em Equipe.'});
  if(!m)return responde(x,'Este remédio já não está nos horários');
- form('Pedido de suspensão',[],{},()=>{$('gdlg').close();suspender(r.id,m,`Pedido de ${x.nome}: ${x.motivo}`);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
-function suspender(rid,it,motivo=''){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[['motivo','Motivo','text',null,true]],v=>{const r=S.res.find(x=>x.id===rid);if(!r)return;Nuvem.motivoSuspender(it.id,v.motivo);r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')},{sempre:true,vals:{motivo}})}
+ form('Pedido de suspensão',[],{},()=>{const mt=`Pedido de ${x.nome}: ${x.motivo}`;if(Nuvem.admin&&x.por!==Nuvem.uid)return tiraRemedio(r.id,m,mt);$('gdlg').close();suspender(r.id,m,mt);return 'keep'},{ok:'Suspender',note,delTxt:'Não suspender',del:()=>{responde(x,'Remédio mantido. A resposta ficou no histórico');return 'keep'}})}
+function tiraRemedio(rid,it,motivo){const r=S.res.find(x=>x.id===rid);if(!r)return;Nuvem.motivoSuspender(it.id,motivo);r.meds=r.meds.filter(x=>x.id!==it.id);S.avisos=(S.avisos||[]).filter(a=>a.item_id!==it.id||a.tipo!=='pedido');render();toast('Remédio suspenso. O registro fica guardado')}
+function suspender(rid,it,motivo=''){confirma('Suspender remédio',it.nome+' sai dos horários. O registro fica guardado.',[['motivo','Motivo','text',null,true]],v=>tiraRemedio(rid,it,v.motivo),{sempre:true,vals:{motivo}})}
 /* quem dá o remédio mas não muda a receita pede, e a enfermagem ou o médico decide */
 function pedeSuspensao(r,m){let indo=false;form('Pedir suspensão',[['motivo','O que aconteceu?','text',null,true]],{},v=>{if(!v.motivo){toast('Escreva o motivo');return false}if(indo)return false;indo=true;
- Nuvem.pedirSuspensao(m.id,v.motivo).then(x=>{$('gdlg').close();toast(x.ja?'Já existe um pedido para este remédio':'Pedido enviado à enfermagem')},er=>toast(erroTxt(er))).finally(()=>{indo=false});return false},
+ Nuvem.pedirSuspensao(m.id,v.motivo).then(x=>{$('gdlg').close();toast(x.ja?'Já existe um pedido para este remédio':'Pedido enviado. Quem pode suspender já recebeu o aviso')},er=>toast(erroTxt(er))).finally(()=>{indo=false});return false},
  {ok:'Enviar pedido',note:`${m.nome} ${m.dose||''} · ${r.nome}. Até a resposta, o remédio continua nos horários. Se for urgente, avise a enfermagem agora.`})}
 function alertas(){const A=(S.avisos||[]).map(alertaDe),D=dosesHoje();
  const late=D.filter(d=>d.estado==='atrasada'),esq=D.filter(d=>d.estado==='esquecida');
@@ -415,7 +418,7 @@ function mdDraw(){const d=MD.d,r=S.res.find(x=>x.id===MD.rid),bula=d.nome?'https
  <label for="md_obs">Observações da equipe</label><textarea id="md_obs">${esc(d.obs)}</textarea>
  ${bula?`<p class="note"><a href="${bula}" target="_blank" rel="noopener">Abrir a bula de ${esc(d.nome)} na Anvisa</a></p>`:''}
  <div id="mdWarn">${mdWarn()}</div>`;
- $('mdDel').hidden=!MD.item;mdResults()}
+ $('mdDel').hidden=!MD.item;$('mdDel').textContent=pode('suspender')?'Suspender':'Pedir suspensão';mdResults()}
 function mdResults(){const box=$('mdRes');if(!box)return;const q=MD.q.trim();
  if(q.length<3){box.innerHTML='';return}if(!CMED){box.innerHTML='<p class="meta">Carregando a lista da Anvisa…</p>';loadCmed().then(mdResults,()=>box.innerHTML='<p class="meta">Não consegui abrir a lista da Anvisa. Preencha à mão.</p>');return}
  const R=cmedSearch(q);box.innerHTML=R.map(([i,j])=>{const p=CMED.p[i];return `<button type="button" class="mr" data-cm="${i}:${j}"><b>${esc(tc(p[0]))}</b><small>${esc(p[2][j][0].toLowerCase())}${p[1]!=='NC/NI'?' · '+esc(p[1]):''}</small></button>`}).join('')+`<button type="button" class="mr man" data-cmman><b>Não achei: cadastrar "${esc(q)}" à mão</b></button>`}
@@ -685,7 +688,7 @@ function viewGuia(){
 
 
 $('mdX').addEventListener('click',()=>{$('mdlg').close();MD=null});
-$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(it)suspender(rid,it)});
+$('mdDel').addEventListener('click',()=>{const rid=MD.rid,it=MD.item;$('mdlg').close();MD=null;render();if(!it)return;if(pode('suspender'))return suspender(rid,it);const r=S.res.find(x=>x.id===rid),m=r&&r.meds.find(x=>x.id===it.id);if(m)pedeSuspensao(r,m)});
 $('mdForm').addEventListener('submit',e=>{e.preventDefault();mdSave()});
 $('mdlg').addEventListener('click',e=>{if(!MD)return;const b=e.target.closest('button');if(!b||b.type==='submit'||b.id)return;const d=MD.d,ds=b.dataset;
  if('madd' in ds){mdRead();d.horas.push('12:00');mdDraw()}
@@ -806,7 +809,7 @@ $('main').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,r=S.res.find(x=>x.id===S.sel),D=S.draft;
- if(a==='medEdit'&&!pode('prescricao')&&pode('dose')){const r=S.res.find(x=>x.id===(b.dataset.rid||S.sel)),m=r&&r.meds.find(x=>x.id===b.dataset.id);if(m)pedeSuspensao(r,m);return}
+ if(a==='medEdit'&&!pode('prescricao')&&(pode('suspender')||pode('dose'))){const r=S.res.find(x=>x.id===(b.dataset.rid||S.sel)),m=r&&r.meds.find(x=>x.id===b.dataset.id);if(m)pode('suspender')?suspender(r.id,m):pedeSuspensao(r,m);return}
  if(EXIGE[a]&&!podeOuAvisa(EXIGE[a]))return;
  if(a==='buscaAbre'){S.sel=b.dataset.id;S.view='res';S.tab=b.dataset.t;render();scrollTo(0,0)}
  else if(a==='sel'){S.sel=b.dataset.id;S.view='res';S.tab='resumo';render();if(innerWidth<=900)scrollTo(0,0)}
