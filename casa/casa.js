@@ -68,7 +68,8 @@ const LOGO0=DEMO?'logo-casa.webp':'../app/icon-192.png';
 const logoOk=u=>/^logos\/[a-z0-9-]+\.(webp|png)$|^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u||'');
 const logoDe=()=>(S&&S.casa&&logoOk(S.casa.logo)&&S.casa.logo)||LOGO0;const pintaLogo=()=>{const u=logoDe();document.querySelectorAll('.llogo,.clogo').forEach(i=>{if(i.getAttribute('src')!==u)i.src=u;i.classList.toggle('custom',u!==LOGO0)})};pintaLogo();
 let q='';
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=m=>{const t=$('toast');t.textContent=m;if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()} /* por cima de qualquer janela aberta */
+ t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),document.querySelector('dialog[open]')?4500:2200)};
 
 const dimsOf=pl=>SHEETS.filter(s=>pl.includes(s.id)).flatMap(s=>s.dims);
 function score(notas,pl){const d=dimsOf(pl),v=d.map(i=>+(notas||{})[i]).filter(x=>x===1||x===2||x===3);const sum=v.reduce((a,b)=>a+b,0);return{n:v.length,tot:d.length,sum,max:d.length*3,avg:v.length?sum/v.length:0}}
@@ -234,14 +235,20 @@ function eqForm(p){const eu=p&&EU&&p.id===EU.id,tem=!!p?.login;
   let q=p;if(p)Object.assign(p,d);else S.equipe.push(q={id:uid(),login:'',email:'',...d});
   if(!DEMO&&se)darAcesso(q,lg,se);else toast('Salvo')},
  {del:p&&!eu?()=>{S.equipe=S.equipe.filter(x=>x!==p)}:null,note:DEMO?'':tem?'Trocar a senha tira a pessoa de todos os aparelhos. Ela entra de novo com a senha nova.':'Senha com 8 ou mais letras ou números. Sem senha, a pessoa fica só na lista e não entra no sistema.'});
- if(p&&!eu&&!DEMO&&podeEquipe()){$('gBody').insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn line sm" id="gBlq">'+(p.ativo===false?'Liberar acesso':'Bloquear acesso')+'</button><button type="button" class="btn line sm" id="gHist">Ver histórico</button></div>');
+ if(p&&!eu&&!DEMO&&podeEquipe()){$('gBody').insertAdjacentHTML('beforeend','<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">'+(tem?'<button type="button" class="btn line sm" id="gSen">Trocar senha</button>':'')+'<button type="button" class="btn line sm" id="gBlq">'+(p.ativo===false?'Liberar acesso':'Bloquear acesso')+'</button><button type="button" class="btn line sm" id="gHist">Ver histórico</button></div>');
   $('gBlq').addEventListener('click',async()=>{const novo=p.ativo===false,pn=p.nome.split(' ')[0];$('gdlg').close();
    try{await Nuvem.bloquear(p.id,novo);p.ativo=novo;render();toast(novo?pn+' liberado. Entra de novo com a mesma senha':pn+' bloqueado. Sai dos aparelhos na hora')}catch(er){toast(erroTxt(er))}});
+  if(tem)$('gSen').addEventListener('click',()=>{$('gdlg').close();senhaForm(p)});
   $('gHist').addEventListener('click',()=>{$('gdlg').close();histPessoa(p.id,p.nome)})}
   $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
+function senhaForm(p){form('Trocar a senha de '+p.nome,[['senha','Nova senha','password',null,true],['senha2','Confirmar senha','password',null,true]],{},v=>{const se=v.senha||'';
+  if(se.length<8){toast('A senha precisa de 8 ou mais letras ou números');return false}
+  if(se!==v.senha2){toast('As duas senhas estão diferentes');return false}
+  darAcesso(p,p.login,se)},{note:'A pessoa sai de todos os aparelhos e entra de novo com a senha nova.'});
+ $('gBody').querySelectorAll('[type=password]').forEach(i=>i.autocomplete='new-password')}
 async function darAcesso(q,lg,se){toast('Criando o acesso...');save();
  try{for(let i=0;i<4&&Nuvem.pendente(S);i++)await Nuvem.agora(S);if(Nuvem.pendente(S))throw new Error('Sem internet. Edite o profissional e tente de novo.');
-  await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar')}
+  await Nuvem.darAcesso(q.id,lg,se);const x=S.equipe.find(e=>e.id===q.id)||q;x.login=lg;render();toast('Pronto. '+x.nome.split(' ')[0]+' já pode entrar com a senha nova')}
  /* sem acesso criado, a janela volta com o motivo: um aviso que some deixaria a pessoa sem senha sem ninguém perceber */
  catch(er){const m=erroTxt(er),x=S.equipe.find(e=>e.id===q.id);if(!PRONTO||!x||document.querySelector('dialog[open]'))return toast(m);eqForm(x);$('gBody').insertAdjacentHTML('afterbegin',`<p class="note" id="gErro" role="alert" style="margin:0 0 12px;background:var(--rs);color:var(--ri)"><b>${x.login?'A senha não foi trocada.':'O acesso ainda não foi criado.'}</b> ${esc(m)}</p>`);$('g_senha').focus()}}
 function abreHist(){if(!$('adlg').open)$('adlg').showModal()}
@@ -781,6 +788,16 @@ else{
   catch(e){if(e&&e.code==='PGRST116'){Nuvem.base(S);travar('Seu acesso terminou. Entre de novo.')}}};
  Nuvem.recarrega=()=>{recarrega.forca=true;return recarrega()};
  setInterval(()=>{if(!PRONTO||document.hidden||S.draft||document.querySelector('dialog[open]')||Nuvem.pendente(S))return;recarrega()},60000);
+ /* página aberta há dias continua com as telas antigas: quando sai versão nova, recarrega sozinha, só se nada estiver sendo feito */
+ const VS=/casa\.js\?v=(\d+)/,minha=(VS.exec([...document.scripts].map(x=>x.src).join(' '))||[])[1];let viu=Date.now();
+ const livre=()=>!ENVIANDO&&!GUARDA&&!S.draft&&!document.querySelector('dialog[open]')&&!Nuvem.pendente(S)&&(PRONTO||!$('lStep0').hidden||!$('lStep1').hidden)&&![...document.querySelectorAll('input,textarea')].some(i=>i===document.activeElement&&i.value||i.type==='password'&&i.value);
+ const novidade=async volta=>{const cada=Nuvem.cfg.versao||300000;if(!minha||document.hidden||Date.now()-viu<(volta?Math.min(cada,30000):cada))return;viu=Date.now();
+  try{const t=await(await fetch(location.pathname+'?nv='+viu,{cache:'no-store'})).text(),nova=(VS.exec(t)||[])[1];if(!nova||+nova<=+minha)return;
+   if(Date.now()-(+sessionStorage.getItem('wepill-casa-nv')||0)<600000)return;
+   let u=0;try{u=JSON.parse(localStorage.getItem(USO)).t}catch(e){}
+   if(!livre()||(!volta&&PRONTO&&Date.now()-u<Math.min(cada,30000))){viu=Date.now()-cada+Math.min(cada,30000);return} /* ocupado: tenta de novo em 30 s */
+   sessionStorage.setItem('wepill-casa-nv',Date.now());location.reload()}catch(e){}};
+ setInterval(()=>novidade(false),Nuvem.cfg.versao?100:15000);addEventListener('visibilitychange',()=>novidade(true));addEventListener('pageshow',()=>novidade(true));
  addEventListener('beforeunload',e=>{if(ENVIANDO){e.preventDefault();e.returnValue='';return}if(PRONTO&&Nuvem.pendente(S)){Nuvem.agora(S);e.preventDefault();e.returnValue=''}});
 }
 document.querySelectorAll('nav button[data-v]').forEach(b=>b.addEventListener('click',()=>{S.view=b.dataset.v;if(b.dataset.v==='res')S.sel=null;render();scrollTo(0,0)}));
